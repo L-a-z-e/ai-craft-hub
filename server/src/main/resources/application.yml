@@ -12,6 +12,13 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   security:
     oauth2:
       client:
@@ -42,6 +49,11 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+jwt:
+  access-token-expiry: 15m
+  refresh-token-expiry: 7d
+  issuer: ai-craft-hub
 
 springdoc:
   api-docs:

@@ -45,7 +45,7 @@ Spring Boot 4에서 autoconfigure 모듈이 세분화됨. 테스트에서 exclud
 | `o.s.b.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration` | `o.s.b.hibernate.autoconfigure.HibernateJpaAutoConfiguration` |
 | `o.s.b.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration` | `o.s.b.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration` |
 
-### 이미 검증된 호환 버전 (2026-03-31 기준)
+### 이미 검증된 호환 버전 (2026-04-01 기준)
 
 | 라이브러리 | 호환 버전 | 비호환 버전 | 비고 |
 |-----------|----------|------------|------|
@@ -57,6 +57,13 @@ Spring Boot 4에서 autoconfigure 모듈이 세분화됨. 테스트에서 exclud
 | MockK | **1.13.16** | — | 정상 |
 | logstash-logback-encoder | **9.0** | — | 정상 |
 | micrometer-registry-prometheus | BOM 관리 | — | SB4 BOM에서 자동 해결 |
+| JJWT | **0.13.0** (api/impl/jackson) | — | Java 25 호환, RS256 지원 |
+| Flyway | **BOM 관리** | flyway-core 단독 | SB4는 `spring-boot-starter-flyway` 필수 (auto-config 변경) |
+| flyway-database-postgresql | **BOM 관리** | — | Flyway 10+에서 DB별 모듈 분리 필수, PG18 지원 |
+| spring-boot-starter-data-redis | **BOM 관리** | — | SB4 BOM에서 자동 해결 |
+| Bouncy Castle | **1.83** (bcprov-jdk18on) | — | Java 25 KDF API 공식 지원 (2025-12 릴리스) |
+| Testcontainers | **2.0.4** | 1.x | TC 2.0에서 artifact명 prefix 변경: `testcontainers-postgresql`, `testcontainers-junit-jupiter` |
+| testcontainers-redis | **2.2.4** (com.redis) | — | Redis 전용 TC 모듈, SB4 호환 |
 
 ### Kotlin 예약어 패키지명 문제
 - `adapter/in/` → `in`은 Kotlin 예약어, ktlint가 백틱 패키지명 거부

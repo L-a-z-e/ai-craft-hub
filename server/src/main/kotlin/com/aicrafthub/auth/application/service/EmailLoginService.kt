@@ -1,0 +1,42 @@
+package com.aicrafthub.auth.application.service
+
+import com.aicrafthub.auth.application.dto.AuthResult
+import com.aicrafthub.auth.application.dto.LoginCommand
+import com.aicrafthub.auth.application.port.inbound.EmailLoginUseCase
+import com.aicrafthub.auth.application.port.outbound.PasswordEncoder
+import com.aicrafthub.auth.application.port.outbound.UserRepository
+import com.aicrafthub.auth.domain.exception.InvalidPasswordException
+import com.aicrafthub.auth.domain.model.Email
+import com.aicrafthub.auth.domain.model.Password
+import com.aicrafthub.auth.domain.service.UserDomainService
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+@Transactional
+class EmailLoginService(
+    private val userRepository: UserRepository,
+    private val passwordEncoder: PasswordEncoder,
+    private val userDomainService: UserDomainService,
+    private val tokenIssuer: TokenIssuer,
+) : EmailLoginUseCase {
+    override fun login(command: LoginCommand): AuthResult {
+        val email = Email.of(command.email)
+        // 보안: 사용자 미존재 시에도 "Invalid credentials"로 통일
+        val user = userRepository.findByEmail(email) ?: throw InvalidPasswordException()
+
+        userDomainService.validateNotLocked(user)
+
+        val password = Password(command.password)
+        if (!passwordEncoder.matches(password, user.passwordHash!!)) {
+            val updated = userDomainService.recordFailedLogin(user)
+            userRepository.save(updated)
+            throw InvalidPasswordException()
+        }
+
+        val updated = userDomainService.recordSuccessfulLogin(user)
+        val savedUser = userRepository.save(updated)
+
+        return tokenIssuer.issue(savedUser)
+    }
+}

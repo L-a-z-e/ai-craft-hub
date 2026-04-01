@@ -1,0 +1,72 @@
+package com.aicrafthub.auth.application.service
+
+import com.aicrafthub.auth.application.dto.PublicUserProfile
+import com.aicrafthub.auth.application.dto.UpdateProfileCommand
+import com.aicrafthub.auth.application.dto.UserProfile
+import com.aicrafthub.auth.application.port.inbound.ProfileUseCase
+import com.aicrafthub.auth.application.port.outbound.UserRepository
+import com.aicrafthub.auth.domain.exception.DuplicateNicknameException
+import com.aicrafthub.auth.domain.exception.UserNotFoundException
+import com.aicrafthub.auth.domain.model.Nickname
+import com.aicrafthub.auth.domain.model.User
+import com.aicrafthub.auth.domain.model.UserId
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+@Transactional(readOnly = true)
+class ProfileService(
+    private val userRepository: UserRepository,
+) : ProfileUseCase {
+    override fun getProfile(userId: UserId): UserProfile {
+        val user = findUserOrThrow(userId)
+        return toUserProfile(user)
+    }
+
+    override fun getPublicProfile(userId: UserId): PublicUserProfile {
+        val user = findUserOrThrow(userId)
+        return PublicUserProfile(
+            id = user.id,
+            nickname = user.nickname.value,
+            profileImageUrl = user.profileImageUrl,
+            domains = user.domains,
+            reputationScore = user.reputationScore,
+        )
+    }
+
+    @Transactional
+    override fun updateProfile(command: UpdateProfileCommand): UserProfile {
+        val user = findUserOrThrow(command.userId)
+
+        val newNickname = command.nickname?.let { Nickname(it) }
+        if (newNickname != null && newNickname != user.nickname) {
+            if (userRepository.existsByNickname(newNickname)) {
+                throw DuplicateNicknameException(newNickname.value)
+            }
+        }
+
+        val updated =
+            user.updateProfile(
+                nickname = newNickname ?: user.nickname,
+                domains = command.domains ?: user.domains,
+                profileImageUrl = command.profileImageUrl ?: user.profileImageUrl,
+            )
+        val saved = userRepository.save(updated)
+
+        return toUserProfile(saved)
+    }
+
+    private fun findUserOrThrow(userId: UserId): User = userRepository.findById(userId) ?: throw UserNotFoundException()
+
+    private fun toUserProfile(user: User): UserProfile =
+        UserProfile(
+            id = user.id,
+            email = user.email.value,
+            nickname = user.nickname.value,
+            provider = user.provider,
+            profileImageUrl = user.profileImageUrl,
+            domains = user.domains,
+            reputationScore = user.reputationScore,
+            createdAt = user.createdAt,
+        )
+}

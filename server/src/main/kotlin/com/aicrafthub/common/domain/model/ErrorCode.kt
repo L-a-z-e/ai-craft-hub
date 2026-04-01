@@ -24,6 +24,12 @@ enum class ErrorCode(
     UNAUTHORIZED("AU-001", 401, "Authentication required"),
     TOKEN_EXPIRED("AU-002", 401, "Token expired"),
     INVALID_TOKEN("AU-003", 401, "Invalid token"),
+    INVALID_CREDENTIALS("AU-004", 401, "Invalid email or password"),
+    DUPLICATE_EMAIL("AU-005", 409, "Email already registered"),
+    DUPLICATE_NICKNAME("AU-006", 409, "Nickname already taken"),
+    ACCOUNT_LOCKED("AU-007", 423, "Account temporarily locked"),
+    INVALID_PROVIDER("AU-008", 400, "Invalid authentication provider"),
+    SOCIAL_LOGIN_FAILED("AU-009", 401, "Social login failed"),
 
     // Craft
     CRAFT_NOT_FOUND("CR-001", 404, "Craft not found"),

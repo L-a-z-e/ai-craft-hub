@@ -1,0 +1,39 @@
+package com.aicrafthub.auth.domain.service
+
+import com.aicrafthub.auth.domain.exception.AccountLockedException
+import com.aicrafthub.auth.domain.model.User
+import java.time.Instant
+
+/**
+ * 사용자 도메인 서비스. 로그인 시도 관리(잠금/해제) 로직을 담당한다.
+ * 순수 도메인 로직만 포함하며 프레임워크 의존성이 없다.
+ */
+class UserDomainService {
+    /**
+     * 로그인 시도 전 잠금 상태를 확인한다.
+     * @throws AccountLockedException 계정이 잠긴 경우
+     */
+    fun validateNotLocked(user: User) {
+        if (user.isLocked()) {
+            throw AccountLockedException(user.lockedUntil!!)
+        }
+    }
+
+    /**
+     * 로그인 실패를 기록한다.
+     * 최대 시도 횟수 도달 시 계정을 잠근다.
+     */
+    fun recordFailedLogin(user: User): User {
+        val updated = user.incrementLoginFailCount()
+        return if (updated.loginFailCount >= User.MAX_LOGIN_ATTEMPTS) {
+            updated.lock(Instant.now().plus(User.LOCK_DURATION))
+        } else {
+            updated
+        }
+    }
+
+    /**
+     * 로그인 성공 시 실패 횟수를 초기화한다.
+     */
+    fun recordSuccessfulLogin(user: User): User = if (user.loginFailCount > 0) user.resetLoginFailCount() else user
+}

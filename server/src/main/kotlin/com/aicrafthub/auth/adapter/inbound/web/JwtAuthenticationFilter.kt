@@ -1,0 +1,57 @@
+package com.aicrafthub.auth.adapter.inbound.web
+
+import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
+import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.stereotype.Component
+import org.springframework.web.filter.OncePerRequestFilter
+
+/**
+ * JWT 인증 필터. Authorization: Bearer 헤더에서 토큰을 추출하고 검증한다.
+ * 유효하지 않은 토큰은 예외를 던지지 않고, SecurityContext를 설정하지 않는다.
+ * Spring Security의 인가 규칙이 401을 반환한다.
+ */
+@Component
+class JwtAuthenticationFilter(
+    private val tokenProvider: TokenProvider,
+    private val tokenBlacklist: TokenBlacklist,
+) : OncePerRequestFilter() {
+    override fun doFilterInternal(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        filterChain: FilterChain,
+    ) {
+        val token = extractToken(request)
+        if (token != null) {
+            val claims = tokenProvider.validateAccessToken(token)
+            if (claims != null && !tokenBlacklist.isBlacklisted(claims.jti)) {
+                val authentication =
+                    UsernamePasswordAuthenticationToken(
+                        claims.userId,
+                        null,
+                        emptyList(),
+                    )
+                SecurityContextHolder.getContext().authentication = authentication
+            }
+        }
+        filterChain.doFilter(request, response)
+    }
+
+    private fun extractToken(request: HttpServletRequest): String? {
+        val header = request.getHeader(AUTHORIZATION_HEADER) ?: return null
+        return if (header.startsWith(BEARER_PREFIX)) {
+            header.substring(BEARER_PREFIX.length)
+        } else {
+            null
+        }
+    }
+
+    companion object {
+        private const val AUTHORIZATION_HEADER = "Authorization"
+        private const val BEARER_PREFIX = "Bearer "
+    }
+}

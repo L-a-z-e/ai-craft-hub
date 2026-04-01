@@ -1,5 +1,14 @@
 # Harness Changelog
 
+## [Step 2-A] 2026-04-01 — Auth 의존성 검증
+
+### Modified
+- `skills/dependency-check/bundles/spring.md` — 검증된 호환 버전 7개 추가 (JJWT 0.13.0, Flyway BOM, BC 1.83, TC 2.0.4, Redis TC 2.2.4)
+
+### 발견사항
+- Flyway: SB4에서 `flyway-core` 단독 사용 시 auto-config 안됨 → `spring-boot-starter-flyway` 필수
+- Testcontainers 2.0: artifact명 prefix 변경 (`postgresql` → `testcontainers-postgresql`)
+
 ## [Step 0] 2026-03-31 — Foundation
 
 ### Added

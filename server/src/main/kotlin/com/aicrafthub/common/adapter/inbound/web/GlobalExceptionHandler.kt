@@ -7,6 +7,8 @@ import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.ErrorCode
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
+import org.springframework.context.MessageSource
+import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.http.ResponseEntity
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -16,9 +18,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException
 
 /**
  * 전역 예외 처리기. 일관된 에러 응답 포맷을 보장한다.
+ * MessageSource를 통해 i18n 에러 메시지를 지원한다.
  */
 @RestControllerAdvice
-class GlobalExceptionHandler {
+class GlobalExceptionHandler(
+    private val messageSource: MessageSource,
+) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @ExceptionHandler(BusinessException::class)
@@ -80,14 +85,19 @@ class GlobalExceptionHandler {
     private fun buildResponse(
         errorCode: ErrorCode,
         path: String,
-    ): ResponseEntity<ApiResponse<Nothing>> =
-        ResponseEntity.status(errorCode.httpStatus).body(
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        val locale = LocaleContextHolder.getLocale()
+        val message =
+            messageSource.getMessage(errorCode.code, null, errorCode.message, locale)
+                ?: errorCode.message
+        return ResponseEntity.status(errorCode.httpStatus).body(
             ApiResponse.error(
                 ErrorResponse(
                     code = errorCode.code,
-                    message = errorCode.message,
+                    message = message,
                     path = path,
                 ),
             ),
         )
+    }
 }

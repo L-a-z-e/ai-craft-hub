@@ -1,0 +1,121 @@
+package com.aicrafthub.auth.adapter.config
+
+import com.aicrafthub.auth.adapter.inbound.web.JwtAuthenticationFilter
+import com.aicrafthub.auth.adapter.outbound.oauth2.CustomOAuth2UserService
+import com.aicrafthub.auth.adapter.outbound.oauth2.OAuth2AuthenticationSuccessHandler
+import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
+import com.aicrafthub.common.domain.model.ErrorCode
+import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
+import org.springframework.http.MediaType
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.web.AuthenticationEntryPoint
+import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.access.AccessDeniedHandler
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+
+/**
+ * API 보안 설정. JWT 인증 필터 + OAuth2 + URL 패턴 기반 인가.
+ */
+@Configuration
+@EnableWebSecurity
+class SecurityConfig(
+    private val jwtAuthenticationFilter: JwtAuthenticationFilter,
+    private val customOAuth2UserService: CustomOAuth2UserService,
+    private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
+    private val objectMapper: ObjectMapper,
+) {
+    @Bean
+    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain =
+        http
+            .csrf { it.disable() }
+            .cors { it.configurationSource(corsConfigurationSource()) }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .oauth2Login { oauth2 ->
+                oauth2
+                    .userInfoEndpoint { it.userService(customOAuth2UserService) }
+                    .successHandler(oAuth2AuthenticationSuccessHandler)
+            }.authorizeHttpRequests { auth ->
+                auth
+                    // 공개 API
+                    .requestMatchers(
+                        "/api/v1/health",
+                        "/api/v1/auth/login",
+                        "/api/v1/auth/register",
+                        "/api/v1/auth/refresh",
+                        "/api/v1/auth/oauth2/**",
+                        "/oauth2/**",
+                        "/login/oauth2/**",
+                    ).permitAll()
+                    // 인프라 엔드포인트
+                    .requestMatchers(
+                        "/actuator/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/v3/api-docs/**",
+                    ).permitAll()
+                    // 공개 프로필 조회
+                    .requestMatchers(HttpMethod.GET, "/api/v1/users/{userId}")
+                    .permitAll()
+                    // 나머지는 인증 필요
+                    .anyRequest()
+                    .authenticated()
+            }.exceptionHandling { ex ->
+                ex.authenticationEntryPoint(authenticationEntryPoint())
+                ex.accessDeniedHandler(accessDeniedHandler())
+            }.build()
+
+    @Bean
+    fun corsConfigurationSource(): CorsConfigurationSource {
+        val config = CorsConfiguration()
+        config.allowedOrigins = listOf("http://localhost:3000")
+        config.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+        config.allowedHeaders = listOf("*")
+        config.allowCredentials = true
+        config.maxAge = 3600L
+
+        val source = UrlBasedCorsConfigurationSource()
+        source.registerCorsConfiguration("/**", config)
+        return source
+    }
+
+    private fun authenticationEntryPoint() =
+        AuthenticationEntryPoint { request, response, _ ->
+            writeErrorResponse(response, request, ErrorCode.UNAUTHORIZED)
+        }
+
+    private fun accessDeniedHandler() =
+        AccessDeniedHandler { request, response, _ ->
+            writeErrorResponse(response, request, ErrorCode.ACCESS_DENIED)
+        }
+
+    private fun writeErrorResponse(
+        response: HttpServletResponse,
+        request: HttpServletRequest,
+        errorCode: ErrorCode,
+    ) {
+        response.status = errorCode.httpStatus
+        response.contentType = MediaType.APPLICATION_JSON_VALUE
+        response.characterEncoding = "UTF-8"
+        val body =
+            ApiResponse.error(
+                ErrorResponse(
+                    code = errorCode.code,
+                    message = errorCode.message,
+                    path = request.requestURI,
+                ),
+            )
+        objectMapper.writeValue(response.writer, body)
+    }
+}

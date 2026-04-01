@@ -1,0 +1,29 @@
+package com.aicrafthub.auth.application.port.outbound
+
+import com.aicrafthub.auth.domain.model.User
+import com.aicrafthub.auth.domain.model.UserId
+import java.time.Duration
+
+interface TokenProvider {
+    fun generateAccessToken(user: User): String
+
+    fun generateRefreshToken(user: User): TokenInfo
+
+    fun validateAccessToken(token: String): TokenClaims?
+
+    fun validateRefreshToken(token: String): TokenClaims?
+
+    fun getAccessTokenRemainingExpiry(token: String): Duration?
+}
+
+data class TokenInfo(
+    val token: String,
+    val jti: String,
+    val familyId: String,
+)
+
+data class TokenClaims(
+    val userId: UserId,
+    val jti: String,
+    val familyId: String? = null,
+)

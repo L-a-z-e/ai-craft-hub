@@ -1,0 +1,80 @@
+package com.aicrafthub.auth.application.service
+
+import com.aicrafthub.auth.application.dto.AuthResult
+import com.aicrafthub.auth.application.dto.RefreshCommand
+import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
+import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
+import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
+import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.TokenAction
+import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import com.aicrafthub.auth.application.port.outbound.UserRepository
+import com.aicrafthub.auth.domain.exception.UserNotFoundException
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+@Transactional
+class RefreshTokenService(
+    private val tokenProvider: TokenProvider,
+    private val refreshTokenStore: RefreshTokenStore,
+    private val refreshTokenLogRepository: RefreshTokenLogRepository,
+    private val userRepository: UserRepository,
+    private val tokenIssuer: TokenIssuer,
+) : RefreshTokenUseCase {
+    private val log = LoggerFactory.getLogger(javaClass)
+
+    override fun refresh(command: RefreshCommand): AuthResult {
+        val claims =
+            tokenProvider.validateRefreshToken(command.refreshToken)
+                ?: throw BusinessException(ErrorCode.INVALID_TOKEN)
+
+        val stored = refreshTokenStore.find(claims.jti)
+        if (stored == null) {
+            handlePotentialTheft(claims.jti, claims.userId)
+            throw BusinessException(ErrorCode.INVALID_TOKEN)
+        }
+
+        // 기존 토큰 무효화
+        refreshTokenStore.revoke(claims.jti)
+        refreshTokenLogRepository.log(
+            RefreshTokenLogEntry(
+                userId = stored.userId,
+                tokenJti = claims.jti,
+                familyId = stored.familyId,
+                action = TokenAction.USED,
+            ),
+        )
+
+        val user =
+            userRepository.findById(stored.userId)
+                ?: throw UserNotFoundException()
+
+        return tokenIssuer.issue(user)
+    }
+
+    /**
+     * 이미 소비된 토큰 재사용 감지 시 해당 사용자의 전체 세션을 무효화한다.
+     */
+    private fun handlePotentialTheft(
+        jti: String,
+        userId: com.aicrafthub.auth.domain.model.UserId,
+    ) {
+        val wasUsed = refreshTokenLogRepository.existsByJtiAndAction(jti, TokenAction.USED)
+        if (wasUsed) {
+            log.warn("Refresh token theft detected: jti={}, userId={}", jti, userId)
+            refreshTokenStore.revokeAllForUser(userId)
+            refreshTokenLogRepository.log(
+                RefreshTokenLogEntry(
+                    userId = userId,
+                    tokenJti = jti,
+                    familyId = "",
+                    action = TokenAction.THEFT_DETECTED,
+                ),
+            )
+        }
+    }
+}
