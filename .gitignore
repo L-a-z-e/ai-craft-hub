@@ -42,5 +42,8 @@ infra/**/.terraform/
 infra/**/*.tfstate
 infra/**/*.tfstate.backup
 
+# Claude Code
+.claude/
+
 # Docker
 docker-compose.override.yml
