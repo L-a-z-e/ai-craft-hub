@@ -1,5 +1,6 @@
 package com.aicrafthub.auth.application.port.outbound
 
+import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.auth.domain.model.UserId
 
 /**
@@ -22,10 +23,3 @@ data class RefreshTokenLogEntry(
     val ipAddress: String? = null,
     val userAgent: String? = null,
 )
-
-enum class TokenAction {
-    ISSUED,
-    USED,
-    REVOKED,
-    THEFT_DETECTED,
-}

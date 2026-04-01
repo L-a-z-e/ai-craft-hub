@@ -1,5 +1,6 @@
 package com.aicrafthub.auth.adapter.outbound.security
 
+import com.aicrafthub.auth.adapter.config.JwtProperties
 import com.aicrafthub.auth.application.port.outbound.TokenClaims
 import com.aicrafthub.auth.application.port.outbound.TokenInfo
 import com.aicrafthub.auth.application.port.outbound.TokenProvider

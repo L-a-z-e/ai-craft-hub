@@ -73,15 +73,9 @@ class AuthController(
         @RequestHeader("Authorization") authorization: String,
         @Valid @RequestBody request: RefreshRequest,
     ): ApiResponse<Nothing> {
-        if (!authorization.startsWith("Bearer ")) {
-            throw com.aicrafthub.common.domain.model.BusinessException(
-                com.aicrafthub.common.domain.model.ErrorCode.INVALID_TOKEN,
-            )
-        }
-        val accessToken = authorization.substringAfter("Bearer ")
         logoutUseCase.logout(
             LogoutCommand(
-                accessToken = accessToken,
+                accessToken = authorization,
                 refreshToken = request.refreshToken,
             ),
         )

@@ -47,8 +47,10 @@ class RedisRefreshTokenStore(
     override fun revokeAllForUser(userId: UserId) {
         val userTokensKey = userTokensKey(userId)
         val jtis = redisTemplate.opsForSet().members(userTokensKey) ?: return
-        jtis.forEach { jti -> redisTemplate.delete(refreshKey(jti)) }
-        redisTemplate.delete(userTokensKey)
+        if (jtis.isEmpty()) return
+
+        val keysToDelete = jtis.map { jti -> refreshKey(jti) } + userTokensKey
+        redisTemplate.delete(keysToDelete)
     }
 
     override fun addToUserTokenSet(
@@ -70,7 +72,7 @@ class RedisRefreshTokenStore(
     }
 }
 
-data class RedisTokenValue(
+internal data class RedisTokenValue(
     val userId: String,
     val familyId: String,
 )

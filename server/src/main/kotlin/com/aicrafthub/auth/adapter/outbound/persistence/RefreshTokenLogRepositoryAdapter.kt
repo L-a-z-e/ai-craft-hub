@@ -2,7 +2,7 @@ package com.aicrafthub.auth.adapter.outbound.persistence
 
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
-import com.aicrafthub.auth.application.port.outbound.TokenAction
+import com.aicrafthub.auth.domain.model.TokenAction
 import org.springframework.stereotype.Repository
 
 @Repository

@@ -1,6 +1,5 @@
 package com.aicrafthub.auth.adapter.config
 
-import com.aicrafthub.auth.adapter.outbound.security.JwtProperties
 import com.aicrafthub.auth.domain.service.UserDomainService
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean

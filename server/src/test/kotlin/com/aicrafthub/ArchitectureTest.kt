@@ -18,8 +18,7 @@ class ArchitectureTest {
     @DisplayName("Layer dependency rules")
     inner class LayerDependency {
         @Test
-        @DisplayName("should_notAccessAdapter_when_inDomainLayer")
-        fun should_notAccessAdapter_when_inDomainLayer() {
+        fun `should_notAccessAdapter_when_inDomainLayer`() {
             noClasses()
                 .that()
                 .resideInAPackage("..domain..")
@@ -31,8 +30,7 @@ class ArchitectureTest {
         }
 
         @Test
-        @DisplayName("should_notAccessApplication_when_inDomainLayer")
-        fun should_notAccessApplication_when_inDomainLayer() {
+        fun `should_notAccessApplication_when_inDomainLayer`() {
             noClasses()
                 .that()
                 .resideInAPackage("..domain..")
@@ -42,14 +40,25 @@ class ArchitectureTest {
                 .because("Domain layer must not depend on application layer")
                 .check(classes)
         }
+
+        @Test
+        fun `should_notAccessAdapter_when_inApplicationLayer`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..application..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("..adapter..")
+                .because("Application layer must not depend on adapter layer")
+                .check(classes)
+        }
     }
 
     @Nested
     @DisplayName("Domain purity rules")
     inner class DomainPurity {
         @Test
-        @DisplayName("should_notUseSpringAnnotations_when_inDomainLayer")
-        fun should_notUseSpringAnnotations_when_inDomainLayer() {
+        fun `should_notUseSpringAnnotations_when_inDomainLayer`() {
             noClasses()
                 .that()
                 .resideInAPackage("..domain..")
@@ -61,8 +70,7 @@ class ArchitectureTest {
         }
 
         @Test
-        @DisplayName("should_notUseJpaAnnotations_when_inDomainLayer")
-        fun should_notUseJpaAnnotations_when_inDomainLayer() {
+        fun `should_notUseJpaAnnotations_when_inDomainLayer`() {
             noClasses()
                 .that()
                 .resideInAPackage("..domain..")
@@ -78,8 +86,7 @@ class ArchitectureTest {
     @DisplayName("Module boundary rules")
     inner class ModuleBoundary {
         @Test
-        @DisplayName("should_notAccessCraft_when_inAuthModule")
-        fun should_notAccessCraft_when_inAuthModule() {
+        fun `should_notAccessCraft_when_inAuthModule`() {
             noClasses()
                 .that()
                 .resideInAPackage("com.aicrafthub.auth..")
@@ -92,8 +99,7 @@ class ArchitectureTest {
         }
 
         @Test
-        @DisplayName("should_notAccessAuth_when_inCraftModule")
-        fun should_notAccessAuth_when_inCraftModule() {
+        fun `should_notAccessAuth_when_inCraftModule`() {
             noClasses()
                 .that()
                 .resideInAPackage("com.aicrafthub.craft..")
@@ -106,8 +112,7 @@ class ArchitectureTest {
         }
 
         @Test
-        @DisplayName("should_notAccessMarket_when_inAuthModule")
-        fun should_notAccessMarket_when_inAuthModule() {
+        fun `should_notAccessMarket_when_inAuthModule`() {
             noClasses()
                 .that()
                 .resideInAPackage("com.aicrafthub.auth..")
@@ -120,8 +125,7 @@ class ArchitectureTest {
         }
 
         @Test
-        @DisplayName("should_notAccessReview_when_inAuthModule")
-        fun should_notAccessReview_when_inAuthModule() {
+        fun `should_notAccessReview_when_inAuthModule`() {
             noClasses()
                 .that()
                 .resideInAPackage("com.aicrafthub.auth..")
@@ -130,6 +134,22 @@ class ArchitectureTest {
                 .resideInAPackage("com.aicrafthub.review..")
                 .allowEmptyShould(true)
                 .because("Auth module must not directly depend on Review module")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessDomainModules_when_inCommonModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.common..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                ).because("Common module must not depend on any domain module")
                 .check(classes)
         }
     }

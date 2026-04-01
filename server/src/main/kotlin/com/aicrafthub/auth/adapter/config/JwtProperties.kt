@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.outbound.security
+package com.aicrafthub.auth.adapter.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration

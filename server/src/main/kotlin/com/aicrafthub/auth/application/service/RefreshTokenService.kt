@@ -6,10 +6,10 @@ import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenAction
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
 import com.aicrafthub.auth.application.port.outbound.UserRepository
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
+import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.ErrorCode
 import org.slf4j.LoggerFactory
@@ -74,12 +74,16 @@ class RefreshTokenService(
                 RefreshTokenLogEntry(
                     userId = userId,
                     tokenJti = jti,
-                    familyId = "",
+                    familyId = UNKNOWN_FAMILY,
                     action = TokenAction.THEFT_DETECTED,
                 ),
             )
         } else {
             log.debug("Refresh token expired normally: jti={}, userId={}", jti, userId)
         }
+    }
+
+    companion object {
+        private const val UNKNOWN_FAMILY = "UNKNOWN"
     }
 }

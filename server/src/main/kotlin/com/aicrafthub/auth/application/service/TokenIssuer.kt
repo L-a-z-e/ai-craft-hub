@@ -4,8 +4,8 @@ import com.aicrafthub.auth.application.dto.AuthResult
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenAction
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.auth.domain.model.User
 import org.springframework.stereotype.Component
 

@@ -6,7 +6,6 @@ import com.aicrafthub.auth.application.dto.RefreshCommand
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.StoredRefreshToken
-import com.aicrafthub.auth.application.port.outbound.TokenAction
 import com.aicrafthub.auth.application.port.outbound.TokenClaims
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
 import com.aicrafthub.auth.application.port.outbound.UserRepository
@@ -14,6 +13,7 @@ import com.aicrafthub.auth.domain.model.Email
 import com.aicrafthub.auth.domain.model.HashedPassword
 import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.common.domain.model.BusinessException

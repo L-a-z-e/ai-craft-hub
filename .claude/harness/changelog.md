@@ -1,5 +1,30 @@
 # Harness Changelog
 
+## [Evolve E2] 2026-04-02 — 빠른 확인 + Hexagonal 구조 가이드
+
+### Prescriptions
+
+| ID | 카테고리 | 처방 | 상태 | 효과 증거 |
+|----|---------|------|------|----------|
+| E2-01 | Skill | hexagonal-guide 스킬 생성 (4 bundles) + rules에서 참조 | applied | — |
+| E2-02 | Rule | coding.md에 빈 스캐폴딩 디렉토리 금지 규칙 추가 | applied | — |
+
+### E1 처방 효과 업데이트
+
+| ID | 판정 |
+|----|------|
+| E1-01 | verified (manifest ↔ skills 일치) |
+| E1-05 | verified (Stage 1 유지) |
+
+### Added
+- `skills/hexagonal-guide/` — 4 bundles (package-structure, file-placement, dependency-rules, decision-examples)
+
+### Modified
+- `rules/tech-stack.md`, `rules/coding.md` — hexagonal-guide 참조 추가, 빈 스캐폴딩 금지
+
+### Removed
+- 빈 스캐폴딩 디렉토리 20개 삭제
+
 ## [Evolve E1] 2026-04-01 — 전체 진단
 
 ### Prescriptions

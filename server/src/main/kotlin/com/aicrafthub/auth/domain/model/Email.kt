@@ -18,5 +18,10 @@ value class Email(
             )
 
         fun of(raw: String): Email = Email(raw.trim().lowercase())
+
+        fun noEmail(
+            provider: String,
+            providerId: String?,
+        ): Email = Email("${provider.lowercase()}-${providerId ?: "unknown"}@noemail.aicrafthub.com")
     }
 }

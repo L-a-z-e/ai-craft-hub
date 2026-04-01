@@ -7,6 +7,7 @@ PostgreSQL 18 | Redis 8 | Python 3.13+
 
 ## Architecture
 - Backend: Hexagonal (Domain → Port → Adapter), KSP 사용 (kapt 금지)
+- 패키지 구조, 파일 배치, 의존 규칙 → `/hexagonal-guide` 스킬 참조
 - Frontend: App Router + RSC 우선 (Pages Router 금지), TypeScript strict mode
 - AI Service: FastAPI async, Pydantic v2
 - DB 스키마 변경 시 Flyway 필수, API 변경 시 하위 호환성 확인
