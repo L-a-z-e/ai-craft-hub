@@ -10,10 +10,12 @@ server/build/
 server/.gradle/
 server/.kotlin/
 ai-service/.venv/
-ai-service/__pycache__/
-ai-service/.pytest_cache/
-ai-service/.mypy_cache/
-ai-service/.ruff_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
 
 # IDE
 .idea/
