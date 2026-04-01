@@ -14,6 +14,8 @@ interface TokenProvider {
     fun validateRefreshToken(token: String): TokenClaims?
 
     fun getAccessTokenRemainingExpiry(token: String): Duration?
+
+    fun getRefreshTokenExpiry(): Duration
 }
 
 data class TokenInfo(

@@ -28,7 +28,8 @@ class EmailLoginService(
         userDomainService.validateNotLocked(user)
 
         val password = Password(command.password)
-        if (!passwordEncoder.matches(password, user.passwordHash!!)) {
+        val hash = user.passwordHash ?: throw InvalidPasswordException()
+        if (!passwordEncoder.matches(password, hash)) {
             val updated = userDomainService.recordFailedLogin(user)
             userRepository.save(updated)
             throw InvalidPasswordException()

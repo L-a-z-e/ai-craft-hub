@@ -10,7 +10,7 @@ import com.aicrafthub.auth.domain.model.UserId
 fun UserJpaEntity.toDomain(): User =
     User(
         id = UserId(id),
-        email = Email(email!!),
+        email = Email(email ?: "no-email-${provider}_$providerId@noemail.aicrafthub.com"),
         nickname = Nickname(nickname),
         provider = Provider.valueOf(provider),
         providerId = providerId,

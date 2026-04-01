@@ -1,5 +1,26 @@
 # Harness Changelog
 
+## [Evolve E1] 2026-04-01 — 전체 진단
+
+### Prescriptions
+
+| ID | 카테고리 | 처방 | 상태 | 효과 증거 |
+|----|---------|------|------|----------|
+| E1-01 | 구조 정합성 | manifest.md에 docs skill 등록 | applied | — |
+| E1-02 | Bundle | error-patterns.md에 MockK + value class 패턴 추가 | applied | — |
+| E1-03 | Bundle | spring.md에 SB4 context test 설정 가이드 추가 | applied | — |
+| E1-04 | Rule | coding.md에 모듈 간 의존 방향 규칙 추가 | applied | — |
+| E1-05 | Stage | Stage 0 → Stage 1 전환 | applied | — |
+
+### Added
+- `harness/error-patterns.md` EP-006: MockK + value class 패턴
+- `dependency-check/bundles/spring.md` SB4 Context Test 설정 가이드 섹션
+- `rules/coding.md` 모듈 간 의존 방향 규칙
+
+### Modified
+- `harness/manifest.md` docs skill 등록, Stage 1 전환
+- `harness/health.md` P1-P9 점수 업데이트
+
 ## [Step 2-A] 2026-04-01 — Auth 의존성 검증
 
 ### Modified

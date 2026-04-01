@@ -8,4 +8,6 @@ data class JwtProperties(
     val accessTokenExpiry: Duration = Duration.ofMinutes(15),
     val refreshTokenExpiry: Duration = Duration.ofDays(7),
     val issuer: String = "ai-craft-hub",
+    val privateKeyPath: String? = null,
+    val publicKeyPath: String? = null,
 )

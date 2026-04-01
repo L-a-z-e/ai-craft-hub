@@ -1,6 +1,6 @@
 # Harness Manifest
 
-Stage: 0 (Bootstrap) | Version: 1.0 | 최종 업데이트: 2026-03-31
+Stage: 1 (Foundation) | Version: 1.0 | 최종 업데이트: 2026-04-01
 
 ## Agents (4)
 
@@ -32,6 +32,7 @@ Stage: 0 (Bootstrap) | Version: 1.0 | 최종 업데이트: 2026-03-31
 | ID | 파일 | 트리거 | 상태 |
 |----|------|--------|------|
 | dependency-check | skills/dependency-check/ | 새 의존성 추가 시 | active |
+| docs | skills/docs/ | 문서 생성/업데이트 시 | active |
 
 ### dependency-check 구조
 ```
@@ -58,7 +59,7 @@ skills/dependency-check/
 | Agents | 4 | 9 | 44% |
 | Workflows | 3 | 7 | 43% |
 | Rules | 3 | 10 | 30% |
-| Skills | 1 | — | — |
+| Skills | 2 | — | — |
 | Hooks | 4 | — | — |
 | CLAUDE.md | 51줄 | 100줄 | 51% |
 | 지침 수 | 18 | 50 | 36% |

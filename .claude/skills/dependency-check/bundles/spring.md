@@ -65,6 +65,31 @@ Spring Boot 4에서 autoconfigure 모듈이 세분화됨. 테스트에서 exclud
 | Testcontainers | **2.0.4** | 1.x | TC 2.0에서 artifact명 prefix 변경: `testcontainers-postgresql`, `testcontainers-junit-jupiter` |
 | testcontainers-redis | **2.2.4** (com.redis) | — | Redis 전용 TC 모듈, SB4 호환 |
 
+### SB4 Context Test 설정 가이드
+
+모듈이 인프라(DB, Redis, OAuth2)에 의존할 때, `@SpringBootTest` context loading 테스트에서 제외하는 방법:
+
+**방법 1: 문자열 기반 autoconfigure 제외 (권장)**
+- `@TestPropertySource`로 문자열 클래스명 사용 — SB4 autoconfigure 클래스를 직접 import 불가
+- `@EnableAutoConfiguration(exclude = [...])` 클래스 참조는 SB4에서 패키지 이동으로 컴파일 실패
+
+**방법 2: @ComponentScan 범위 제한**
+- `@ComponentScan(basePackages = ["com.aicrafthub.common"])` 으로 특정 패키지만 스캔
+- 별도 `@Configuration` 클래스 + `classes = [TestConfig::class]` 조합
+
+**SB4 autoconfigure 제외 목록 (문자열)**
+```
+org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration
+org.springframework.boot.data.redis.autoconfigure.RedisAutoConfiguration
+org.springframework.boot.data.redis.autoconfigure.RedisRepositoriesAutoConfiguration
+org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+```
+
+**주의**: SB3→SB4 패키지 변경 매핑은 "autoconfigure 패키지 변경" 섹션 참조
+
 ### Kotlin 예약어 패키지명 문제
 - `adapter/in/` → `in`은 Kotlin 예약어, ktlint가 백틱 패키지명 거부
 - 해결: `adapter/inbound/`, `adapter/outbound/` 사용

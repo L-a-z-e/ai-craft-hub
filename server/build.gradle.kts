@@ -43,9 +43,6 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
-    // Bouncy Castle (RS256 키 생성)
-    implementation("org.bouncycastle:bcprov-jdk18on:1.83")
-
     // Flyway (DB 마이그레이션)
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")

@@ -1,11 +1,14 @@
 package com.aicrafthub.auth.adapter.outbound.persistence
 
 import com.aicrafthub.auth.application.port.outbound.UserRepository
+import com.aicrafthub.auth.domain.exception.DuplicateEmailException
+import com.aicrafthub.auth.domain.exception.DuplicateNicknameException
 import com.aicrafthub.auth.domain.model.Email
 import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.Provider
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -14,8 +17,18 @@ class UserRepositoryAdapter(
 ) : UserRepository {
     override fun save(user: User): User {
         val entity = user.toJpaEntity()
-        val saved = jpaRepository.save(entity)
-        return saved.toDomain()
+        return try {
+            jpaRepository.save(entity).toDomain()
+        } catch (e: DataIntegrityViolationException) {
+            val msg = e.message ?: throw e
+            when {
+                msg.contains("users_email_key") || msg.contains("uk_") && msg.contains("email") ->
+                    throw DuplicateEmailException(user.email.value)
+                msg.contains("users_nickname_key") || msg.contains("uk_") && msg.contains("nickname") ->
+                    throw DuplicateNicknameException(user.nickname.value)
+                else -> throw e
+            }
+        }
     }
 
     override fun findById(id: UserId): User? = jpaRepository.findById(id.value).orElse(null)?.toDomain()

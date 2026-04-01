@@ -28,10 +28,11 @@ class OAuth2AuthenticationSuccessHandler(
         val principal = authentication.principal
         if (principal is OAuth2AuthenticatedUser) {
             val result = principal.authResult
+            // fragment(#) 사용: 서버 로그/Referer 헤더에 토큰 미노출
             val redirectUrl =
                 buildString {
                     append(frontendCallbackUri)
-                    append("?accessToken=")
+                    append("#accessToken=")
                     append(URLEncoder.encode(result.accessToken, Charsets.UTF_8))
                     append("&refreshToken=")
                     append(URLEncoder.encode(result.refreshToken, Charsets.UTF_8))

@@ -9,6 +9,7 @@ harness-evolve가 관리하는 오류 패턴 추적 파일.
 |------|-----------|--------|------|
 | 의존성 호환성 미확인 후 빌드 실패 | skill: dependency-check + bundles/spring.md | 2026-03-31 | 미측정 (적용 직후) |
 | 빌드 실패 후 분석 없이 즉시 재시도 | hook: build-fail-guard.sh | 2026-03-31 | 미측정 |
+| MockK any() + @JvmInline value class init 충돌 | contexts/step-2-auth.md 특이사항 | 2026-04-01 | 미측정 |
 
 ## 해결된 패턴 상세 (이번 대화 2026-03-31)
 
@@ -46,6 +47,13 @@ harness-evolve가 관리하는 오류 패턴 추적 파일.
 - **판단 오류**: `in`이 Kotlin 예약어라는 것은 알았지만 ktlint가 백틱 거부하는 것은 미확인
 - **해결**: inbound/outbound로 변경
 - **인코딩**: dependency-check/bundles/spring.md "Kotlin 예약어 패키지명 문제"
+
+### EP-006: MockK any() + @JvmInline value class init 검증 충돌
+- **증상**: `IllegalArgumentException` — MockK가 value class에 빈 문자열로 인스턴스 생성 → init 검증 실패
+- **AI 판단**: `any()` 매처를 value class 파라미터에 그대로 사용 → 7개 테스트 실패
+- **판단 오류**: value class는 런타임에 unbox되어 MockK가 유효한 값을 제공하지 못한다는 점 미인지
+- **해결**: 테스트에서 `any()` 대신 명시적 값 사용 (`Email.of("test@example.com")` 등)
+- **인코딩**: contexts/step-2-auth.md 특이사항에 기록
 
 ## 미해결 패턴 (인코딩 검토 대기)
 

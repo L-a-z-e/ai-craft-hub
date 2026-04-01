@@ -9,3 +9,4 @@
 - 에러 핸들링: 시스템 경계에서만 검증
 - 에러 발생 시 → 에러 메시지 전체 읽기, root cause 먼저, 한 번에 하나만 변경
 - 에러 해결 후 → 의존성 이슈면 해당 dependency-check bundle에 추가, 반복 패턴이면 harness/error-patterns.md에 기록
+- 모듈 간 의존: common → 도메인 모듈 의존 금지. cross-cutting 설정(SecurityConfig 등)이 특정 모듈에 의존하면 해당 모듈 adapter로 이동

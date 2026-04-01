@@ -9,10 +9,18 @@ import io.jsonwebtoken.Jwts
 import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.nio.file.Files
+import java.nio.file.Path
+import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
+import java.security.interfaces.RSAPrivateKey
+import java.security.interfaces.RSAPublicKey
+import java.security.spec.PKCS8EncodedKeySpec
+import java.security.spec.X509EncodedKeySpec
 import java.time.Duration
 import java.time.Instant
+import java.util.Base64
 import java.util.Date
 import java.util.UUID
 
@@ -25,11 +33,7 @@ class JwtTokenProvider(
 
     @PostConstruct
     fun init() {
-        // dev 환경: 매 시작 시 새 키 쌍 생성. prod에서는 외부 키 로딩으로 교체 필요.
-        val generator = KeyPairGenerator.getInstance("RSA")
-        generator.initialize(2048)
-        keyPair = generator.generateKeyPair()
-        log.info("RS256 키 쌍 생성 완료 (dev mode)")
+        keyPair = loadOrGenerateKeyPair()
     }
 
     override fun generateAccessToken(user: User): String {
@@ -68,6 +72,8 @@ class JwtTokenProvider(
         return TokenInfo(token = token, jti = jti, familyId = familyId)
     }
 
+    override fun getRefreshTokenExpiry(): Duration = jwtProperties.refreshTokenExpiry
+
     override fun validateAccessToken(token: String): TokenClaims? = parseToken(token)
 
     override fun validateRefreshToken(token: String): TokenClaims? = parseToken(token)
@@ -77,7 +83,7 @@ class JwtTokenProvider(
             val claims =
                 Jwts
                     .parser()
-                    .verifyWith(keyPair.public)
+                    .verifyWith(keyPair.public as RSAPublicKey)
                     .build()
                     .parseSignedClaims(token)
                     .payload
@@ -94,7 +100,7 @@ class JwtTokenProvider(
             val claims =
                 Jwts
                     .parser()
-                    .verifyWith(keyPair.public)
+                    .verifyWith(keyPair.public as RSAPublicKey)
                     .build()
                     .parseSignedClaims(token)
                     .payload
@@ -108,4 +114,42 @@ class JwtTokenProvider(
             log.debug("JWT 파싱 실패: {}", e.message)
             null
         }
+
+    private fun loadOrGenerateKeyPair(): KeyPair {
+        val privatePath = jwtProperties.privateKeyPath
+        val publicPath = jwtProperties.publicKeyPath
+
+        if (privatePath != null && publicPath != null) {
+            return loadKeyPairFromFiles(Path.of(privatePath), Path.of(publicPath))
+        }
+
+        log.warn("JWT 키 파일 미설정 — RSA 키 쌍을 메모리에서 생성합니다 (dev 전용, 재시작 시 기존 토큰 무효화)")
+        val generator = KeyPairGenerator.getInstance("RSA")
+        generator.initialize(2048)
+        return generator.generateKeyPair()
+    }
+
+    private fun loadKeyPairFromFiles(
+        privatePath: Path,
+        publicPath: Path,
+    ): KeyPair {
+        val keyFactory = KeyFactory.getInstance("RSA")
+
+        val privateKeyBytes = parsePemFile(Files.readString(privatePath))
+        val privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(privateKeyBytes)) as RSAPrivateKey
+
+        val publicKeyBytes = parsePemFile(Files.readString(publicPath))
+        val publicKey = keyFactory.generatePublic(X509EncodedKeySpec(publicKeyBytes)) as RSAPublicKey
+
+        log.info("JWT RSA 키 쌍 로드 완료: private={}, public={}", privatePath, publicPath)
+        return KeyPair(publicKey, privateKey)
+    }
+
+    private fun parsePemFile(pem: String): ByteArray =
+        Base64.getDecoder().decode(
+            pem
+                .replace("-----BEGIN.*-----".toRegex(), "")
+                .replace("-----END.*-----".toRegex(), "")
+                .replace("\\s".toRegex(), ""),
+        )
 }

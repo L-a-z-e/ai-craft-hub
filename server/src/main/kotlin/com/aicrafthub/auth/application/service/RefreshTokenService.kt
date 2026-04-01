@@ -58,11 +58,14 @@ class RefreshTokenService(
 
     /**
      * 이미 소비된 토큰 재사용 감지 시 해당 사용자의 전체 세션을 무효화한다.
+     * TTL 만료(정상)와 도난(USED 후 재사용)을 구분한다.
      */
     private fun handlePotentialTheft(
         jti: String,
         userId: com.aicrafthub.auth.domain.model.UserId,
     ) {
+        // USED 기록이 있으면 → 이미 rotation된 토큰이 재사용됨 = 도난
+        // ISSUED만 있거나 기록 없으면 → TTL 만료에 의한 정상 소멸
         val wasUsed = refreshTokenLogRepository.existsByJtiAndAction(jti, TokenAction.USED)
         if (wasUsed) {
             log.warn("Refresh token theft detected: jti={}, userId={}", jti, userId)
@@ -75,6 +78,8 @@ class RefreshTokenService(
                     action = TokenAction.THEFT_DETECTED,
                 ),
             )
+        } else {
+            log.debug("Refresh token expired normally: jti={}, userId={}", jti, userId)
         }
     }
 }

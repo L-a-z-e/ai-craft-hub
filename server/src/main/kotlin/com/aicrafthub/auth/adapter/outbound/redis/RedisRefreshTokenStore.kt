@@ -3,6 +3,7 @@ package com.aicrafthub.auth.adapter.outbound.redis
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.StoredRefreshToken
 import com.aicrafthub.auth.domain.model.UserId
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component
 import java.time.Duration
@@ -10,6 +11,7 @@ import java.time.Duration
 @Component
 class RedisRefreshTokenStore(
     private val redisTemplate: StringRedisTemplate,
+    private val objectMapper: ObjectMapper,
 ) : RefreshTokenStore {
     override fun store(
         jti: String,
@@ -18,17 +20,24 @@ class RedisRefreshTokenStore(
         ttl: Duration,
     ) {
         val key = refreshKey(jti)
-        val value = "${userId.value}:$familyId"
+        val value =
+            objectMapper.writeValueAsString(
+                RedisTokenValue(userId = userId.value.toString(), familyId = familyId),
+            )
         redisTemplate.opsForValue().set(key, value, ttl)
     }
 
     override fun find(jti: String): StoredRefreshToken? {
-        val value = redisTemplate.opsForValue().get(refreshKey(jti)) ?: return null
-        val parts = value.split(":", limit = 2)
-        return StoredRefreshToken(
-            userId = UserId.from(parts[0]),
-            familyId = parts[1],
-        )
+        val raw = redisTemplate.opsForValue().get(refreshKey(jti)) ?: return null
+        return try {
+            val value = objectMapper.readValue(raw, RedisTokenValue::class.java)
+            StoredRefreshToken(
+                userId = UserId.from(value.userId),
+                familyId = value.familyId,
+            )
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override fun revoke(jti: String) {
@@ -60,3 +69,8 @@ class RedisRefreshTokenStore(
         private const val KEY_PREFIX = "auth"
     }
 }
+
+data class RedisTokenValue(
+    val userId: String,
+    val familyId: String,
+)
