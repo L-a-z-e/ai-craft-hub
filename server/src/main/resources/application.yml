@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: ai-craft-hub
+  datasource:
+    url: jdbc:postgresql://localhost:5432/aicrafthub
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID:placeholder}
+            client-secret: ${KAKAO_CLIENT_SECRET:placeholder}
+            redirect-uri: "{baseUrl}/api/v1/auth/oauth2/callback/kakao"
+            authorization-grant-type: authorization_code
+            scope: profile_nickname,account_email
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:placeholder}
+            client-secret: ${GOOGLE_CLIENT_SECRET:placeholder}
+            redirect-uri: "{baseUrl}/api/v1/auth/oauth2/callback/google"
+            scope: openid,profile,email
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method

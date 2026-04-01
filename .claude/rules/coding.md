@@ -1,0 +1,11 @@
+# Coding Rules
+
+- 주석은 한국어로 작성
+- 매직 넘버 금지 → 상수 추출
+- 미사용 import/변수 정리
+- 메서드 50줄, 중첩 3단계 이내
+- Boolean: is/has/can prefix
+- 인라인 style 금지 (Tailwind 사용)
+- 에러 핸들링: 시스템 경계에서만 검증
+- 에러 발생 시 → 에러 메시지 전체 읽기, root cause 먼저, 한 번에 하나만 변경
+- 에러 해결 후 → 의존성 이슈면 해당 dependency-check bundle에 추가, 반복 패턴이면 harness/error-patterns.md에 기록

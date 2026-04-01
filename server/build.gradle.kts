@@ -1,0 +1,122 @@
+plugins {
+    id("org.springframework.boot") version "4.0.5"
+    id("io.spring.dependency-management") version "1.1.7"
+    kotlin("jvm") version "2.3.20"
+    kotlin("plugin.spring") version "2.3.20"
+    kotlin("plugin.jpa") version "2.3.20"
+    id("com.google.devtools.ksp") version "2.3.6"
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    // detekt 1.23.8 is incompatible with Kotlin 2.3.20 (compiled against 2.0.21)
+    // Enable when detekt 2.0 stable is released
+    // id("io.gitlab.arturbosch.detekt") version "2.0.0-alpha.2"
+    jacoco
+}
+
+group = "com.aicrafthub"
+version = "0.0.1-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+
+    // Kotlin
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+
+    // OpenAPI
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1")
+
+    // Observability
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
+
+    // Structured Logging
+    implementation("net.logstash.logback:logstash-logback-encoder:9.0")
+
+    // Database
+    runtimeOnly("org.postgresql:postgresql")
+
+    // Test
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("io.mockk:mockk:1.13.16")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xjsr305=strict")
+    }
+}
+
+// ktlint
+ktlint {
+    version.set("1.6.0")
+}
+
+// detekt - disabled until 2.0 stable (Kotlin 2.3.20 incompatible with 1.x)
+// detekt {
+//     config.setFrom(files("$projectDir/config/detekt/detekt.yml"))
+//     buildUponDefaultConfig = true
+//     parallel = true
+// }
+
+// JaCoCo
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+    classDirectories.setFrom(
+        files(
+            classDirectories.files.map {
+                fileTree(it) {
+                    exclude(
+                        "**/config/**",
+                        "**/dto/**",
+                        "**/entity/**",
+                        "**/exception/**",
+                        "**/*Application*",
+                        "**/*Config*",
+                        "**/*Request*",
+                        "**/*Response*",
+                    )
+                }
+            },
+        ),
+    )
+}
+
+tasks.jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                minimum = "0.60".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}

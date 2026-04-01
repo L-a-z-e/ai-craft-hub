@@ -1,0 +1,93 @@
+package com.aicrafthub.common.adapter.inbound.web
+
+import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.FieldError
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
+import jakarta.servlet.http.HttpServletRequest
+import org.slf4j.LoggerFactory
+import org.springframework.http.ResponseEntity
+import org.springframework.web.HttpRequestMethodNotSupportedException
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.servlet.resource.NoResourceFoundException
+
+/**
+ * 전역 예외 처리기. 일관된 에러 응답 포맷을 보장한다.
+ */
+@RestControllerAdvice
+class GlobalExceptionHandler {
+    private val log = LoggerFactory.getLogger(javaClass)
+
+    @ExceptionHandler(BusinessException::class)
+    fun handleBusinessException(
+        ex: BusinessException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        log.warn("Business exception: code={}, message={}", ex.errorCode.code, ex.message)
+        return buildResponse(ex.errorCode, request.requestURI)
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidationException(
+        ex: MethodArgumentNotValidException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        val details =
+            ex.bindingResult.fieldErrors.map { error ->
+                FieldError(
+                    field = error.field,
+                    message = error.defaultMessage ?: "Invalid value",
+                    rejectedValue = error.rejectedValue,
+                )
+            }
+        log.warn("Validation failed: {}", details)
+        return ResponseEntity.status(ErrorCode.INVALID_INPUT.httpStatus).body(
+            ApiResponse.error(
+                ErrorResponse(
+                    code = ErrorCode.INVALID_INPUT.code,
+                    message = ErrorCode.INVALID_INPUT.message,
+                    path = request.requestURI,
+                    details = details,
+                ),
+            ),
+        )
+    }
+
+    @ExceptionHandler(NoResourceFoundException::class)
+    fun handleNoResourceFound(
+        ex: NoResourceFoundException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(ErrorCode.RESOURCE_NOT_FOUND, request.requestURI)
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
+    fun handleMethodNotAllowed(
+        ex: HttpRequestMethodNotSupportedException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(ErrorCode.METHOD_NOT_ALLOWED, request.requestURI)
+
+    @ExceptionHandler(Exception::class)
+    fun handleException(
+        ex: Exception,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        log.error("Unhandled exception at {}", request.requestURI, ex)
+        return buildResponse(ErrorCode.INTERNAL_ERROR, request.requestURI)
+    }
+
+    private fun buildResponse(
+        errorCode: ErrorCode,
+        path: String,
+    ): ResponseEntity<ApiResponse<Nothing>> =
+        ResponseEntity.status(errorCode.httpStatus).body(
+            ApiResponse.error(
+                ErrorResponse(
+                    code = errorCode.code,
+                    message = errorCode.message,
+                    path = path,
+                ),
+            ),
+        )
+}

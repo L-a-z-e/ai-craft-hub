@@ -1,0 +1,46 @@
+[project]
+name = "ai-craft-hub-ai-service"
+version = "0.1.0"
+description = "AI Craft Hub - AI 품질 분석, 추천 서비스"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.135.0",
+    "pydantic>=2.10.0",
+    "uvicorn>=0.34.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.25.0",
+    "httpx>=0.28.0",
+    "ruff>=0.11.0",
+    "mypy>=1.15.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "S", "B", "A", "C4", "SIM", "TCH"]
+ignore = ["UP046"]  # Pydantic은 아직 Generic[T] 방식 필요
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
