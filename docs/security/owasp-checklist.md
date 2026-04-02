@@ -10,9 +10,9 @@ Step 2 Auth 구현 대상. 각 항목별 구현 상태와 방어 메커니즘 �
 | A02 | Cryptographic Failures | ✅ | RS256 비대칭키 + BCrypt 해시 |
 | A03 | Injection | ✅ | JPA 파라미터 바인딩 (raw SQL 없음) |
 | A04 | Insecure Design | ✅ | Hexagonal Architecture + ArchUnit 강제 |
-| A05 | Security Misconfiguration | ✅ | CORS 제한 + CSRF 비활성(stateless) + httpOnly Cookie |
-| A06 | Vulnerable Components | ⚠️ | dependency-check 스킬 운용 중. 자동 취약점 스캔 미설정 |
-| A07 | Auth Failures | ✅ | 5회 잠금 + 모호한 에러 메시지 + RTR 도난 탐지 |
+| A05 | Security Misconfiguration | ✅ | CORS 제한 + CSRF 비활성(stateless) + httpOnly Cookie + Security Headers |
+| A06 | Vulnerable Components | ✅ | dependency-check 스킬 + Dependabot 자동 PR |
+| A07 | Auth Failures | ✅ | 5회 잠금 + 모호한 에러 메시지 + RTR 도난 탐지 + Rate Limiting |
 | A08 | Data Integrity Failures | ✅ | JWT RS256 서명 검증 |
 | A09 | Logging Failures | ✅ | CorrelationId MDC + 구조화 로깅 + 감사 로그 |
 | A10 | SSRF | N/A | 현재 외부 URL 호출 없음 (OAuth는 Spring Security가 처리) |
@@ -71,10 +71,16 @@ Step 2 Auth 구현 대상. 각 항목별 구현 상태와 방어 메커니즘 �
 - Cookie: HttpOnly + Secure(prod) + SameSite=Lax
 - 기본 에러 페이지: GlobalExceptionHandler가 일관된 JSON 응답
 
+**Phase 5.5 추가**:
+- Security Headers (SecurityConfig):
+  - X-Content-Type-Options: nosniff
+  - X-Frame-Options: DENY
+  - Referrer-Policy: strict-origin-when-cross-origin
+  - Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 **미구현**:
 - CSP (Content Security Policy) 헤더
 - HSTS 헤더 (배포 인프라에서 설정)
-- 보안 헤더 (X-Content-Type-Options, X-Frame-Options)
 
 ### A06: Vulnerable and Outdated Components
 
@@ -82,8 +88,10 @@ Step 2 Auth 구현 대상. 각 항목별 구현 상태와 방어 메커니즘 �
 - `/dependency-check` 스킬: 새 의존성 추가 시 호환성 웹검색 후 도입
 - `bundles/spring.md`: 검증된 호환 버전 테이블 유지
 
+**Phase 5.5 추가**:
+- GitHub Dependabot: `.github/dependabot.yml` — gradle, npm, pip, github-actions 주간 스캔 + 자동 PR
+
 **미구현**:
-- GitHub Dependabot 또는 Snyk 자동 취약점 스캔
 - SBOM (Software Bill of Materials) 생성
 
 ### A07: Identification and Authentication Failures
@@ -95,8 +103,15 @@ Step 2 Auth 구현 대상. 각 항목별 구현 상태와 방어 메커니즘 �
 - Access Token 블랙리스트: 로그아웃 시 Redis에 jti 등록
 - 비밀번호 정책: 8자+, 영문+숫자+특수문자 (Password Value Object)
 
+**Phase 5.5 추가**:
+- Rate Limiting (Bucket4j in-memory token bucket):
+  - auth (login, register): 10 req/min per IP
+  - api: 100 req/min per user
+  - search: 60 req/min per IP
+  - write: 30 req/min per user
+  - 429 Too Many Requests + Retry-After 헤더 반환
+
 **미구현**:
-- Rate Limiting (IP 기반 요청 제한)
 - MFA (Multi-Factor Authentication)
 
 ### A08: Software and Data Integrity Failures

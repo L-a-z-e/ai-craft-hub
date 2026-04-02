@@ -44,6 +44,7 @@ data class UserProfileResponse(
     val profileImageUrl: String?,
     val domains: List<String>,
     val reputationScore: Int,
+    val onboardingCompleted: Boolean,
     val createdAt: String,
 ) {
     companion object {
@@ -56,6 +57,7 @@ data class UserProfileResponse(
                 profileImageUrl = profile.profileImageUrl,
                 domains = profile.domains,
                 reputationScore = profile.reputationScore,
+                onboardingCompleted = profile.onboardingCompleted,
                 createdAt = profile.createdAt.toString(),
             )
     }

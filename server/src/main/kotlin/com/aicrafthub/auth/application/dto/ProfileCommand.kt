@@ -19,6 +19,7 @@ data class UserProfile(
     val profileImageUrl: String?,
     val domains: List<String>,
     val reputationScore: Int,
+    val onboardingCompleted: Boolean,
     val createdAt: Instant,
 )
 

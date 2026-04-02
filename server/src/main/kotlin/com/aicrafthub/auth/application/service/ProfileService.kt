@@ -56,6 +56,15 @@ class ProfileService(
         return toUserProfile(saved)
     }
 
+    @Transactional
+    override fun completeOnboarding(userId: UserId): UserProfile {
+        val user = findUserOrThrow(userId)
+        if (user.onboardingCompleted) return toUserProfile(user)
+        val updated = user.completeOnboarding()
+        val saved = userRepository.save(updated)
+        return toUserProfile(saved)
+    }
+
     private fun findUserOrThrow(userId: UserId): User = userRepository.findById(userId) ?: throw UserNotFoundException()
 
     private fun toUserProfile(user: User): UserProfile =
@@ -67,6 +76,7 @@ class ProfileService(
             profileImageUrl = user.profileImageUrl,
             domains = user.domains,
             reputationScore = user.reputationScore,
+            onboardingCompleted = user.onboardingCompleted,
             createdAt = user.createdAt,
         )
 }

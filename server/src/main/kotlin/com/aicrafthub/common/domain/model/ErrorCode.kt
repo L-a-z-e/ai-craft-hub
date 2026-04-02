@@ -25,6 +25,7 @@ enum class ErrorCode(
     RESOURCE_NOT_FOUND("CM-0003", 404, "Resource not found"),
     METHOD_NOT_ALLOWED("CM-0004", 405, "Method not allowed"),
     ACCESS_DENIED("CM-0005", 403, "Access denied"),
+    RATE_LIMIT_EXCEEDED("CM-0006", 429, "Too many requests"),
 
     // Auth
     UNAUTHORIZED("AU-0001", 401, "Authentication required"),

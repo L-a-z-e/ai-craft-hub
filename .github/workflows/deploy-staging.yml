@@ -1,0 +1,207 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [develop]
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
+  ECS_CLUSTER: aicrafthub-staging
+  STAGING_URL: https://staging.aicrafthub.com
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  # ──────────────────────────────────────────────
+  # 1. ECR에 Docker 이미지 빌드 및 푸시
+  # ──────────────────────────────────────────────
+  build-and-push:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    outputs:
+      image-tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set image tag
+        id: meta
+        run: echo "tag=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # API (Spring Boot)
+      - name: Build & push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/aicrafthub-api:${{ steps.meta.outputs.tag }}
+            ${{ env.ECR_REGISTRY }}/aicrafthub-api:staging-latest
+
+      # AI Service (FastAPI)
+      - name: Build & push AI Service image
+        uses: docker/build-push-action@v6
+        with:
+          context: ai-service
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/aicrafthub-ai:${{ steps.meta.outputs.tag }}
+            ${{ env.ECR_REGISTRY }}/aicrafthub-ai:staging-latest
+
+      # Web (Next.js) — 빌드 시 NEXT_PUBLIC_ 환경변수 주입
+      - name: Build & push Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://staging-api.aicrafthub.com
+          tags: |
+            ${{ env.ECR_REGISTRY }}/aicrafthub-web:${{ steps.meta.outputs.tag }}
+            ${{ env.ECR_REGISTRY }}/aicrafthub-web:staging-latest
+
+  # ──────────────────────────────────────────────
+  # 2. ECS 서비스 배포
+  # ──────────────────────────────────────────────
+  deploy:
+    name: Deploy to ECS
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # API task definition 등록 및 서비스 업데이트
+      - name: Download API task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-staging-api \
+            --query taskDefinition \
+            > api-task-def.json
+
+      - name: Update API image in task definition
+        id: api-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: api-task-def.json
+          container-name: api
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-api:${{ needs.build-and-push.outputs.image-tag }}
+
+      - name: Deploy API service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.api-task-def.outputs.task-definition }}
+          service: aicrafthub-staging-api
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 10
+
+      # AI Service task definition 등록 및 서비스 업데이트
+      - name: Download AI Service task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-staging-ai \
+            --query taskDefinition \
+            > ai-task-def.json
+
+      - name: Update AI Service image in task definition
+        id: ai-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ai-task-def.json
+          container-name: ai-service
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-ai:${{ needs.build-and-push.outputs.image-tag }}
+
+      - name: Deploy AI Service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.ai-task-def.outputs.task-definition }}
+          service: aicrafthub-staging-ai
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 10
+
+      # Web task definition 등록 및 서비스 업데이트
+      - name: Download Web task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-staging-web \
+            --query taskDefinition \
+            > web-task-def.json
+
+      - name: Update Web image in task definition
+        id: web-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: web-task-def.json
+          container-name: web
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-web:${{ needs.build-and-push.outputs.image-tag }}
+
+      - name: Deploy Web service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.web-task-def.outputs.task-definition }}
+          service: aicrafthub-staging-web
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 10
+
+  # ──────────────────────────────────────────────
+  # 3. Smoke Test — 배포 후 헬스체크
+  # ──────────────────────────────────────────────
+  smoke-test:
+    name: Smoke Test
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check — API (Spring Boot Actuator)
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            https://staging-api.aicrafthub.com/actuator/health)
+          if [ "$STATUS" != "200" ]; then
+            echo "API health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "API health check passed"
+
+      - name: Health check — AI Service
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            https://staging-api.aicrafthub.com/ai/health)
+          if [ "$STATUS" != "200" ]; then
+            echo "AI Service health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "AI Service health check passed"
+
+      - name: Health check — Web
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            ${{ env.STAGING_URL }}/)
+          if [ "$STATUS" != "200" ]; then
+            echo "Web health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "Web health check passed"

@@ -12,12 +12,15 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 
 @Tag(name = "User", description = "사용자 프로필 API")
@@ -52,6 +55,16 @@ class UserController(
                     profileImageUrl = request.profileImageUrl,
                 ),
             )
+        return ApiResponse.success(UserProfileResponse.from(profile))
+    }
+
+    @Operation(summary = "온보딩 완료", description = "사용자의 온보딩을 완료 처리한다.")
+    @SecurityRequirement(name = "bearerAuth")
+    @PatchMapping("/me/onboarding")
+    fun completeOnboarding(
+        @AuthenticationPrincipal userId: UserId,
+    ): ApiResponse<UserProfileResponse> {
+        val profile = profileUseCase.completeOnboarding(userId)
         return ApiResponse.success(UserProfileResponse.from(profile))
     }
 

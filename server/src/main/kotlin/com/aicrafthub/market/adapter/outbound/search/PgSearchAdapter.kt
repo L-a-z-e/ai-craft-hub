@@ -117,7 +117,9 @@ class PgSearchAdapter(
     private fun buildHavingClause(criteria: SearchCriteria): Pair<String, List<Any>> {
         if (criteria.tags.isEmpty()) return "" to emptyList()
         val placeholders = criteria.tags.joinToString(", ") { "?" }
-        val sql = "HAVING ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) @> ARRAY[$placeholders]::VARCHAR[]"
+        val sql =
+            "HAVING ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) " +
+                "@> ARRAY[$placeholders]::VARCHAR[]"
         return sql to criteria.tags
     }
 

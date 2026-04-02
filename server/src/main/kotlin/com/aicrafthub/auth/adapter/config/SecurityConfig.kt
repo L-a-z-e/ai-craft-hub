@@ -19,6 +19,7 @@ import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.access.AccessDeniedHandler
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
@@ -42,8 +43,16 @@ class SecurityConfig(
         http
             .csrf { it.disable() }
             .cors { it.configurationSource(corsConfigurationSource()) }
-            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .headers { headers ->
+                headers.contentTypeOptions { }
+                headers.frameOptions { it.deny() }
+                headers.referrerPolicy {
+                    it.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                }
+                headers.permissionsPolicy { it.policy("camera=(), microphone=(), geolocation=()") }
+            }.sessionManagement {
+                it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            }.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
             .oauth2Login { oauth2 ->
                 oauth2
                     .userInfoEndpoint { it.userService(customOAuth2UserService) }
@@ -60,13 +69,18 @@ class SecurityConfig(
                         "/oauth2/**",
                         "/login/oauth2/**",
                     ).permitAll()
-                    // 인프라 엔드포인트
+                    // 헬스체크 (인증 불필요)
+                    .requestMatchers("/actuator/health")
+                    .permitAll()
+                    // API 문서
                     .requestMatchers(
-                        "/actuator/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",
                         "/v3/api-docs/**",
                     ).permitAll()
+                    // 나머지 actuator는 인증 필요
+                    .requestMatchers("/actuator/**")
+                    .authenticated()
                     // 공개 프로필 조회
                     .requestMatchers(HttpMethod.GET, "/api/v1/users/{userId}")
                     .permitAll()

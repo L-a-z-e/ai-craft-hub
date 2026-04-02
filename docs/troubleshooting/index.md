@@ -25,6 +25,9 @@ Search by symptom keyword to find the relevant guide.
 | Claude API rate limit / 429 | AI Service | [TS-AI-0001](ai-service/TS-AI-0001-claude-api-rate-limit.md) |
 | Embedding dimension mismatch | AI Service | [TS-AI-0002](ai-service/TS-AI-0002-embedding-dimension-mismatch.md) |
 | Async timeout / task cancelled | AI Service | [TS-AI-0003](ai-service/TS-AI-0003-async-timeout.md) |
+| ECS service not stabilizing | Deployment | [TS-DP-0001](deployment/TS-DP-0001-ecs-service-unstable.md) |
+| GitHub Actions deploy failed | Deployment | [TS-DP-0002](deployment/TS-DP-0002-github-actions-deploy-failure.md) |
+| Terraform plan drift | Deployment | [TS-DP-0003](deployment/TS-DP-0003-terraform-drift.md) |
 
 ## Directories
 
@@ -36,3 +39,4 @@ Search by symptom keyword to find the relevant guide.
 | Database | [database/](database/) | 3 |
 | Auth | [auth/](auth/) | 3 |
 | AI Service | [ai-service/](ai-service/) | 3 |
+| Deployment | [deployment/](deployment/) | 3 |

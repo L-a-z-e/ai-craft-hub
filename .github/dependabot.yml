@@ -1,0 +1,61 @@
+version: 2
+
+updates:
+  # GitHub Actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - github-actions
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # Gradle (server)
+  - package-ecosystem: gradle
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - java
+    groups:
+      gradle-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  # npm (monorepo root)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - javascript
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  # pip (ai-service)
+  - package-ecosystem: pip
+    directory: /ai-service
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - python
+    groups:
+      pip-minor-patch:
+        update-types:
+          - minor
+          - patch

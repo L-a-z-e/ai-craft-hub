@@ -20,10 +20,11 @@ class AIServiceConfig(
 ) {
     @Bean
     fun aiServiceWebClient(): WebClient {
-        val builder = WebClient
-            .builder()
-            .baseUrl(properties.baseUrl)
-            .defaultHeader("Content-Type", "application/json")
+        val builder =
+            WebClient
+                .builder()
+                .baseUrl(properties.baseUrl)
+                .defaultHeader("Content-Type", "application/json")
         if (properties.internalKey.isNotBlank()) {
             builder.defaultHeader("X-Internal-Key", properties.internalKey)
         }

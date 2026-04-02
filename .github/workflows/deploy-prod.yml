@@ -1,0 +1,226 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging-tag:
+        description: "배포할 staging 이미지 태그 (commit SHA). 비워두면 staging-latest 사용"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
+  ECS_CLUSTER: aicrafthub-prod
+  PROD_API_URL: https://api.aicrafthub.com
+  PROD_WEB_URL: https://aicrafthub.com
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  # ──────────────────────────────────────────────
+  # 1. Staging 이미지를 prod 태그로 프로모트
+  # ──────────────────────────────────────────────
+  promote-images:
+    name: Promote Images to Prod
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      image-tag: ${{ steps.resolve-tag.outputs.tag }}
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Resolve image tag
+        id: resolve-tag
+        run: |
+          if [ -n "${{ inputs.staging-tag }}" ]; then
+            echo "tag=${{ inputs.staging-tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=staging-latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      # staging 이미지를 pull -> prod 태그로 push
+      - name: Promote API image
+        run: |
+          SOURCE_TAG=${{ steps.resolve-tag.outputs.tag }}
+          docker pull ${{ env.ECR_REGISTRY }}/aicrafthub-api:${SOURCE_TAG}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-api:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-api:prod-${{ github.run_number }}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-api:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-api:prod-latest
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-api:prod-${{ github.run_number }}
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-api:prod-latest
+
+      - name: Promote AI Service image
+        run: |
+          SOURCE_TAG=${{ steps.resolve-tag.outputs.tag }}
+          docker pull ${{ env.ECR_REGISTRY }}/aicrafthub-ai:${SOURCE_TAG}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-ai:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-ai:prod-${{ github.run_number }}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-ai:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-ai:prod-latest
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-ai:prod-${{ github.run_number }}
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-ai:prod-latest
+
+      - name: Promote Web image
+        run: |
+          SOURCE_TAG=${{ steps.resolve-tag.outputs.tag }}
+          docker pull ${{ env.ECR_REGISTRY }}/aicrafthub-web:${SOURCE_TAG}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-web:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-web:prod-${{ github.run_number }}
+          docker tag  ${{ env.ECR_REGISTRY }}/aicrafthub-web:${SOURCE_TAG} \
+                      ${{ env.ECR_REGISTRY }}/aicrafthub-web:prod-latest
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-web:prod-${{ github.run_number }}
+          docker push ${{ env.ECR_REGISTRY }}/aicrafthub-web:prod-latest
+
+  # ──────────────────────────────────────────────
+  # 2. ECS 서비스 배포
+  # ──────────────────────────────────────────────
+  deploy:
+    name: Deploy to ECS
+    needs: promote-images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # API
+      - name: Download API task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-prod-api \
+            --query taskDefinition \
+            > api-task-def.json
+
+      - name: Update API image in task definition
+        id: api-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: api-task-def.json
+          container-name: api
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-api:prod-${{ github.run_number }}
+
+      - name: Deploy API service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.api-task-def.outputs.task-definition }}
+          service: aicrafthub-prod-api
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+      # AI Service
+      - name: Download AI Service task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-prod-ai \
+            --query taskDefinition \
+            > ai-task-def.json
+
+      - name: Update AI Service image in task definition
+        id: ai-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ai-task-def.json
+          container-name: ai-service
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-ai:prod-${{ github.run_number }}
+
+      - name: Deploy AI Service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.ai-task-def.outputs.task-definition }}
+          service: aicrafthub-prod-ai
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+      # Web
+      - name: Download Web task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition aicrafthub-prod-web \
+            --query taskDefinition \
+            > web-task-def.json
+
+      - name: Update Web image in task definition
+        id: web-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: web-task-def.json
+          container-name: web
+          image: ${{ env.ECR_REGISTRY }}/aicrafthub-web:prod-${{ github.run_number }}
+
+      - name: Deploy Web service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.web-task-def.outputs.task-definition }}
+          service: aicrafthub-prod-web
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+  # ──────────────────────────────────────────────
+  # 3. 배포 검증
+  # ──────────────────────────────────────────────
+  verify:
+    name: Verify Production
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check — API
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            ${{ env.PROD_API_URL }}/actuator/health)
+          if [ "$STATUS" != "200" ]; then
+            echo "API health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "API health check passed"
+
+      - name: Health check — AI Service
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            ${{ env.PROD_API_URL }}/ai/health)
+          if [ "$STATUS" != "200" ]; then
+            echo "AI Service health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "AI Service health check passed"
+
+      - name: Health check — Web
+        run: |
+          STATUS=$(curl -sf -o /dev/null -w "%{http_code}" \
+            ${{ env.PROD_WEB_URL }}/)
+          if [ "$STATUS" != "200" ]; then
+            echo "Web health check failed (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "Web health check passed"
+
+      - name: API basic verification
+        run: |
+          # 공개 API 엔드포인트 기본 검증
+          RESPONSE=$(curl -sf ${{ env.PROD_API_URL }}/v3/api-docs)
+          if [ -z "$RESPONSE" ]; then
+            echo "API docs endpoint not responding"
+            exit 1
+          fi
+          echo "API docs endpoint verified"

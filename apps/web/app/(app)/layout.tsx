@@ -23,12 +23,13 @@ export default function AppLayout({
 
   useEffect(() => {
     userApi.getMyProfile().then(setUser).catch((err: unknown) => {
+      // 공개 페이지(마켓플레이스, 온보딩)는 인증 실패를 무시
+      const isPublicPath = pathnameRef.current.startsWith('/marketplace') || pathnameRef.current.startsWith('/onboarding')
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-        // 마켓플레이스는 공개 페이지이므로 인증 실패 시 redirect 하지 않음
-        if (!pathnameRef.current.startsWith('/marketplace')) {
+        if (!isPublicPath) {
           router.push('/login')
         }
-      } else {
+      } else if (!isPublicPath) {
         setError(err instanceof ApiError ? err.message : '프로필을 불러올 수 없습니다')
       }
     })

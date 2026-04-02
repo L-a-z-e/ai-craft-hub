@@ -18,6 +18,7 @@ class User(
     val profileImageUrl: String? = null,
     val domains: List<String> = emptyList(),
     val reputationScore: Int = 0,
+    val onboardingCompleted: Boolean = false,
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
     createdAt: Instant = Instant.now(),
@@ -61,6 +62,8 @@ class User(
             profileImageUrl = profileImageUrl,
         )
 
+    fun completeOnboarding(): User = copy(onboardingCompleted = true)
+
     private fun copy(
         email: Email = this.email,
         nickname: Nickname = this.nickname,
@@ -70,6 +73,7 @@ class User(
         profileImageUrl: String? = this.profileImageUrl,
         domains: List<String> = this.domains,
         reputationScore: Int = this.reputationScore,
+        onboardingCompleted: Boolean = this.onboardingCompleted,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
     ): User =
@@ -83,6 +87,7 @@ class User(
             profileImageUrl = profileImageUrl,
             domains = domains,
             reputationScore = reputationScore,
+            onboardingCompleted = onboardingCompleted,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
             createdAt = createdAt,

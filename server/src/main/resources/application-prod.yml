@@ -1,0 +1,62 @@
+# ── Production 환경 설정 ──
+# RDS, ElastiCache, S3 등 AWS 관리형 서비스 사용
+# 모든 민감 정보는 환경변수로 주입 (ECS Task Definition / Secrets Manager)
+
+server:
+  forward-headers-strategy: NATIVE
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${RDS_ENDPOINT}:5432/${RDS_DB_NAME}
+    username: ${RDS_USERNAME}
+    password: ${RDS_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 10
+  data:
+    redis:
+      host: ${ELASTICACHE_ENDPOINT}
+      port: 6379
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+jwt:
+  secret: ${JWT_SECRET}
+
+app:
+  cookie:
+    secure: true
+    same-site: Lax
+  cors:
+    allowed-origins: ${CORS_ORIGINS}
+  oauth2:
+    redirect-uri: ${OAUTH2_REDIRECT_URI}
+  ai-service:
+    base-url: ${AI_SERVICE_URL}
+    timeout-seconds: 10
+    internal-key: ${AI_SERVICE_INTERNAL_KEY}
+  storage:
+    s3:
+      endpoint: ""
+      region: ap-northeast-2
+      bucket: ${S3_BUCKET}
+      access-key: ""
+      secret-key: ""
+      presigned-url-expiry: 15m
+      max-file-size: 10485760
+      allowed-content-types: image/jpeg,image/png,image/webp,text/markdown,text/plain
+
+# 로깅 — prod는 INFO 이상, 서드파티는 WARN
+logging:
+  level:
+    com.aicrafthub: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+    org.apache: WARN
+    io.lettuce: WARN
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
