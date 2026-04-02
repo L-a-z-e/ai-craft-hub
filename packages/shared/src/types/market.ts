@@ -27,12 +27,33 @@ export interface MarketSkillDetail {
   version: string
   license: string
   skillMd: string | null
+  qualityScore: QualityScoreData | null
   avgRating: number
   reviewCount: number
   downloadCount: number
   thumbnailUrl: string | null
   createdAt: string
   updatedAt: string
+}
+
+/** 품질 점수 */
+export interface QualityScoreData {
+  score: number
+  breakdown: Record<string, number>
+}
+
+/** 유사 스킬 */
+export interface SimilarSkill {
+  id: string
+  title: string
+  description: string
+  authorNickname: string | null
+  categoryName: string | null
+  tags: string[]
+  avgRating: number
+  reviewCount: number
+  thumbnailUrl: string | null
+  similarity: number
 }
 
 /** 마켓 정렬 옵션 */

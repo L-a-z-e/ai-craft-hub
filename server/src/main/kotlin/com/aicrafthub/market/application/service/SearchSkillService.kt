@@ -20,15 +20,16 @@ class SearchSkillService(
     private val searchPort: SearchPort,
 ) : SearchSkillUseCase {
     override fun search(command: SearchSkillCommand): SearchSkillResult {
-        val criteria = SearchCriteria(
-            query = command.query?.trim()?.takeIf { it.isNotBlank() },
-            categoryId = command.categoryId,
-            tags = command.tags,
-            license = command.license,
-            sort = parseSortOption(command.sort),
-            page = command.page,
-            size = command.size,
-        )
+        val criteria =
+            SearchCriteria(
+                query = command.query?.trim()?.takeIf { it.isNotBlank() },
+                categoryId = command.categoryId,
+                tags = command.tags,
+                license = command.license,
+                sort = parseSortOption(command.sort),
+                page = command.page,
+                size = command.size,
+            )
         val result = searchPort.search(criteria)
         return SearchSkillResult(
             items = result.items.map { SearchSkillItemResult.from(it) },
@@ -40,8 +41,9 @@ class SearchSkillService(
     }
 
     override fun getDetail(skillId: UUID): MarketSkillDetailResult {
-        val detail = searchPort.findPublishedById(skillId)
-            ?: throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
+        val detail =
+            searchPort.findPublishedById(skillId)
+                ?: throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
         return MarketSkillDetailResult.from(detail)
     }
 

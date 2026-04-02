@@ -38,10 +38,17 @@ data class MarketSkillDetail(
     val version: String,
     val license: String,
     val skillMd: String?,
+    val qualityScore: QualityScoreData?,
     val avgRating: Double,
     val reviewCount: Int,
     val downloadCount: Int,
     val thumbnailUrl: String?,
     val createdAt: Instant,
     val updatedAt: Instant,
+)
+
+/** 품질 점수 데이터 (도메인 모델 의존 없는 DTO) */
+data class QualityScoreData(
+    val score: Double,
+    val breakdown: Map<String, Double>,
 )

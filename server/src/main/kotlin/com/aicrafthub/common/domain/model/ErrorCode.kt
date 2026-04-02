@@ -66,4 +66,9 @@ enum class ErrorCode(
     // Report
     REPORT_NOT_FOUND("RP-0001", 404, "Report not found"),
     INVALID_REPORT_REASON("RP-0002", 400, "Invalid report reason"),
+
+    // AI
+    AI_SERVICE_UNAVAILABLE("AI-0001", 503, "AI service is temporarily unavailable"),
+    AI_ANALYSIS_FAILED("AI-0002", 500, "AI quality analysis failed"),
+    AI_EMBEDDING_FAILED("AI-0003", 500, "Embedding generation failed"),
 }

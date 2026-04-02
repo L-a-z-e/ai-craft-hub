@@ -86,6 +86,8 @@ class SecurityConfig(
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/market/skills/{skillId}")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/market/skills/{skillId}/similar")
+                    .permitAll()
                     // Review 공개 API
                     .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/reviews")
                     .permitAll()

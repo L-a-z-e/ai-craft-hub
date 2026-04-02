@@ -12,7 +12,6 @@ import com.aicrafthub.review.application.port.inbound.DeleteReviewUseCase
 import com.aicrafthub.review.application.port.inbound.GetReviewsUseCase
 import com.aicrafthub.review.application.port.inbound.UpdateReviewUseCase
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpStatus
@@ -28,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
+import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 
 @Tag(name = "Review", description = "스킬 리뷰 API")
 @RestController
@@ -68,12 +68,13 @@ class ReviewController(
         @RequestBody request: CreateReviewRequest,
         @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<ReviewResult> {
-        val command = CreateReviewCommand(
-            skillId = skillId,
-            reviewerId = userId,
-            rating = request.rating,
-            comment = request.comment,
-        )
+        val command =
+            CreateReviewCommand(
+                skillId = skillId,
+                reviewerId = userId,
+                rating = request.rating,
+                comment = request.comment,
+            )
         return ApiResponse.success(createReviewUseCase.execute(command))
     }
 
@@ -87,13 +88,14 @@ class ReviewController(
         @RequestBody request: UpdateReviewRequest,
         @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<ReviewResult> {
-        val command = UpdateReviewCommand(
-            skillId = skillId,
-            reviewId = reviewId,
-            reviewerId = userId,
-            rating = request.rating,
-            comment = request.comment,
-        )
+        val command =
+            UpdateReviewCommand(
+                skillId = skillId,
+                reviewId = reviewId,
+                reviewerId = userId,
+                rating = request.rating,
+                comment = request.comment,
+            )
         return ApiResponse.success(updateReviewUseCase.execute(command))
     }
 

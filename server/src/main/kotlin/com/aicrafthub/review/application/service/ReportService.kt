@@ -22,8 +22,9 @@ class ReportService(
         if (!skillOwnershipPort.isPublished(command.skillId)) {
             throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
         }
-        val reason = runCatching { ReportReason.valueOf(command.reason.uppercase()) }
-            .getOrElse { throw BusinessException(ErrorCode.INVALID_REPORT_REASON) }
+        val reason =
+            runCatching { ReportReason.valueOf(command.reason.uppercase()) }
+                .getOrElse { throw BusinessException(ErrorCode.INVALID_REPORT_REASON) }
         val report = SkillReport.create(command.reporterId, command.skillId, reason, command.description)
         val saved = reportRepository.save(report)
         return ReportResult.from(saved)

@@ -6,5 +6,9 @@ import java.util.UUID
 
 /** 리뷰 목록 조회 Input Port */
 interface GetReviewsUseCase {
-    fun getBySkillId(skillId: UUID, page: Int, size: Int): Page<ReviewResult>
+    fun getBySkillId(
+        skillId: UUID,
+        page: Int,
+        size: Int,
+    ): Page<ReviewResult>
 }

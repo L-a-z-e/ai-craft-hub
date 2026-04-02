@@ -1,6 +1,7 @@
 package com.aicrafthub.market.adapter.outbound.search
 
 import com.aicrafthub.market.application.port.outbound.MarketSkillDetail
+import com.aicrafthub.market.application.port.outbound.QualityScoreData
 import com.aicrafthub.market.application.port.outbound.SearchPort
 import com.aicrafthub.market.application.port.outbound.SearchResult
 import com.aicrafthub.market.domain.model.MarketSkillSummary
@@ -8,6 +9,7 @@ import com.aicrafthub.market.domain.model.SearchCriteria
 import com.aicrafthub.market.domain.model.SortOption
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import tools.jackson.databind.json.JsonMapper
 import java.sql.ResultSet
 import java.util.UUID
 
@@ -19,6 +21,9 @@ import java.util.UUID
 class PgSearchAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : SearchPort {
+    companion object {
+        private val jsonMapper: JsonMapper = JsonMapper.builder().build()
+    }
 
     override fun search(criteria: SearchCriteria): SearchResult {
         val (whereSql, whereParams) = buildWhereClause(criteria)
@@ -26,7 +31,8 @@ class PgSearchAdapter(
         val orderBy = buildOrderByClause(criteria.sort)
         val baseParams = whereParams + havingParams
 
-        val countSql = """
+        val countSql =
+            """
             SELECT COUNT(*) FROM (
                 SELECT s.id
                 FROM skills s
@@ -35,7 +41,7 @@ class PgSearchAdapter(
                 GROUP BY s.id
                 $havingSql
             ) sub
-        """.trimIndent()
+            """.trimIndent()
         val totalElements = jdbcTemplate.queryForObject(countSql, Long::class.java, *baseParams.toTypedArray()) ?: 0L
 
         val totalPages = if (criteria.size > 0) ((totalElements + criteria.size - 1) / criteria.size).toInt() else 0
@@ -43,7 +49,8 @@ class PgSearchAdapter(
             return SearchResult(items = emptyList(), totalElements = 0, totalPages = 0)
         }
 
-        val dataSql = """
+        val dataSql =
+            """
             SELECT s.id, s.title, s.description, s.author_id, u.nickname AS author_nickname,
                    s.category_id, c.name AS category_name, s.version, s.license,
                    s.avg_rating, s.review_count, s.download_count, s.thumbnail_url, s.created_at,
@@ -57,7 +64,7 @@ class PgSearchAdapter(
             $havingSql
             $orderBy
             LIMIT ? OFFSET ?
-        """.trimIndent()
+            """.trimIndent()
         val dataParams = baseParams + listOf(criteria.size, criteria.page * criteria.size)
 
         val items = jdbcTemplate.query(dataSql, { rs, _ -> mapToSummary(rs) }, *dataParams.toTypedArray())
@@ -65,9 +72,11 @@ class PgSearchAdapter(
     }
 
     override fun findPublishedById(skillId: UUID): MarketSkillDetail? {
-        val sql = """
+        val sql =
+            """
             SELECT s.id, s.title, s.description, s.author_id, u.nickname AS author_nickname,
                    s.category_id, c.name AS category_name, s.version, s.license, s.skill_md,
+                   s.quality_score,
                    s.avg_rating, s.review_count, s.download_count, s.thumbnail_url,
                    s.created_at, s.updated_at,
                    ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) AS tags
@@ -77,7 +86,7 @@ class PgSearchAdapter(
             LEFT JOIN skill_tags st ON st.skill_id = s.id
             WHERE s.id = ? AND s.status = 'PUBLISHED'
             GROUP BY s.id, u.nickname, c.name
-        """.trimIndent()
+            """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ -> mapToDetail(rs) }, skillId).firstOrNull()
     }
 
@@ -129,10 +138,11 @@ class PgSearchAdapter(
         if (!hasMetaChars) {
             return "%$query%" to false
         }
-        val escaped = query
-            .replace("\\", "\\\\")
-            .replace("%", "\\%")
-            .replace("_", "\\_")
+        val escaped =
+            query
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
         return "%$escaped%" to true
     }
 
@@ -178,6 +188,7 @@ class PgSearchAdapter(
             version = rs.getString("version"),
             license = rs.getString("license"),
             skillMd = rs.getString("skill_md"),
+            qualityScore = parseQualityScore(rs.getString("quality_score")),
             avgRating = rs.getDouble("avg_rating"),
             reviewCount = rs.getInt("review_count"),
             downloadCount = rs.getInt("download_count"),
@@ -185,4 +196,18 @@ class PgSearchAdapter(
             createdAt = rs.getTimestamp("created_at").toInstant(),
             updatedAt = rs.getTimestamp("updated_at").toInstant(),
         )
+
+    @Suppress("UNCHECKED_CAST")
+    private fun parseQualityScore(json: String?): QualityScoreData? {
+        if (json == null) return null
+        return try {
+            val map = jsonMapper.readValue(json, Map::class.java) as Map<String, Any>
+            val score = (map["score"] as Number).toDouble()
+            val breakdownRaw = map["breakdown"] as Map<String, Any>
+            val breakdown = breakdownRaw.mapValues { (_, v) -> (v as Number).toDouble() }
+            QualityScoreData(score = score, breakdown = breakdown)
+        } catch (_: Exception) {
+            null
+        }
+    }
 }

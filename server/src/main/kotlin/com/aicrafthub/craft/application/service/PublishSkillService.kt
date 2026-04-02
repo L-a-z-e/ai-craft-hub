@@ -6,6 +6,8 @@ import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
 import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
+import com.aicrafthub.craft.domain.event.EventComponentData
+import com.aicrafthub.craft.domain.event.SkillPublishedEvent
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
 import com.aicrafthub.craft.domain.model.BumpType
@@ -14,6 +16,7 @@ import com.aicrafthub.craft.domain.model.SkillStatus
 import com.aicrafthub.craft.domain.model.SkillVersion
 import com.aicrafthub.craft.domain.service.QualityValidationService
 import com.aicrafthub.craft.domain.service.SkillDomainService
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -32,6 +35,7 @@ class PublishSkillService(
     private val skillVersionRepository: SkillVersionRepository,
     private val skillDomainService: SkillDomainService,
     private val qualityValidationService: QualityValidationService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) : PublishSkillUseCase {
     override fun publish(
         command: PublishSkillCommand,
@@ -77,6 +81,18 @@ class PublishSkillService(
                 changelog = if (isFirstPublish) "첫 게시" else null,
             )
         skillVersionRepository.save(versionSnapshot)
+
+        // 비동기 AI 품질 분석 + 임베딩 생성 이벤트 발행
+        eventPublisher.publishEvent(
+            SkillPublishedEvent(
+                skillId = savedSkill.id.value,
+                title = savedSkill.title,
+                description = savedSkill.description,
+                components = components.map { EventComponentData(type = it.type.name, content = it.content) },
+                tags = savedSkill.tags,
+                skillMd = savedSkill.skillMd,
+            ),
+        )
 
         return SkillResult.from(savedSkill, components)
     }

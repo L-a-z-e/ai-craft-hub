@@ -34,16 +34,19 @@ class ReviewService(
     private val skillRatingUpdatePort: SkillRatingUpdatePort,
     private val reviewerNicknamePort: ReviewerNicknamePort,
     private val reviewDomainService: ReviewDomainService,
-) : CreateReviewUseCase, GetReviewsUseCase, UpdateReviewUseCase, DeleteReviewUseCase {
-
+) : CreateReviewUseCase,
+    GetReviewsUseCase,
+    UpdateReviewUseCase,
+    DeleteReviewUseCase {
     override fun execute(command: CreateReviewCommand): ReviewResult {
         // 1. PUBLISHED 확인
         if (!skillOwnershipPort.isPublished(command.skillId)) {
             throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
         }
         // 2. 자가 리뷰 방지
-        val authorId = skillOwnershipPort.getSkillAuthorId(command.skillId)
-            ?: throw BusinessException(ErrorCode.LISTING_NOT_FOUND)
+        val authorId =
+            skillOwnershipPort.getSkillAuthorId(command.skillId)
+                ?: throw BusinessException(ErrorCode.LISTING_NOT_FOUND)
         reviewDomainService.validateNotSelfReview(authorId, command.reviewerId)
         // 3. 중복 리뷰 방지
         if (reviewRepository.existsBySkillIdAndReviewerId(command.skillId, command.reviewerId)) {
@@ -59,7 +62,11 @@ class ReviewService(
     }
 
     @Transactional(readOnly = true)
-    override fun getBySkillId(skillId: UUID, page: Int, size: Int): Page<ReviewResult> {
+    override fun getBySkillId(
+        skillId: UUID,
+        page: Int,
+        size: Int,
+    ): Page<ReviewResult> {
         val pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))
         val reviews = reviewRepository.findBySkillId(skillId, pageable)
         val reviewerIds = reviews.content.map { it.reviewerId }.distinct()
@@ -68,8 +75,9 @@ class ReviewService(
     }
 
     override fun execute(command: UpdateReviewCommand): ReviewResult {
-        val review = reviewRepository.findById(ReviewId(command.reviewId))
-            ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+        val review =
+            reviewRepository.findById(ReviewId(command.reviewId))
+                ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
         if (review.reviewerId != command.reviewerId) {
             throw ReviewPermissionDeniedException(command.reviewId)
         }
@@ -80,9 +88,14 @@ class ReviewService(
         return ReviewResult.from(saved, nickname)
     }
 
-    override fun execute(skillId: UUID, reviewId: UUID, reviewerId: UUID) {
-        val review = reviewRepository.findById(ReviewId(reviewId))
-            ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+    override fun execute(
+        skillId: UUID,
+        reviewId: UUID,
+        reviewerId: UUID,
+    ) {
+        val review =
+            reviewRepository.findById(ReviewId(reviewId))
+                ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
         if (review.reviewerId != reviewerId) {
             throw ReviewPermissionDeniedException(reviewId)
         }

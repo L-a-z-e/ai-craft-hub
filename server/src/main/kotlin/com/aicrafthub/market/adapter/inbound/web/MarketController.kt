@@ -5,10 +5,11 @@ import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.market.application.dto.MarketSkillDetailResult
 import com.aicrafthub.market.application.dto.SearchSkillCommand
 import com.aicrafthub.market.application.dto.SearchSkillItemResult
+import com.aicrafthub.market.application.dto.SimilarSkillItemResult
+import com.aicrafthub.market.application.port.inbound.GetSimilarSkillsUseCase
 import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
-import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
+import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 
 /**
  * 마켓 검색/탐색 API. 인증 불필요.
@@ -25,6 +27,7 @@ import java.util.UUID
 @RequestMapping("/api/v1/market/skills")
 class MarketController(
     private val searchSkillUseCase: SearchSkillUseCase,
+    private val getSimilarSkillsUseCase: GetSimilarSkillsUseCase,
 ) {
     @Operation(summary = "마켓 스킬 검색", description = "게시된 스킬을 검색/필터/정렬한다. 인증 불필요.")
     @SwaggerApiResponse(responseCode = "200", description = "검색 성공")
@@ -38,15 +41,16 @@ class MarketController(
         @Parameter(description = "페이지 (0부터)") @RequestParam(defaultValue = "0") page: Int,
         @Parameter(description = "페이지 크기 (1~100)") @RequestParam(defaultValue = "20") size: Int,
     ): ApiResponse<PageResponse<SearchSkillItemResult>> {
-        val command = SearchSkillCommand(
-            query = q,
-            categoryId = categoryId,
-            tags = tags?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
-            license = license,
-            sort = sort,
-            page = page,
-            size = size,
-        )
+        val command =
+            SearchSkillCommand(
+                query = q,
+                categoryId = categoryId,
+                tags = tags?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
+                license = license,
+                sort = sort,
+                page = page,
+                size = size,
+            )
         val result = searchSkillUseCase.search(command)
         return ApiResponse.success(
             PageResponse(
@@ -68,5 +72,16 @@ class MarketController(
     ): ApiResponse<MarketSkillDetailResult> {
         val result = searchSkillUseCase.getDetail(skillId)
         return ApiResponse.success(result)
+    }
+
+    @Operation(summary = "유사 스킬 추천", description = "PGVector 기반 유사 스킬을 추천한다. 인증 불필요.")
+    @SwaggerApiResponse(responseCode = "200", description = "추천 성공")
+    @GetMapping("/{skillId}/similar")
+    fun getSimilarSkills(
+        @PathVariable skillId: UUID,
+        @Parameter(description = "추천 개수 (1~20)") @RequestParam(defaultValue = "5") limit: Int,
+    ): ApiResponse<List<SimilarSkillItemResult>> {
+        val results = getSimilarSkillsUseCase.getSimilarSkills(skillId, limit.coerceIn(1, 20))
+        return ApiResponse.success(results)
     }
 }

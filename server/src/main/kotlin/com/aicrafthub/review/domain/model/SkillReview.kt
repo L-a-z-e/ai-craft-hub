@@ -16,9 +16,11 @@ class SkillReview(
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<ReviewId>(id, createdAt, updatedAt) {
-
     /** 리뷰 수정 (새 인스턴스 반환) */
-    fun update(rating: Rating, comment: String?): SkillReview =
+    fun update(
+        rating: Rating,
+        comment: String?,
+    ): SkillReview =
         SkillReview(
             id = id,
             skillId = skillId,
@@ -30,7 +32,12 @@ class SkillReview(
         )
 
     companion object {
-        fun create(skillId: UUID, reviewerId: UUID, rating: Int, comment: String?): SkillReview =
+        fun create(
+            skillId: UUID,
+            reviewerId: UUID,
+            rating: Int,
+            comment: String?,
+        ): SkillReview =
             SkillReview(
                 id = ReviewId.generate(),
                 skillId = skillId,

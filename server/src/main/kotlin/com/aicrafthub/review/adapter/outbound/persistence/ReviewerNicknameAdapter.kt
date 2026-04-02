@@ -10,21 +10,22 @@ import java.util.UUID
 class ReviewerNicknameAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : ReviewerNicknamePort {
-
     override fun getNickname(userId: UUID): String? =
-        jdbcTemplate.query(
-            "SELECT nickname FROM users WHERE id = ?",
-            { rs, _ -> rs.getString("nickname") },
-            userId,
-        ).firstOrNull()
+        jdbcTemplate
+            .query(
+                "SELECT nickname FROM users WHERE id = ?",
+                { rs, _ -> rs.getString("nickname") },
+                userId,
+            ).firstOrNull()
 
     override fun getNicknames(userIds: List<UUID>): Map<UUID, String> {
         if (userIds.isEmpty()) return emptyMap()
         val placeholders = userIds.joinToString(", ") { "?" }
-        return jdbcTemplate.query(
-            "SELECT id, nickname FROM users WHERE id IN ($placeholders)",
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("nickname") },
-            *userIds.toTypedArray(),
-        ).toMap()
+        return jdbcTemplate
+            .query(
+                "SELECT id, nickname FROM users WHERE id IN ($placeholders)",
+                { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("nickname") },
+                *userIds.toTypedArray(),
+            ).toMap()
     }
 }
