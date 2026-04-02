@@ -7,12 +7,13 @@ import com.aicrafthub.auth.application.dto.UpdateProfileCommand
 import com.aicrafthub.auth.application.port.inbound.ProfileUseCase
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -20,9 +21,14 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 
+/**
+ * 사용자 프로필 API.
+ *
+ * @AuthenticationPrincipal은 UUID?로 받아 null 시 401 반환.
+ * value class(UserId)를 직접 받으면 비인증 시 NPE가 발생하므로 UUID로 받고 변환한다.
+ */
 @Tag(name = "User", description = "사용자 프로필 API")
 @RestController
 @RequestMapping("/api/v1/users")
@@ -33,9 +39,10 @@ class UserController(
     @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/me")
     fun getMyProfile(
-        @AuthenticationPrincipal userId: UserId,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<UserProfileResponse> {
-        val profile = profileUseCase.getProfile(userId)
+        val id = requireUserId(userId)
+        val profile = profileUseCase.getProfile(id)
         return ApiResponse.success(UserProfileResponse.from(profile))
     }
 
@@ -43,13 +50,14 @@ class UserController(
     @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/me")
     fun updateMyProfile(
-        @AuthenticationPrincipal userId: UserId,
+        @AuthenticationPrincipal userId: UUID?,
         @Valid @RequestBody request: UpdateProfileRequest,
     ): ApiResponse<UserProfileResponse> {
+        val id = requireUserId(userId)
         val profile =
             profileUseCase.updateProfile(
                 UpdateProfileCommand(
-                    userId = userId,
+                    userId = id,
                     nickname = request.nickname,
                     domains = request.domains,
                     profileImageUrl = request.profileImageUrl,
@@ -62,9 +70,10 @@ class UserController(
     @SecurityRequirement(name = "bearerAuth")
     @PatchMapping("/me/onboarding")
     fun completeOnboarding(
-        @AuthenticationPrincipal userId: UserId,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<UserProfileResponse> {
-        val profile = profileUseCase.completeOnboarding(userId)
+        val id = requireUserId(userId)
+        val profile = profileUseCase.completeOnboarding(id)
         return ApiResponse.success(UserProfileResponse.from(profile))
     }
 
@@ -76,4 +85,8 @@ class UserController(
         val profile = profileUseCase.getPublicProfile(UserId(userId))
         return ApiResponse.success(PublicUserProfileResponse.from(profile))
     }
+
+    private fun requireUserId(userId: UUID?): UserId =
+        userId?.let { UserId(it) }
+            ?: throw BusinessException(ErrorCode.UNAUTHORIZED)
 }

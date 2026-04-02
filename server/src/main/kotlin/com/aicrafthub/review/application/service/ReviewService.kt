@@ -1,5 +1,6 @@
 package com.aicrafthub.review.application.service
 
+import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.review.application.dto.CreateReviewCommand
@@ -19,6 +20,7 @@ import com.aicrafthub.review.domain.model.Rating
 import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
 import com.aicrafthub.review.domain.service.ReviewDomainService
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
@@ -38,6 +40,7 @@ class ReviewService(
     GetReviewsUseCase,
     UpdateReviewUseCase,
     DeleteReviewUseCase {
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
     override fun execute(command: CreateReviewCommand): ReviewResult {
         // 1. PUBLISHED 확인
         if (!skillOwnershipPort.isPublished(command.skillId)) {
@@ -74,6 +77,7 @@ class ReviewService(
         return reviews.map { ReviewResult.from(it, nicknames[it.reviewerId]) }
     }
 
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
     override fun execute(command: UpdateReviewCommand): ReviewResult {
         val review =
             reviewRepository.findById(ReviewId(command.reviewId))
@@ -88,6 +92,7 @@ class ReviewService(
         return ReviewResult.from(saved, nickname)
     }
 
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
     override fun execute(
         skillId: UUID,
         reviewId: UUID,

@@ -1,5 +1,6 @@
 package com.aicrafthub.craft.application.service
 
+import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.craft.application.dto.PublishSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
@@ -16,6 +17,8 @@ import com.aicrafthub.craft.domain.model.SkillStatus
 import com.aicrafthub.craft.domain.model.SkillVersion
 import com.aicrafthub.craft.domain.service.QualityValidationService
 import com.aicrafthub.craft.domain.service.SkillDomainService
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Caching
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -37,6 +40,13 @@ class PublishSkillService(
     private val qualityValidationService: QualityValidationService,
     private val eventPublisher: ApplicationEventPublisher,
 ) : PublishSkillUseCase {
+    @Caching(
+        evict = [
+            CacheEvict(cacheNames = [CacheConfig.CATEGORIES], allEntries = true),
+            CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true),
+            CacheEvict(cacheNames = [CacheConfig.SIMILAR_SKILLS], allEntries = true),
+        ],
+    )
     override fun publish(
         command: PublishSkillCommand,
         authorId: UUID,

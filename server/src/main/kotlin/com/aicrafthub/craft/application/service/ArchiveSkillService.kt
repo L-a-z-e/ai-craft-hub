@@ -1,5 +1,6 @@
 package com.aicrafthub.craft.application.service
 
+import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.craft.application.dto.ArchiveSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.ArchiveSkillUseCase
@@ -10,6 +11,8 @@ import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
 import com.aicrafthub.craft.domain.model.SkillId
 import com.aicrafthub.craft.domain.model.SkillStatus
 import com.aicrafthub.craft.domain.service.SkillDomainService
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Caching
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -24,6 +27,12 @@ class ArchiveSkillService(
     private val skillComponentRepository: SkillComponentRepository,
     private val skillDomainService: SkillDomainService,
 ) : ArchiveSkillUseCase {
+    @Caching(
+        evict = [
+            CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true),
+            CacheEvict(cacheNames = [CacheConfig.SIMILAR_SKILLS], allEntries = true),
+        ],
+    )
     override fun archive(
         command: ArchiveSkillCommand,
         authorId: UUID,
