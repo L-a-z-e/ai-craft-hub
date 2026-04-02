@@ -5,6 +5,15 @@ import com.aicrafthub.auth.application.dto.UpdateProfileCommand
 import com.aicrafthub.auth.application.dto.UserProfile
 import com.aicrafthub.auth.domain.model.UserId
 
+/**
+ * 사용자 프로필 조회 및 수정.
+ *
+ * 인증된 사용자의 상세 프로필과, 다른 사용자의 공개 프로필을 제공한다.
+ * 프로필 수정 시 닉네임 중복을 검사한다.
+ *
+ * @throws com.aicrafthub.auth.domain.exception.UserNotFoundException 존재하지 않는 사용자
+ * @throws com.aicrafthub.auth.domain.exception.DuplicateNicknameException 닉네임 중복 (수정 시)
+ */
 interface ProfileUseCase {
     fun getProfile(userId: UserId): UserProfile
 
