@@ -50,7 +50,10 @@ async function request<T>(
     )
   }
 
-  return body.data as T
+  if (body.data === undefined || body.data === null) {
+    throw new ApiError('NO_DATA', '응답 데이터가 없습니다', res.status)
+  }
+  return body.data
 }
 
 export const api = {
@@ -59,5 +62,7 @@ export const api = {
     request<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined }),
   put: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PUT', body: data ? JSON.stringify(data) : undefined }),
+  patch: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'PATCH', body: data ? JSON.stringify(data) : undefined }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 }

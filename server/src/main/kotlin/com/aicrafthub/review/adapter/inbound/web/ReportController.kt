@@ -1,6 +1,8 @@
 package com.aicrafthub.review.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.review.adapter.inbound.web.dto.CreateReportRequest
 import com.aicrafthub.review.application.dto.CreateReportCommand
 import com.aicrafthub.review.application.dto.ReportResult
@@ -31,11 +33,12 @@ class ReportController(
     @ResponseStatus(HttpStatus.CREATED)
     fun createReport(
         @RequestBody request: CreateReportRequest,
-        @AuthenticationPrincipal userId: UUID,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<ReportResult> {
+        val id = userId ?: throw BusinessException(ErrorCode.UNAUTHORIZED)
         val command =
             CreateReportCommand(
-                reporterId = userId,
+                reporterId = id,
                 skillId = request.skillId,
                 reason = request.reason,
                 description = request.description,

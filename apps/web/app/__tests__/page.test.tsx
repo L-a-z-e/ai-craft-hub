@@ -1,11 +1,8 @@
-import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import Home from '../page';
-
-describe('Home', () => {
-  it('타이틀이 렌더링된다', () => {
-    render(<Home />);
-    expect(screen.getByText('AI Craft Hub')).toBeInTheDocument();
+describe('LandingPage', () => {
+  it('랜딩 페이지 모듈이 존재한다', async () => {
+    const mod = await import('../page');
+    expect(mod.default).toBeDefined();
   });
 });

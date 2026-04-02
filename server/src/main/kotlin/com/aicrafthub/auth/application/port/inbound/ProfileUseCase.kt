@@ -20,4 +20,6 @@ interface ProfileUseCase {
     fun getPublicProfile(userId: UserId): PublicUserProfile
 
     fun updateProfile(command: UpdateProfileCommand): UserProfile
+
+    fun completeOnboarding(userId: UserId): UserProfile
 }

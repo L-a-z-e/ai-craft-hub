@@ -25,8 +25,18 @@ fun SkillJpaEntity.toDomain(tags: List<String> = emptyList()): Skill =
         categoryId = categoryId?.let { CategoryId(it) },
         tags = tags,
         version = SemanticVersion(version),
-        status = SkillStatus.valueOf(status),
-        license = SkillLicense.valueOf(license),
+        status =
+            runCatching {
+                SkillStatus.valueOf(
+                    status,
+                )
+            }.getOrElse { throw IllegalStateException("잘못된 스킬 상태: $status") },
+        license =
+            runCatching {
+                SkillLicense.valueOf(
+                    license,
+                )
+            }.getOrElse { throw IllegalStateException("잘못된 라이선스: $license") },
         skillMd = skillMd,
         qualityScore = qualityScore?.let { parseQualityScore(it) },
         avgRating = avgRating.toDouble(),
@@ -60,12 +70,15 @@ fun Skill.toJpaEntity(): SkillJpaEntity =
         updatedAt = updatedAt,
     )
 
-@Suppress("UNCHECKED_CAST")
 private fun parseQualityScore(json: String): QualityScore {
-    val map = jsonMapper.readValue(json, Map::class.java) as Map<String, Any>
-    val score = (map["score"] as Number).toDouble()
-    val breakdownRaw = map["breakdown"] as Map<String, Any>
-    val breakdown = breakdownRaw.mapValues { (_, v) -> (v as Number).toDouble() }
+    val typeRef = object : tools.jackson.core.type.TypeReference<Map<String, Any>>() {}
+    val map: Map<String, Any> = jsonMapper.readValue(json, typeRef)
+    val score = (map["score"] as? Number)?.toDouble() ?: 0.0
+    val breakdownRaw = (map["breakdown"] as? Map<*, *>) ?: emptyMap<String, Any>()
+    val breakdown =
+        breakdownRaw.entries.associate { (k, v) ->
+            k.toString() to ((v as? Number)?.toDouble() ?: 0.0)
+        }
     return QualityScore(score = score, breakdown = breakdown)
 }
 

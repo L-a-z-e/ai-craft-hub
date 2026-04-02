@@ -10,7 +10,9 @@ class GoogleUserInfoExtractor : OAuth2UserInfoExtractor {
     override fun extract(attributes: Map<String, Any>): OAuth2UserInfo =
         OAuth2UserInfo(
             provider = Provider.GOOGLE,
-            providerId = attributes["sub"] as String,
+            providerId =
+                attributes["sub"]?.toString()
+                    ?: throw IllegalArgumentException("Google OAuth: sub 속성 누락"),
             email = attributes["email"] as? String,
             nickname = attributes["name"] as? String ?: "Google User",
             profileImageUrl = attributes["picture"] as? String,

@@ -2,6 +2,8 @@ package com.aicrafthub.review.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.review.adapter.inbound.web.dto.CreateReviewRequest
 import com.aicrafthub.review.adapter.inbound.web.dto.UpdateReviewRequest
 import com.aicrafthub.review.application.dto.CreateReviewCommand
@@ -66,12 +68,13 @@ class ReviewController(
     fun createReview(
         @PathVariable skillId: UUID,
         @RequestBody request: CreateReviewRequest,
-        @AuthenticationPrincipal userId: UUID,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<ReviewResult> {
+        val id = requireUserId(userId)
         val command =
             CreateReviewCommand(
                 skillId = skillId,
-                reviewerId = userId,
+                reviewerId = id,
                 rating = request.rating,
                 comment = request.comment,
             )
@@ -86,13 +89,14 @@ class ReviewController(
         @PathVariable skillId: UUID,
         @PathVariable reviewId: UUID,
         @RequestBody request: UpdateReviewRequest,
-        @AuthenticationPrincipal userId: UUID,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<ReviewResult> {
+        val id = requireUserId(userId)
         val command =
             UpdateReviewCommand(
                 skillId = skillId,
                 reviewId = reviewId,
-                reviewerId = userId,
+                reviewerId = id,
                 rating = request.rating,
                 comment = request.comment,
             )
@@ -107,9 +111,12 @@ class ReviewController(
     fun deleteReview(
         @PathVariable skillId: UUID,
         @PathVariable reviewId: UUID,
-        @AuthenticationPrincipal userId: UUID,
+        @AuthenticationPrincipal userId: UUID?,
     ): ApiResponse<Nothing> {
-        deleteReviewUseCase.execute(skillId, reviewId, userId)
+        val id = requireUserId(userId)
+        deleteReviewUseCase.execute(skillId, reviewId, id)
         return ApiResponse.success()
     }
+
+    private fun requireUserId(userId: UUID?): UUID = userId ?: throw BusinessException(ErrorCode.UNAUTHORIZED)
 }

@@ -117,7 +117,9 @@ class PgSearchAdapter(
     private fun buildHavingClause(criteria: SearchCriteria): Pair<String, List<Any>> {
         if (criteria.tags.isEmpty()) return "" to emptyList()
         val placeholders = criteria.tags.joinToString(", ") { "?" }
-        val sql = "HAVING ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) @> ARRAY[$placeholders]::VARCHAR[]"
+        val sql =
+            "HAVING ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) " +
+                "@> ARRAY[$placeholders]::VARCHAR[]"
         return sql to criteria.tags
     }
 
@@ -197,14 +199,17 @@ class PgSearchAdapter(
             updatedAt = rs.getTimestamp("updated_at").toInstant(),
         )
 
-    @Suppress("UNCHECKED_CAST")
     private fun parseQualityScore(json: String?): QualityScoreData? {
         if (json == null) return null
         return try {
-            val map = jsonMapper.readValue(json, Map::class.java) as Map<String, Any>
-            val score = (map["score"] as Number).toDouble()
-            val breakdownRaw = map["breakdown"] as Map<String, Any>
-            val breakdown = breakdownRaw.mapValues { (_, v) -> (v as Number).toDouble() }
+            val typeRef = object : tools.jackson.core.type.TypeReference<Map<String, Any>>() {}
+            val map: Map<String, Any> = jsonMapper.readValue(json, typeRef)
+            val score = (map["score"] as? Number)?.toDouble() ?: 0.0
+            val breakdownRaw = (map["breakdown"] as? Map<*, *>) ?: emptyMap<String, Any>()
+            val breakdown =
+                breakdownRaw.entries.associate { (k, v) ->
+                    k.toString() to ((v as? Number)?.toDouble() ?: 0.0)
+                }
             QualityScoreData(score = score, breakdown = breakdown)
         } catch (_: Exception) {
             null

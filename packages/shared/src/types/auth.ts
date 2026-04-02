@@ -26,6 +26,7 @@ export interface UserProfile {
   profileImageUrl: string | null
   domains: string[]
   reputationScore: number
+  onboardingCompleted: boolean
   createdAt: string
 }
 

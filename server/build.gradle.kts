@@ -69,6 +69,9 @@ dependencies {
     implementation(platform("software.amazon.awssdk:bom:2.31.51"))
     implementation("software.amazon.awssdk:s3")
 
+    // Rate Limiting (Bucket4j in-memory token bucket)
+    implementation("com.bucket4j:bucket4j_jdk17-core:8.14.0")
+
     // PGVector (embedding 컬럼 JDBC 지원)
     implementation("com.pgvector:pgvector:0.1.6")
 

@@ -32,9 +32,15 @@ class SkillReportRepositoryAdapter(
             id = ReportId(saved.id),
             reporterId = saved.reporterId,
             skillId = saved.skillId,
-            reason = ReportReason.valueOf(saved.reason),
+            reason =
+                runCatching {
+                    ReportReason.valueOf(saved.reason)
+                }.getOrElse { throw IllegalStateException("잘못된 신고 사유: ${saved.reason}") },
             description = saved.description,
-            status = ReportStatus.valueOf(saved.status),
+            status =
+                runCatching {
+                    ReportStatus.valueOf(saved.status)
+                }.getOrElse { throw IllegalStateException("잘못된 신고 상태: ${saved.status}") },
             createdAt = saved.createdAt,
             updatedAt = saved.updatedAt,
         )

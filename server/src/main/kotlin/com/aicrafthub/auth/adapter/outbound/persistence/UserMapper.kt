@@ -12,12 +12,18 @@ fun UserJpaEntity.toDomain(): User =
         id = UserId(id),
         email = email?.let { Email(it) } ?: Email.noEmail(provider, providerId),
         nickname = Nickname(nickname),
-        provider = Provider.valueOf(provider),
+        provider =
+            runCatching {
+                Provider.valueOf(
+                    provider,
+                )
+            }.getOrElse { throw IllegalStateException("잘못된 프로바이더: $provider") },
         providerId = providerId,
         passwordHash = passwordHash?.let { HashedPassword(it) },
         profileImageUrl = profileImageUrl,
         domains = domains,
         reputationScore = reputationScore,
+        onboardingCompleted = onboardingCompleted,
         loginFailCount = loginFailCount,
         lockedUntil = lockedUntil,
         createdAt = createdAt,
@@ -35,6 +41,7 @@ fun User.toJpaEntity(): UserJpaEntity =
         profileImageUrl = profileImageUrl,
         domains = domains,
         reputationScore = reputationScore,
+        onboardingCompleted = onboardingCompleted,
         loginFailCount = loginFailCount,
         lockedUntil = lockedUntil,
         createdAt = createdAt,

@@ -25,7 +25,7 @@ export function Header({ onMenuToggle, nickname }: HeaderProps) {
   }, [])
 
   async function handleLogout() {
-    await authApi.logout().catch(() => {})
+    await authApi.logout().catch(() => { console.warn('로그아웃 API 실패 — 세션 쿠키가 남아있을 수 있습니다') })
     router.push('/login')
   }
 

@@ -23,14 +23,16 @@ export function ReviewSection({ skillId, avgRating, reviewCount, currentUserId }
   const [totalPages, setTotalPages] = useState(0)
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [fetchError, setFetchError] = useState<string | null>(null)
 
   const fetchReviews = useCallback(async () => {
+    setFetchError(null)
     try {
       const result = await reviewApi.getBySkillId(skillId, page)
       setReviews(result.items)
       setTotalPages(result.totalPages)
     } catch {
-      /* ignore */
+      setFetchError('리뷰를 불러올 수 없습니다')
     }
   }, [skillId, page])
 

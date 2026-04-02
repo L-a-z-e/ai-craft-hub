@@ -1,5 +1,7 @@
 package com.aicrafthub.craft.application.service
 
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.craft.application.dto.CreateVersionCommand
 import com.aicrafthub.craft.application.dto.SkillVersionResult
 import com.aicrafthub.craft.application.port.inbound.CreateVersionUseCase
@@ -37,7 +39,9 @@ class VersionService(
             throw SkillPermissionDeniedException(skillId.toString())
         }
 
-        val bumpType = BumpType.valueOf(command.bumpType.uppercase())
+        val bumpType =
+            runCatching { BumpType.valueOf(command.bumpType.uppercase()) }
+                .getOrElse { throw BusinessException(ErrorCode.INVALID_INPUT) }
         val newVersion = skill.version.bump(bumpType)
 
         if (skillVersionRepository.existsBySkillIdAndVersion(skillId, newVersion)) {

@@ -2,6 +2,15 @@ import { parseSkillMd, buildSkillMd } from '@/lib/skill-md-parser'
 import type { SkillLicense } from '@aicrafthub/shared'
 import type { EditorState, EditorAction, MetadataFormState } from './types'
 
+const VALID_LICENSES: readonly string[] = [
+  'FREE_OPEN', 'FREE_NO_MODIFY', 'FREE_NON_COMMERCIAL',
+  'PAID_PERSONAL', 'PAID_COMMERCIAL', 'CUSTOM',
+]
+
+function isValidLicense(value: unknown): value is SkillLicense {
+  return typeof value === 'string' && VALID_LICENSES.includes(value)
+}
+
 /** 편집기 초기 상태 */
 export const initialEditorState: EditorState = {
   skill: null,
@@ -95,7 +104,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           title: parsed.metadata.name || state.metadataForm.title,
           description: parsed.metadata.description || state.metadataForm.description,
           tags: parsed.metadata.tags.length > 0 ? parsed.metadata.tags : state.metadataForm.tags,
-          license: (parsed.metadata.license as SkillLicense) || state.metadataForm.license,
+          license: isValidLicense(parsed.metadata.license) ? parsed.metadata.license : state.metadataForm.license,
         },
       }
     }
