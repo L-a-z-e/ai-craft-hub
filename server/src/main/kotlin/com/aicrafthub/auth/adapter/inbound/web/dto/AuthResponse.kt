@@ -3,9 +3,13 @@ package com.aicrafthub.auth.adapter.inbound.web.dto
 import com.aicrafthub.auth.application.dto.AuthResult
 import com.aicrafthub.auth.application.dto.PublicUserProfile
 import com.aicrafthub.auth.application.dto.UserProfile
+import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(description = "토큰 응답")
 data class TokenResponse(
+    @Schema(description = "액세스 토큰", example = "eyJhbGciOiJSUzI1NiJ9...")
     val accessToken: String,
+    @Schema(description = "리프레시 토큰", example = "eyJhbGciOiJSUzI1NiJ9...")
     val refreshToken: String,
 ) {
     companion object {
@@ -17,10 +21,15 @@ data class TokenResponse(
     }
 }
 
+@Schema(description = "인증 사용자 정보")
 data class AuthUserResponse(
+    @Schema(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
     val id: String,
+    @Schema(description = "이메일", example = "user@example.com")
     val email: String,
+    @Schema(description = "닉네임", example = "CraftMaster")
     val nickname: String,
+    @Schema(description = "인증 프로바이더", example = "EMAIL")
     val provider: String,
 ) {
     companion object {
@@ -36,15 +45,25 @@ data class AuthUserResponse(
     }
 }
 
+@Schema(description = "사용자 프로필 (상세)")
 data class UserProfileResponse(
+    @Schema(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
     val id: String,
+    @Schema(description = "이메일", example = "user@example.com")
     val email: String,
+    @Schema(description = "닉네임", example = "CraftMaster")
     val nickname: String,
+    @Schema(description = "인증 프로바이더", example = "EMAIL")
     val provider: String,
+    @Schema(description = "프로필 이미지 URL", example = "https://cdn.example.com/avatar.png")
     val profileImageUrl: String?,
+    @Schema(description = "전문 도메인 목록", example = "[\"AI\", \"Prompt Engineering\"]")
     val domains: List<String>,
+    @Schema(description = "평판 점수", example = "85")
     val reputationScore: Int,
+    @Schema(description = "온보딩 완료 여부", example = "true")
     val onboardingCompleted: Boolean,
+    @Schema(description = "가입일시", example = "2026-01-15T09:30:00Z")
     val createdAt: String,
 ) {
     companion object {
@@ -63,11 +82,17 @@ data class UserProfileResponse(
     }
 }
 
+@Schema(description = "공개 사용자 프로필")
 data class PublicUserProfileResponse(
+    @Schema(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
     val id: String,
+    @Schema(description = "닉네임", example = "CraftMaster")
     val nickname: String,
+    @Schema(description = "프로필 이미지 URL", example = "https://cdn.example.com/avatar.png")
     val profileImageUrl: String?,
+    @Schema(description = "전문 도메인 목록", example = "[\"AI\", \"NLP\"]")
     val domains: List<String>,
+    @Schema(description = "평판 점수", example = "85")
     val reputationScore: Int,
 ) {
     companion object {
