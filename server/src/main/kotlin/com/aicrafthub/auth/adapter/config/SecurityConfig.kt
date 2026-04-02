@@ -6,7 +6,6 @@ import com.aicrafthub.auth.adapter.outbound.oauth2.OAuth2AuthenticationSuccessHa
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
 import com.aicrafthub.common.domain.model.ErrorCode
-import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.context.annotation.Bean
@@ -23,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import tools.jackson.databind.json.JsonMapper
 
 /**
  * API 보안 설정. JWT 인증 필터 + OAuth2 + URL 패턴 기반 인가.
@@ -33,7 +33,7 @@ class SecurityConfig(
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
     private val customOAuth2UserService: CustomOAuth2UserService,
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
-    private val objectMapper: ObjectMapper,
+    private val jsonMapper: JsonMapper,
     @org.springframework.beans.factory.annotation.Value("\${app.cors.allowed-origins:http://localhost:3000}")
     private val allowedOrigins: String,
 ) {
@@ -118,6 +118,6 @@ class SecurityConfig(
                     path = request.requestURI,
                 ),
             )
-        objectMapper.writeValue(response.writer, body)
+        jsonMapper.writeValue(response.writer, body)
     }
 }

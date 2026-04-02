@@ -34,6 +34,12 @@ spring:
             client-secret: ${GOOGLE_CLIENT_SECRET:placeholder}
             redirect-uri: "{baseUrl}/api/v1/auth/oauth2/callback/google"
             scope: openid,profile,email
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
 
 server:
   port: 8080
@@ -54,6 +60,19 @@ jwt:
   access-token-expiry: 15m
   refresh-token-expiry: 7d
   issuer: ai-craft-hub
+
+app:
+  cookie:
+    secure: false
+    same-site: Lax
+    access-token-name: access_token
+    refresh-token-name: refresh_token
+    access-token-path: /api
+    refresh-token-path: /api/v1/auth/refresh
+  cors:
+    allowed-origins: http://localhost:3100
+  oauth2:
+    redirect-uri: http://localhost:3100/auth/callback
 
 springdoc:
   api-docs:

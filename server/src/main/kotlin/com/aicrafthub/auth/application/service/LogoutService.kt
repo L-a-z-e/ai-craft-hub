@@ -8,8 +8,6 @@ import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
 import com.aicrafthub.auth.domain.model.TokenAction
-import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import org.springframework.stereotype.Service
 
 @Service
@@ -20,12 +18,15 @@ class LogoutService(
     private val refreshTokenLogRepository: RefreshTokenLogRepository,
 ) : LogoutUseCase {
     override fun logout(command: LogoutCommand) {
-        val rawToken = extractBearerToken(command.accessToken)
-
         // Access Token 블랙리스트 등록
-        val accessClaims = tokenProvider.validateAccessToken(rawToken)
+        val accessClaims =
+            if (command.accessToken.isNotBlank()) {
+                tokenProvider.validateAccessToken(command.accessToken)
+            } else {
+                null
+            }
         if (accessClaims != null) {
-            val remainingExpiry = tokenProvider.getAccessTokenRemainingExpiry(rawToken)
+            val remainingExpiry = tokenProvider.getAccessTokenRemainingExpiry(command.accessToken)
             if (remainingExpiry != null) {
                 tokenBlacklist.blacklist(accessClaims.jti, remainingExpiry)
             }
@@ -47,16 +48,5 @@ class LogoutService(
                 )
             }
         }
-    }
-
-    private fun extractBearerToken(authorization: String): String {
-        if (!authorization.startsWith(BEARER_PREFIX)) {
-            throw BusinessException(ErrorCode.INVALID_TOKEN)
-        }
-        return authorization.substringAfter(BEARER_PREFIX)
-    }
-
-    companion object {
-        private const val BEARER_PREFIX = "Bearer "
     }
 }

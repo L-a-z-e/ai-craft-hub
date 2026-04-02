@@ -17,6 +17,25 @@ data class TokenResponse(
     }
 }
 
+data class AuthUserResponse(
+    val id: String,
+    val email: String,
+    val nickname: String,
+    val provider: String,
+) {
+    companion object {
+        fun from(result: AuthResult): AuthUserResponse =
+            AuthUserResponse(
+                id =
+                    result.user.id.value
+                        .toString(),
+                email = result.user.email,
+                nickname = result.user.nickname,
+                provider = result.user.provider.name,
+            )
+    }
+}
+
 data class UserProfileResponse(
     val id: String,
     val email: String,

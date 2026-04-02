@@ -3,15 +3,15 @@ package com.aicrafthub.auth.adapter.outbound.redis
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.StoredRefreshToken
 import com.aicrafthub.auth.domain.model.UserId
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component
+import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 
 @Component
 class RedisRefreshTokenStore(
     private val redisTemplate: StringRedisTemplate,
-    private val objectMapper: ObjectMapper,
+    private val jsonMapper: JsonMapper,
 ) : RefreshTokenStore {
     override fun store(
         jti: String,
@@ -21,7 +21,7 @@ class RedisRefreshTokenStore(
     ) {
         val key = refreshKey(jti)
         val value =
-            objectMapper.writeValueAsString(
+            jsonMapper.writeValueAsString(
                 RedisTokenValue(userId = userId.value.toString(), familyId = familyId),
             )
         redisTemplate.opsForValue().set(key, value, ttl)
@@ -30,7 +30,7 @@ class RedisRefreshTokenStore(
     override fun find(jti: String): StoredRefreshToken? {
         val raw = redisTemplate.opsForValue().get(refreshKey(jti)) ?: return null
         return try {
-            val value = objectMapper.readValue(raw, RedisTokenValue::class.java)
+            val value = jsonMapper.readValue(raw, RedisTokenValue::class.java)
             StoredRefreshToken(
                 userId = UserId.from(value.userId),
                 familyId = value.familyId,
@@ -73,6 +73,6 @@ class RedisRefreshTokenStore(
 }
 
 internal data class RedisTokenValue(
-    val userId: String,
-    val familyId: String,
+    val userId: String = "",
+    val familyId: String = "",
 )

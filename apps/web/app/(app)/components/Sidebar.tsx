@@ -1,0 +1,119 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Logo } from '@/components/ui'
+
+interface NavItem {
+  label: string
+  href: string
+  icon: React.ReactNode
+}
+
+const mainNav: NavItem[] = [
+  { label: 'Dashboard', href: '/dashboard', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="2" width="6" height="6" rx="1" /><rect x="10" y="2" width="6" height="6" rx="1" /><rect x="2" y="10" width="6" height="6" rx="1" /><rect x="10" y="10" width="6" height="6" rx="1" /></svg> },
+  { label: '내 하네스', href: '/harnesses', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 2L2 6v6l7 4 7-4V6L9 2z" /><path d="M2 6l7 4 7-4" /><path d="M9 10v8" /></svg> },
+  { label: '마켓플레이스', href: '/marketplace', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="9" cy="9" r="7" /><path d="M6 9l2 2 4-4" /></svg> },
+]
+
+const accountNav: NavItem[] = [
+  { label: '프로필', href: '/profile', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="9" cy="7" r="3" /><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg> },
+  { label: '설정', href: '/settings', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="9" cy="9" r="2" /><path d="M9 2v2m0 10v2m-7-7h2m10 0h2m-2.5-4.5L13 5m-8 8l-1.5 1.5m0-9L5 5m8 8l1.5 1.5" /></svg> },
+]
+
+export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const pathname = usePathname()
+
+  return (
+    <>
+      {/* 모바일 오버레이 */}
+      {!collapsed && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={onToggle}
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 left-0 z-50 h-screen bg-surface-container-low flex flex-col transition-all duration-300 ${
+          collapsed ? '-translate-x-full lg:translate-x-0 lg:w-16' : 'w-64'
+        }`}
+      >
+        {/* 로고 */}
+        <div className="h-14 flex items-center px-4 shrink-0">
+          {collapsed ? (
+            <span className="text-primary font-bold text-lg hidden lg:block mx-auto">A</span>
+          ) : (
+            <Logo size="sm" />
+          )}
+        </div>
+
+        {/* 네비게이션 */}
+        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
+          {mainNav.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              active={pathname === item.href}
+              collapsed={collapsed}
+            />
+          ))}
+
+          <div className="pt-4 pb-1 px-3">
+            {!collapsed && (
+              <span className="text-[10px] font-mono text-on-surface-variant/40 uppercase tracking-wider">
+                계정
+              </span>
+            )}
+          </div>
+
+          {accountNav.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              active={pathname === item.href}
+              collapsed={collapsed}
+            />
+          ))}
+        </nav>
+
+        {/* 하단 CTA */}
+        {!collapsed && (
+          <div className="p-4">
+            <Link
+              href="/harnesses/create"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold rounded-lg text-sm hover:brightness-110 transition"
+            >
+              + 새 하네스
+            </Link>
+          </div>
+        )}
+      </aside>
+    </>
+  )
+}
+
+function NavLink({
+  item,
+  active,
+  collapsed,
+}: {
+  item: NavItem
+  active: boolean
+  collapsed: boolean
+}) {
+  return (
+    <Link
+      href={item.href}
+      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+        active
+          ? 'bg-primary-container/15 text-primary'
+          : 'text-on-surface-variant hover:bg-surface-container-high'
+      } ${collapsed ? 'justify-center' : ''}`}
+      title={collapsed ? item.label : undefined}
+    >
+      <span className="shrink-0">{item.icon}</span>
+      {!collapsed && <span>{item.label}</span>}
+    </Link>
+  )
+}

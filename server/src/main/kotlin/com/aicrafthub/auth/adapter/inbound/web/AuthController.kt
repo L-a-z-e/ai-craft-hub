@@ -1,9 +1,10 @@
 package com.aicrafthub.auth.adapter.inbound.web
 
+import com.aicrafthub.auth.adapter.config.JwtProperties
+import com.aicrafthub.auth.adapter.inbound.web.dto.AuthUserResponse
 import com.aicrafthub.auth.adapter.inbound.web.dto.LoginRequest
-import com.aicrafthub.auth.adapter.inbound.web.dto.RefreshRequest
 import com.aicrafthub.auth.adapter.inbound.web.dto.RegisterRequest
-import com.aicrafthub.auth.adapter.inbound.web.dto.TokenResponse
+import com.aicrafthub.auth.application.dto.AuthResult
 import com.aicrafthub.auth.application.dto.LoginCommand
 import com.aicrafthub.auth.application.dto.LogoutCommand
 import com.aicrafthub.auth.application.dto.RefreshCommand
@@ -13,10 +14,11 @@ import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
 import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.inbound.RegisterUseCase
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -27,11 +29,14 @@ class AuthController(
     private val emailLoginUseCase: EmailLoginUseCase,
     private val refreshTokenUseCase: RefreshTokenUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val cookieUtils: CookieUtils,
+    private val jwtProperties: JwtProperties,
 ) {
     @PostMapping("/register")
     fun register(
         @Valid @RequestBody request: RegisterRequest,
-    ): ApiResponse<TokenResponse> {
+        response: HttpServletResponse,
+    ): ApiResponse<AuthUserResponse> {
         val result =
             registerUseCase.register(
                 RegisterCommand(
@@ -40,13 +45,15 @@ class AuthController(
                     nickname = request.nickname,
                 ),
             )
-        return ApiResponse.success(TokenResponse.from(result))
+        setAuthCookies(response, result)
+        return ApiResponse.success(AuthUserResponse.from(result))
     }
 
     @PostMapping("/login")
     fun login(
         @Valid @RequestBody request: LoginRequest,
-    ): ApiResponse<TokenResponse> {
+        response: HttpServletResponse,
+    ): ApiResponse<AuthUserResponse> {
         val result =
             emailLoginUseCase.login(
                 LoginCommand(
@@ -54,31 +61,57 @@ class AuthController(
                     password = request.password,
                 ),
             )
-        return ApiResponse.success(TokenResponse.from(result))
+        setAuthCookies(response, result)
+        return ApiResponse.success(AuthUserResponse.from(result))
     }
 
     @PostMapping("/refresh")
     fun refresh(
-        @Valid @RequestBody request: RefreshRequest,
-    ): ApiResponse<TokenResponse> {
-        val result =
-            refreshTokenUseCase.refresh(
-                RefreshCommand(refreshToken = request.refreshToken),
-            )
-        return ApiResponse.success(TokenResponse.from(result))
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ): ApiResponse<AuthUserResponse> {
+        val refreshToken =
+            cookieUtils.extractRefreshToken(request)
+                ?: throw com.aicrafthub.common.domain.model.BusinessException(
+                    com.aicrafthub.common.domain.model.ErrorCode.INVALID_TOKEN,
+                )
+        val result = refreshTokenUseCase.refresh(RefreshCommand(refreshToken = refreshToken))
+        setAuthCookies(response, result)
+        return ApiResponse.success(AuthUserResponse.from(result))
     }
 
     @PostMapping("/logout")
     fun logout(
-        @RequestHeader("Authorization") authorization: String,
-        @Valid @RequestBody request: RefreshRequest,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
     ): ApiResponse<Nothing> {
-        logoutUseCase.logout(
-            LogoutCommand(
-                accessToken = authorization,
-                refreshToken = request.refreshToken,
-            ),
-        )
+        val accessToken = cookieUtils.extractAccessToken(request)
+        val refreshToken = cookieUtils.extractRefreshToken(request)
+        if (accessToken != null || refreshToken != null) {
+            logoutUseCase.logout(
+                LogoutCommand(
+                    accessToken = accessToken ?: "",
+                    refreshToken = refreshToken ?: "",
+                ),
+            )
+        }
+        cookieUtils.clearAuthCookies(response)
         return ApiResponse.success()
+    }
+
+    private fun setAuthCookies(
+        response: HttpServletResponse,
+        result: AuthResult,
+    ) {
+        cookieUtils.addAccessTokenCookie(
+            response,
+            result.accessToken,
+            jwtProperties.accessTokenExpiry,
+        )
+        cookieUtils.addRefreshTokenCookie(
+            response,
+            result.refreshToken,
+            jwtProperties.refreshTokenExpiry,
+        )
     }
 }

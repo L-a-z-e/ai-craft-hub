@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration
  * 도메인 서비스 Bean 등록 + ConfigurationProperties 활성화.
  */
 @Configuration
-@EnableConfigurationProperties(JwtProperties::class)
+@EnableConfigurationProperties(JwtProperties::class, CookieProperties::class)
 class AuthDomainConfig {
     @Bean
     fun userDomainService(): UserDomainService = UserDomainService()

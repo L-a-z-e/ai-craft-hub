@@ -11,14 +11,14 @@ import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
 /**
- * JWT 인증 필터. Authorization: Bearer 헤더에서 토큰을 추출하고 검증한다.
+ * JWT 인증 필터. Cookie 또는 Authorization 헤더에서 토큰을 추출하고 검증한다.
  * 유효하지 않은 토큰은 예외를 던지지 않고, SecurityContext를 설정하지 않는다.
- * Spring Security의 인가 규칙이 401을 반환한다.
  */
 @Component
 class JwtAuthenticationFilter(
     private val tokenProvider: TokenProvider,
     private val tokenBlacklist: TokenBlacklist,
+    private val cookieUtils: CookieUtils,
 ) : OncePerRequestFilter() {
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -42,6 +42,10 @@ class JwtAuthenticationFilter(
     }
 
     private fun extractToken(request: HttpServletRequest): String? {
+        // 1. httpOnly Cookie에서 먼저 시도
+        cookieUtils.extractAccessToken(request)?.let { return it }
+
+        // 2. Authorization 헤더 fallback (Swagger/API 테스트 호환)
         val header = request.getHeader(AUTHORIZATION_HEADER) ?: return null
         return if (header.startsWith(BEARER_PREFIX)) {
             header.substring(BEARER_PREFIX.length)
