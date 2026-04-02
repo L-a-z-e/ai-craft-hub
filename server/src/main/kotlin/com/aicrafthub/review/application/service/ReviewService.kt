@@ -1,0 +1,92 @@
+package com.aicrafthub.review.application.service
+
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.review.application.dto.CreateReviewCommand
+import com.aicrafthub.review.application.dto.ReviewResult
+import com.aicrafthub.review.application.dto.UpdateReviewCommand
+import com.aicrafthub.review.application.port.inbound.CreateReviewUseCase
+import com.aicrafthub.review.application.port.inbound.DeleteReviewUseCase
+import com.aicrafthub.review.application.port.inbound.GetReviewsUseCase
+import com.aicrafthub.review.application.port.inbound.UpdateReviewUseCase
+import com.aicrafthub.review.application.port.outbound.ReviewerNicknamePort
+import com.aicrafthub.review.application.port.outbound.SkillOwnershipPort
+import com.aicrafthub.review.application.port.outbound.SkillRatingUpdatePort
+import com.aicrafthub.review.application.port.outbound.SkillReviewRepository
+import com.aicrafthub.review.domain.exception.DuplicateReviewException
+import com.aicrafthub.review.domain.exception.ReviewPermissionDeniedException
+import com.aicrafthub.review.domain.model.Rating
+import com.aicrafthub.review.domain.model.ReviewId
+import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.domain.service.ReviewDomainService
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+@Service
+@Transactional
+class ReviewService(
+    private val reviewRepository: SkillReviewRepository,
+    private val skillOwnershipPort: SkillOwnershipPort,
+    private val skillRatingUpdatePort: SkillRatingUpdatePort,
+    private val reviewerNicknamePort: ReviewerNicknamePort,
+    private val reviewDomainService: ReviewDomainService,
+) : CreateReviewUseCase, GetReviewsUseCase, UpdateReviewUseCase, DeleteReviewUseCase {
+
+    override fun execute(command: CreateReviewCommand): ReviewResult {
+        // 1. PUBLISHED 확인
+        if (!skillOwnershipPort.isPublished(command.skillId)) {
+            throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
+        }
+        // 2. 자가 리뷰 방지
+        val authorId = skillOwnershipPort.getSkillAuthorId(command.skillId)
+            ?: throw BusinessException(ErrorCode.LISTING_NOT_FOUND)
+        reviewDomainService.validateNotSelfReview(authorId, command.reviewerId)
+        // 3. 중복 리뷰 방지
+        if (reviewRepository.existsBySkillIdAndReviewerId(command.skillId, command.reviewerId)) {
+            throw DuplicateReviewException(command.skillId)
+        }
+        // 4. 생성 + 저장
+        val review = SkillReview.create(command.skillId, command.reviewerId, command.rating, command.comment)
+        val saved = reviewRepository.save(review)
+        // 5. 평점 재계산 (DB 집계)
+        skillRatingUpdatePort.recalculateFromDb(command.skillId)
+        val nickname = reviewerNicknamePort.getNickname(command.reviewerId)
+        return ReviewResult.from(saved, nickname)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getBySkillId(skillId: UUID, page: Int, size: Int): Page<ReviewResult> {
+        val pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))
+        val reviews = reviewRepository.findBySkillId(skillId, pageable)
+        val reviewerIds = reviews.content.map { it.reviewerId }.distinct()
+        val nicknames = reviewerNicknamePort.getNicknames(reviewerIds)
+        return reviews.map { ReviewResult.from(it, nicknames[it.reviewerId]) }
+    }
+
+    override fun execute(command: UpdateReviewCommand): ReviewResult {
+        val review = reviewRepository.findById(ReviewId(command.reviewId))
+            ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+        if (review.reviewerId != command.reviewerId) {
+            throw ReviewPermissionDeniedException(command.reviewId)
+        }
+        val updated = review.update(Rating(command.rating), command.comment)
+        val saved = reviewRepository.save(updated)
+        skillRatingUpdatePort.recalculateFromDb(command.skillId)
+        val nickname = reviewerNicknamePort.getNickname(command.reviewerId)
+        return ReviewResult.from(saved, nickname)
+    }
+
+    override fun execute(skillId: UUID, reviewId: UUID, reviewerId: UUID) {
+        val review = reviewRepository.findById(ReviewId(reviewId))
+            ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+        if (review.reviewerId != reviewerId) {
+            throw ReviewPermissionDeniedException(reviewId)
+        }
+        reviewRepository.delete(review)
+        skillRatingUpdatePort.recalculateFromDb(skillId)
+    }
+}
