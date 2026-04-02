@@ -3,8 +3,14 @@ package com.aicrafthub.common.domain.model
 /**
  * 중앙화된 에러 코드. packages/shared의 ErrorPrefix 규칙을 따른다.
  *
- * 형식: {모듈_접두사}-{번호}
+ * 형식: {모듈_접두사}-{4자리 번호}
  * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, AI: AI
+ *
+ * 번호 대역:
+ * - 0001~0999: 일반 에러
+ * - 1000~1999: 검증/입력 에러
+ * - 2000~2999: 상태/권한 에러
+ * - 3000~: 확장 예약
  *
  * [httpStatus]는 domain의 프레임워크 독립성을 위해 Spring HttpStatus 대신 정수로 관리한다.
  */
@@ -14,30 +20,30 @@ enum class ErrorCode(
     val message: String,
 ) {
     // Common
-    INTERNAL_ERROR("CM-001", 500, "Internal server error"),
-    INVALID_INPUT("CM-002", 400, "Invalid input"),
-    RESOURCE_NOT_FOUND("CM-003", 404, "Resource not found"),
-    METHOD_NOT_ALLOWED("CM-004", 405, "Method not allowed"),
-    ACCESS_DENIED("CM-005", 403, "Access denied"),
+    INTERNAL_ERROR("CM-0001", 500, "Internal server error"),
+    INVALID_INPUT("CM-0002", 400, "Invalid input"),
+    RESOURCE_NOT_FOUND("CM-0003", 404, "Resource not found"),
+    METHOD_NOT_ALLOWED("CM-0004", 405, "Method not allowed"),
+    ACCESS_DENIED("CM-0005", 403, "Access denied"),
 
     // Auth
-    UNAUTHORIZED("AU-001", 401, "Authentication required"),
-    TOKEN_EXPIRED("AU-002", 401, "Token expired"),
-    INVALID_TOKEN("AU-003", 401, "Invalid token"),
-    INVALID_CREDENTIALS("AU-004", 401, "Invalid email or password"),
-    DUPLICATE_EMAIL("AU-005", 409, "Email already registered"),
-    DUPLICATE_NICKNAME("AU-006", 409, "Nickname already taken"),
-    ACCOUNT_LOCKED("AU-007", 423, "Account temporarily locked"),
-    INVALID_PROVIDER("AU-008", 400, "Invalid authentication provider"),
-    SOCIAL_LOGIN_FAILED("AU-009", 401, "Social login failed"),
+    UNAUTHORIZED("AU-0001", 401, "Authentication required"),
+    TOKEN_EXPIRED("AU-0002", 401, "Token expired"),
+    INVALID_TOKEN("AU-0003", 401, "Invalid token"),
+    INVALID_CREDENTIALS("AU-0004", 401, "Invalid email or password"),
+    DUPLICATE_EMAIL("AU-0005", 409, "Email already registered"),
+    DUPLICATE_NICKNAME("AU-0006", 409, "Nickname already taken"),
+    ACCOUNT_LOCKED("AU-0007", 423, "Account temporarily locked"),
+    INVALID_PROVIDER("AU-0008", 400, "Invalid authentication provider"),
+    SOCIAL_LOGIN_FAILED("AU-0009", 401, "Social login failed"),
 
-    // Craft
-    CRAFT_NOT_FOUND("CR-001", 404, "Craft not found"),
-    CRAFT_ALREADY_EXISTS("CR-002", 409, "Craft already exists"),
+    // Craft (placeholder — Step 3에서 확장)
+    CRAFT_NOT_FOUND("CR-0001", 404, "Craft not found"),
+    CRAFT_ALREADY_EXISTS("CR-0002", 409, "Craft already exists"),
 
-    // Market
-    LISTING_NOT_FOUND("MK-001", 404, "Listing not found"),
+    // Market (placeholder — Step 4a에서 확장)
+    LISTING_NOT_FOUND("MK-0001", 404, "Listing not found"),
 
-    // Review
-    REVIEW_NOT_FOUND("RV-001", 404, "Review not found"),
+    // Review (placeholder — Step 4a에서 확장)
+    REVIEW_NOT_FOUND("RV-0001", 404, "Review not found"),
 }
