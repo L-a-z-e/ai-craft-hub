@@ -10,7 +10,6 @@ import java.util.UUID
 class SkillRatingUpdateAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : SkillRatingUpdatePort {
-
     override fun recalculateFromDb(skillId: UUID) {
         jdbcTemplate.update(
             """

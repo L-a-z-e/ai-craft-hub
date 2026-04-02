@@ -17,9 +17,13 @@ class SkillReport(
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<ReportId>(id, createdAt, updatedAt) {
-
     companion object {
-        fun create(reporterId: UUID, skillId: UUID, reason: ReportReason, description: String?): SkillReport =
+        fun create(
+            reporterId: UUID,
+            skillId: UUID,
+            reason: ReportReason,
+            description: String?,
+        ): SkillReport =
             SkillReport(
                 id = ReportId.generate(),
                 reporterId = reporterId,

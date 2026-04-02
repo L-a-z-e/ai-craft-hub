@@ -8,7 +8,10 @@ import java.util.UUID
  */
 class ReviewDomainService {
     /** 본인 스킬 리뷰 금지 */
-    fun validateNotSelfReview(skillAuthorId: UUID, reviewerId: UUID) {
+    fun validateNotSelfReview(
+        skillAuthorId: UUID,
+        reviewerId: UUID,
+    ) {
         if (skillAuthorId == reviewerId) {
             throw SelfReviewException()
         }

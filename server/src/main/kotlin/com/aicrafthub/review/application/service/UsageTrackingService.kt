@@ -13,9 +13,14 @@ import java.util.UUID
 class UsageTrackingService(
     private val usageLogRepository: SkillUsageLogRepository,
 ) : RecordUsageUseCase {
-    override fun record(skillId: UUID, userId: UUID?, action: String) {
-        val usageAction = runCatching { UsageAction.valueOf(action.uppercase()) }
-            .getOrElse { return }
+    override fun record(
+        skillId: UUID,
+        userId: UUID?,
+        action: String,
+    ) {
+        val usageAction =
+            runCatching { UsageAction.valueOf(action.uppercase()) }
+                .getOrElse { return }
         val log = SkillUsageLog(skillId = skillId, userId = userId, action = usageAction)
         usageLogRepository.save(log)
     }

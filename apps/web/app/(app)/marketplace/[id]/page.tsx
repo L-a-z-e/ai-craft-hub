@@ -1,3 +1,4 @@
+// TODO: RSC 전환 — 스킬 상세 데이터를 서버에서 fetch하고 상호작용 요소만 Client Component로 분리
 'use client'
 
 import { use, useState, useEffect } from 'react'
@@ -6,7 +7,9 @@ import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { StarRating } from '../components/StarRating'
+import { QualityScoreCard } from './components/QualityScoreCard'
 import { ReviewSection } from './components/ReviewSection'
+import { SimilarSkills } from './components/SimilarSkills'
 import { ReportModal } from './components/ReportModal'
 import { marketApi } from '@/lib/market'
 import { userApi } from '@/lib/auth'
@@ -144,6 +147,11 @@ export default function SkillDetailPage({ params }: SkillDetailPageProps) {
         </Card>
       )}
 
+      {/* AI 품질 점수 */}
+      {skill.qualityScore && (
+        <QualityScoreCard qualityScore={skill.qualityScore} />
+      )}
+
       {/* 리뷰 섹션 */}
       <ReviewSection
         skillId={skill.id}
@@ -151,6 +159,9 @@ export default function SkillDetailPage({ params }: SkillDetailPageProps) {
         reviewCount={skill.reviewCount}
         currentUserId={user?.id ?? null}
       />
+
+      {/* 유사 스킬 추천 */}
+      <SimilarSkills skillId={skill.id} />
 
       {/* 신고 모달 */}
       <ReportModal

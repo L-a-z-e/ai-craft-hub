@@ -50,6 +50,12 @@ data class SearchSkillItemResult(
     }
 }
 
+/** 품질 점수 결과 */
+data class QualityScoreResult(
+    val score: Double,
+    val breakdown: Map<String, Double>,
+)
+
 /** 마켓 스킬 상세 결과 */
 data class MarketSkillDetailResult(
     val id: UUID,
@@ -62,6 +68,7 @@ data class MarketSkillDetailResult(
     val version: String,
     val license: String,
     val skillMd: String?,
+    val qualityScore: QualityScoreResult?,
     val avgRating: Double,
     val reviewCount: Int,
     val downloadCount: Int,
@@ -82,6 +89,10 @@ data class MarketSkillDetailResult(
                 version = detail.version,
                 license = detail.license,
                 skillMd = detail.skillMd,
+                qualityScore =
+                    detail.qualityScore?.let {
+                        QualityScoreResult(score = it.score, breakdown = it.breakdown)
+                    },
                 avgRating = detail.avgRating,
                 reviewCount = detail.reviewCount,
                 downloadCount = detail.downloadCount,

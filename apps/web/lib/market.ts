@@ -5,6 +5,7 @@ import type {
   MarketSkill,
   MarketSkillDetail,
   PageResponse,
+  SimilarSkill,
   SkillReview,
   UpdateReviewRequest,
 } from '@aicrafthub/shared'
@@ -25,6 +26,9 @@ export const marketApi = {
   },
 
   getById: (id: string) => api.get<MarketSkillDetail>(`/api/v1/market/skills/${id}`),
+
+  getSimilar: (id: string, limit = 5) =>
+    api.get<SimilarSkill[]>(`/api/v1/market/skills/${id}/similar?limit=${limit}`),
 }
 
 export const reviewApi = {

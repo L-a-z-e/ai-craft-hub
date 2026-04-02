@@ -73,6 +73,10 @@ app:
     allowed-origins: http://localhost:3100
   oauth2:
     redirect-uri: http://localhost:3100/auth/callback
+  ai-service:
+    base-url: ${AI_SERVICE_URL:http://localhost:8000}
+    timeout-seconds: 10
+    internal-key: ${AI_SERVICE_INTERNAL_KEY:}
   storage:
     s3:
       endpoint: ${S3_ENDPOINT:http://localhost:9000}
@@ -83,6 +87,22 @@ app:
       presigned-url-expiry: 15m
       max-file-size: 10485760
       allowed-content-types: image/jpeg,image/png,image/webp,text/markdown,text/plain
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiService:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+  timelimiter:
+    instances:
+      aiService:
+        # WebClient .timeout()과 동일 값. CB가 timeout을 감지하도록 보장
+        timeoutDuration: 10s
 
 springdoc:
   api-docs:

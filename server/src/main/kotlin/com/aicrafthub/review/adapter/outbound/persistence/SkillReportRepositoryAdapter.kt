@@ -15,18 +15,18 @@ interface SkillReportJpaRepository : JpaRepository<SkillReportJpaEntity, UUID>
 class SkillReportRepositoryAdapter(
     private val jpaRepository: SkillReportJpaRepository,
 ) : SkillReportRepository {
-
     override fun save(report: SkillReport): SkillReport {
-        val entity = SkillReportJpaEntity(
-            id = report.id.value,
-            reporterId = report.reporterId,
-            skillId = report.skillId,
-            reason = report.reason.name,
-            description = report.description,
-            status = report.status.name,
-            createdAt = report.createdAt,
-            updatedAt = report.updatedAt,
-        )
+        val entity =
+            SkillReportJpaEntity(
+                id = report.id.value,
+                reporterId = report.reporterId,
+                skillId = report.skillId,
+                reason = report.reason.name,
+                description = report.description,
+                status = report.status.name,
+                createdAt = report.createdAt,
+                updatedAt = report.updatedAt,
+            )
         val saved = jpaRepository.save(entity)
         return SkillReport(
             id = ReportId(saved.id),

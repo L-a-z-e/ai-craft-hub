@@ -20,6 +20,7 @@ import com.aicrafthub.craft.domain.service.QualityValidationService
 import com.aicrafthub.craft.domain.service.SkillDomainService
 import io.mockk.CapturingSlot
 import io.mockk.every
+import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.springframework.context.ApplicationEventPublisher
 import java.util.UUID
 
 @Suppress("NonAsciiCharacters")
@@ -39,6 +41,7 @@ class PublishSkillServiceTest {
     private val skillVersionRepository = mockk<SkillVersionRepository>()
     private val skillDomainService = mockk<SkillDomainService>()
     private val qualityValidationService = mockk<QualityValidationService>()
+    private val eventPublisher = mockk<ApplicationEventPublisher>()
     private lateinit var service: PublishSkillService
 
     private val authorId = UUID.randomUUID()
@@ -53,6 +56,7 @@ class PublishSkillServiceTest {
                 skillVersionRepository = skillVersionRepository,
                 skillDomainService = skillDomainService,
                 qualityValidationService = qualityValidationService,
+                eventPublisher = eventPublisher,
             )
     }
 
@@ -202,6 +206,7 @@ class PublishSkillServiceTest {
             every { skillRepository.save(any()) } answers { firstArg() }
         }
         every { skillVersionRepository.save(any()) } answers { firstArg() }
+        justRun { eventPublisher.publishEvent(any<Any>()) }
     }
 
     private fun createTestSkill(

@@ -6,7 +6,6 @@ import com.aicrafthub.review.application.dto.CreateReportCommand
 import com.aicrafthub.review.application.dto.ReportResult
 import com.aicrafthub.review.application.port.inbound.CreateReportUseCase
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpStatus
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
+import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 
 @Tag(name = "Report", description = "신고 API")
 @RestController
@@ -33,12 +33,13 @@ class ReportController(
         @RequestBody request: CreateReportRequest,
         @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<ReportResult> {
-        val command = CreateReportCommand(
-            reporterId = userId,
-            skillId = request.skillId,
-            reason = request.reason,
-            description = request.description,
-        )
+        val command =
+            CreateReportCommand(
+                reporterId = userId,
+                skillId = request.skillId,
+                reason = request.reason,
+                description = request.description,
+            )
         return ApiResponse.success(createReportUseCase.execute(command))
     }
 }

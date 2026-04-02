@@ -32,15 +32,15 @@ interface SkillUsageLogJpaRepository : JpaRepository<SkillUsageLogJpaEntity, UUI
 class SkillUsageLogRepositoryAdapter(
     private val jpaRepository: SkillUsageLogJpaRepository,
 ) : SkillUsageLogRepository {
-
     override fun save(log: SkillUsageLog): SkillUsageLog {
-        val entity = SkillUsageLogJpaEntity(
-            id = log.id,
-            skillId = log.skillId,
-            userId = log.userId,
-            action = log.action.name,
-            createdAt = log.createdAt,
-        )
+        val entity =
+            SkillUsageLogJpaEntity(
+                id = log.id,
+                skillId = log.skillId,
+                userId = log.userId,
+                action = log.action.name,
+                createdAt = log.createdAt,
+            )
         jpaRepository.save(entity)
         return log
     }

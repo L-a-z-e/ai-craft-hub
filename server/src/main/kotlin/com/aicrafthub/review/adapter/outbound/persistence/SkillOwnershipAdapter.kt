@@ -10,18 +10,19 @@ import java.util.UUID
 class SkillOwnershipAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : SkillOwnershipPort {
-
     override fun getSkillAuthorId(skillId: UUID): UUID? =
-        jdbcTemplate.query(
-            "SELECT author_id FROM skills WHERE id = ?",
-            { rs, _ -> rs.getObject("author_id", UUID::class.java) },
-            skillId,
-        ).firstOrNull()
+        jdbcTemplate
+            .query(
+                "SELECT author_id FROM skills WHERE id = ?",
+                { rs, _ -> rs.getObject("author_id", UUID::class.java) },
+                skillId,
+            ).firstOrNull()
 
     override fun isPublished(skillId: UUID): Boolean =
-        jdbcTemplate.query(
-            "SELECT 1 FROM skills WHERE id = ? AND status = 'PUBLISHED'",
-            { _, _ -> true },
-            skillId,
-        ).isNotEmpty()
+        jdbcTemplate
+            .query(
+                "SELECT 1 FROM skills WHERE id = ? AND status = 'PUBLISHED'",
+                { _, _ -> true },
+                skillId,
+            ).isNotEmpty()
 }

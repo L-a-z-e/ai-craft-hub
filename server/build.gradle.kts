@@ -59,6 +59,12 @@ dependencies {
     // Structured Logging
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
 
+    // WebClient (ai-service 비동기 HTTP 통신, MVC 유지)
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
+    // Resilience4j (Circuit Breaker — ai-service 장애 격리)
+    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.3.0")
+
     // S3 (파일 업로드 — presigned URL)
     implementation(platform("software.amazon.awssdk:bom:2.31.51"))
     implementation("software.amazon.awssdk:s3")

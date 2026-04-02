@@ -15,7 +15,10 @@ data class ReviewResult(
     val updatedAt: Instant,
 ) {
     companion object {
-        fun from(review: SkillReview, reviewerNickname: String? = null): ReviewResult =
+        fun from(
+            review: SkillReview,
+            reviewerNickname: String? = null,
+        ): ReviewResult =
             ReviewResult(
                 id = review.id.value,
                 skillId = review.skillId,
