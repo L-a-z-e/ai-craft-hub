@@ -1,0 +1,83 @@
+package com.aicrafthub.craft.application.service
+
+import com.aicrafthub.craft.application.dto.PublishSkillCommand
+import com.aicrafthub.craft.application.dto.SkillResult
+import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
+import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.SkillRepository
+import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
+import com.aicrafthub.craft.domain.exception.SkillNotFoundException
+import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
+import com.aicrafthub.craft.domain.model.BumpType
+import com.aicrafthub.craft.domain.model.SkillId
+import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.service.QualityValidationService
+import com.aicrafthub.craft.domain.service.SkillDomainService
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+/**
+ * 스킬 게시 서비스.
+ *
+ * 상태 전이, 게시 요구사항, 품질 검증 후 게시한다.
+ * 첫 게시 시 1.0.0, 이후 게시 시 patch 자동 증가.
+ */
+@Service
+@Transactional
+class PublishSkillService(
+    private val skillRepository: SkillRepository,
+    private val skillComponentRepository: SkillComponentRepository,
+    private val skillVersionRepository: SkillVersionRepository,
+    private val skillDomainService: SkillDomainService,
+    private val qualityValidationService: QualityValidationService,
+) : PublishSkillUseCase {
+    override fun publish(
+        command: PublishSkillCommand,
+        authorId: UUID,
+    ): SkillResult {
+        val skillId = SkillId(command.skillId)
+        val skill =
+            skillRepository.findById(skillId)
+                ?: throw SkillNotFoundException(skillId.toString())
+
+        if (skill.authorId != authorId) {
+            throw SkillPermissionDeniedException(skillId.toString())
+        }
+
+        val components = skillComponentRepository.findBySkillId(skillId)
+
+        // 도메인 검증
+        skillDomainService.validateStatusTransition(skill.status, SkillStatus.PUBLISHED)
+        skillDomainService.validatePublishRequirements(skill, components)
+        val qualityScore = qualityValidationService.validateBasicQuality(skill, components)
+
+        // 버전 결정: 첫 게시(0.x.x) -> 1.0.0, 이후 -> patch bump
+        val isFirstPublish = skill.version.major == 0
+        val publishedSkill =
+            if (isFirstPublish) {
+                skill.setFirstReleaseVersion()
+            } else {
+                skill.bumpVersion(BumpType.PATCH)
+            }
+
+        val finalSkill =
+            publishedSkill
+                .publish()
+                .updateQualityScore(qualityScore)
+        val savedSkill = skillRepository.save(finalSkill)
+
+        // 버전 스냅샷 생성
+        val versionSnapshot =
+            SkillVersion.create(
+                skillId = savedSkill.id,
+                version = savedSkill.version,
+                content = savedSkill.skillMd ?: "",
+                changelog = if (isFirstPublish) "첫 게시" else null,
+            )
+        skillVersionRepository.save(versionSnapshot)
+
+        return SkillResult.from(savedSkill, components)
+    }
+}

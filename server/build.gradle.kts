@@ -59,6 +59,13 @@ dependencies {
     // Structured Logging
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
 
+    // S3 (파일 업로드 — presigned URL)
+    implementation(platform("software.amazon.awssdk:bom:2.31.51"))
+    implementation("software.amazon.awssdk:s3")
+
+    // PGVector (embedding 컬럼 JDBC 지원)
+    implementation("com.pgvector:pgvector:0.1.6")
+
     // Database
     runtimeOnly("org.postgresql:postgresql")
 

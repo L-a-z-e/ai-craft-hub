@@ -1,0 +1,15 @@
+package com.aicrafthub.craft.application.port.outbound
+
+import com.aicrafthub.craft.domain.model.Category
+import com.aicrafthub.craft.domain.model.CategoryId
+
+/**
+ * 카테고리 저장소. Adapter가 구현한다.
+ */
+interface CategoryRepository {
+    fun findAll(): List<Category>
+
+    fun findById(id: CategoryId): Category?
+
+    fun findByIds(ids: Set<CategoryId>): List<Category>
+}

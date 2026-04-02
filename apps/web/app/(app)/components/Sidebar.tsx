@@ -12,7 +12,7 @@ interface NavItem {
 
 const mainNav: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="2" width="6" height="6" rx="1" /><rect x="10" y="2" width="6" height="6" rx="1" /><rect x="2" y="10" width="6" height="6" rx="1" /><rect x="10" y="10" width="6" height="6" rx="1" /></svg> },
-  { label: '내 하네스', href: '/harnesses', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 2L2 6v6l7 4 7-4V6L9 2z" /><path d="M2 6l7 4 7-4" /><path d="M9 10v8" /></svg> },
+  { label: '내 스킬', href: '/dashboard/skills', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 2L2 6v6l7 4 7-4V6L9 2z" /><path d="M2 6l7 4 7-4" /><path d="M9 10v8" /></svg> },
   { label: '마켓플레이스', href: '/marketplace', icon: <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="9" cy="9" r="7" /><path d="M6 9l2 2 4-4" /></svg> },
 ]
 
@@ -81,10 +81,10 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         {!collapsed && (
           <div className="p-4">
             <Link
-              href="/harnesses/create"
+              href="/dashboard/skills?create=true"
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold rounded-lg text-sm hover:brightness-110 transition"
             >
-              + 새 하네스
+              + 새 스킬
             </Link>
           </div>
         )}

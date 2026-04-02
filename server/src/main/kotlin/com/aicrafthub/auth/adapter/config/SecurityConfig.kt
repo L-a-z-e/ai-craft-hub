@@ -70,6 +70,17 @@ class SecurityConfig(
                     // 공개 프로필 조회
                     .requestMatchers(HttpMethod.GET, "/api/v1/users/{userId}")
                     .permitAll()
+                    // Craft 공개 API
+                    .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/versions")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/export")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/components")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/categories")
+                    .permitAll()
                     // 나머지는 인증 필요
                     .anyRequest()
                     .authenticated()

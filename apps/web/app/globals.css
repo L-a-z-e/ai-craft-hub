@@ -89,3 +89,88 @@ body {
   background-color: var(--color-primary-container);
   color: var(--color-on-primary-container);
 }
+
+/* Markdown 미리보기 (react-markdown) */
+.prose-craft-hub {
+  color: var(--color-on-surface);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.prose-craft-hub h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-primary);
+}
+.prose-craft-hub h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+}
+.prose-craft-hub h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+.prose-craft-hub p {
+  margin-bottom: 0.75rem;
+}
+.prose-craft-hub code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--color-surface-container-high);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+.prose-craft-hub pre {
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+.prose-craft-hub pre code {
+  background: none;
+  padding: 0;
+}
+.prose-craft-hub ul, .prose-craft-hub ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.prose-craft-hub li {
+  margin-bottom: 0.25rem;
+}
+.prose-craft-hub a {
+  color: var(--color-primary-container);
+  text-decoration: underline;
+}
+.prose-craft-hub blockquote {
+  border-left: 3px solid var(--color-primary-container);
+  padding-left: 0.75rem;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 0.75rem;
+}
+.prose-craft-hub hr {
+  border-color: var(--color-outline-variant);
+  margin: 1rem 0;
+}
+.prose-craft-hub table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+}
+.prose-craft-hub th, .prose-craft-hub td {
+  border: 1px solid var(--color-outline-variant);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.9em;
+}
+.prose-craft-hub th {
+  background-color: var(--color-surface-container);
+  font-weight: 600;
+}
