@@ -138,6 +138,45 @@ class ArchitectureTest {
         }
 
         @Test
+        fun `should_notAccessCraftOrReview_when_inMarketModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.market..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.aicrafthub.craft..", "com.aicrafthub.review..")
+                .allowEmptyShould(true)
+                .because("Market module must not directly depend on Craft or Review modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessCraftOrMarket_when_inReviewModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.review..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.aicrafthub.craft..", "com.aicrafthub.market..")
+                .allowEmptyShould(true)
+                .because("Review module must not directly depend on Craft or Market modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessMarketOrReview_when_inCraftModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.craft..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.aicrafthub.market..", "com.aicrafthub.review..")
+                .allowEmptyShould(true)
+                .because("Craft module must not directly depend on Market or Review modules")
+                .check(classes)
+        }
+
+        @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()
                 .that()

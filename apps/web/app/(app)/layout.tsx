@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, useRef } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
 import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
 import { userApi } from '@/lib/auth'
@@ -17,11 +17,17 @@ export default function AppLayout({
   const [user, setUser] = useState<UserProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
+  const pathname = usePathname()
+  const pathnameRef = useRef(pathname)
+  pathnameRef.current = pathname
 
   useEffect(() => {
     userApi.getMyProfile().then(setUser).catch((err: unknown) => {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-        router.push('/login')
+        // 마켓플레이스는 공개 페이지이므로 인증 실패 시 redirect 하지 않음
+        if (!pathnameRef.current.startsWith('/marketplace')) {
+          router.push('/login')
+        }
       } else {
         setError(err instanceof ApiError ? err.message : '프로필을 불러올 수 없습니다')
       }
