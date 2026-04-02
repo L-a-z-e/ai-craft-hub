@@ -281,9 +281,10 @@ resource "aws_ecs_task_definition" "web" {
         }
       ]
 
+      # NEXT_PUBLIC_*는 빌드타임 인라인 — 런타임 주입 무효. Docker build-args로만 주입.
       environment = [
         { name = "NODE_ENV", value = "production" },
-        { name = "NEXT_PUBLIC_API_URL", value = var.api_public_url },
+        { name = "INTERNAL_API_URL", value = "http://${var.api_internal_host}:8080" },
         { name = "PORT", value = "3000" },
       ]
 

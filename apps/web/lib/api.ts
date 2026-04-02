@@ -50,7 +50,10 @@ async function request<T>(
     )
   }
 
-  return body.data as T
+  if (body.data === undefined || body.data === null) {
+    throw new ApiError('NO_DATA', '응답 데이터가 없습니다', res.status)
+  }
+  return body.data
 }
 
 export const api = {

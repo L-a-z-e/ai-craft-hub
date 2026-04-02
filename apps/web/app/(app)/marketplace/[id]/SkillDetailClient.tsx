@@ -40,7 +40,7 @@ function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore }: I
   const [showReport, setShowReport] = useState(false)
 
   useEffect(() => {
-    userApi.getMyProfile().then(setUser).catch(() => {})
+    userApi.getMyProfile().then(setUser).catch(() => { /* 비로그인 상태 — 무시 */ })
   }, [])
 
   return (

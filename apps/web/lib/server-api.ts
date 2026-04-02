@@ -19,7 +19,8 @@ export async function serverFetch<T>(
     const body: ApiResponse<T> = await res.json()
     if (!body.success) return null
 
-    return body.data as T
+    if (body.data === undefined || body.data === null) return null
+    return body.data
   } catch {
     return null
   }

@@ -22,11 +22,15 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    userApi.getMyProfile().then((p) => {
-      setProfile(p)
-      setNickname(p.nickname)
-      setDomains(p.domains)
-    })
+    userApi.getMyProfile()
+      .then((p) => {
+        setProfile(p)
+        setNickname(p.nickname)
+        setDomains(p.domains)
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof ApiError ? err.message : '프로필을 불러올 수 없습니다')
+      })
   }, [])
 
   function handleAddDomain() {

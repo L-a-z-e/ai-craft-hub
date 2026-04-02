@@ -99,8 +99,7 @@ export default function RegisterPage() {
             <div className="flex items-center gap-2">
               <div className="flex-1 h-1 rounded-full bg-surface-container-highest overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${strength.color}`}
-                  style={{ width: `${(strength.level / 3) * 100}%` }}
+                  className={`h-full rounded-full transition-all duration-300 ${strength.color} ${['w-0', 'w-1/3', 'w-2/3', 'w-full'][strength.level] ?? 'w-0'}`}
                 />
               </div>
               <span className="text-xs text-on-surface-variant font-mono">

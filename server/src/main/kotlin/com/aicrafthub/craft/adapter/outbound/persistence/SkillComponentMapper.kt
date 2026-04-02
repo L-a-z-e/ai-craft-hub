@@ -12,7 +12,12 @@ fun SkillComponentJpaEntity.toDomain(): SkillComponent =
     SkillComponent(
         id = SkillComponentId(id),
         skillId = SkillId(skillId),
-        type = ComponentType.valueOf(type),
+        type =
+            runCatching {
+                ComponentType.valueOf(
+                    type,
+                )
+            }.getOrElse { throw IllegalStateException("잘못된 컴포넌트 타입: $type") },
         content = content,
         orderIndex = orderIndex,
         createdAt = createdAt,

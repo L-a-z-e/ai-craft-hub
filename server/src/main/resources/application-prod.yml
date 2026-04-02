@@ -57,6 +57,17 @@ logging:
     io.lettuce: WARN
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health
   endpoint:
     health:
       show-details: when-authorized
+
+# prod에서는 API 문서 비활성화
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

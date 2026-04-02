@@ -72,7 +72,7 @@ jobs:
           file: apps/web/Dockerfile
           push: true
           build-args: |
-            NEXT_PUBLIC_API_URL=https://staging-api.aicrafthub.com
+            NEXT_PUBLIC_API_URL=${{ vars.STAGING_API_URL }}
           tags: |
             ${{ env.ECR_REGISTRY }}/aicrafthub-web:${{ steps.meta.outputs.tag }}
             ${{ env.ECR_REGISTRY }}/aicrafthub-web:staging-latest

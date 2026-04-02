@@ -2,10 +2,9 @@ FROM python:3.13-slim
 
 WORKDIR /app
 
-# 의존성 레이어 (app/ 변경 시 캐시 유지)
-# TODO: uv.lock 또는 requirements.txt(pinned) 추가하여 재현 가능한 빌드 보장
-COPY pyproject.toml .
-RUN pip install --no-cache-dir .
+# pinned 의존성으로 재현 가능한 빌드
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ app/
 

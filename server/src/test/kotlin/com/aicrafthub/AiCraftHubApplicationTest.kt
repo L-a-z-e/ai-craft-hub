@@ -5,7 +5,6 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
-import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.TestPropertySource
 
@@ -18,7 +17,6 @@ import org.springframework.test.context.TestPropertySource
     classes = [AiCraftHubApplicationTest.SlimTestConfig::class],
 )
 @ActiveProfiles("slim")
-@DirtiesContext
 @TestPropertySource(
     properties = [
         "spring.autoconfigure.exclude=" +
