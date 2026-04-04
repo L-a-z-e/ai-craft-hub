@@ -10,7 +10,14 @@ build/
 server/build/
 server/.gradle/
 server/.kotlin/
+
+# Turborepo cache
+.turbo/
+
+# Python
 ai-service/.venv/
+ai-service/.python-version
+ai-service/requirements.txt
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -22,6 +29,8 @@ __pycache__/
 .idea/
 .vscode/
 *.iml
+*.swp
+*.swo
 
 # OS
 .DS_Store
@@ -36,14 +45,28 @@ Thumbs.db
 server/build/reports/
 apps/web/playwright-report/
 apps/web/test-results/
+coverage/
+
+# Playwright MCP
+.playwright-mcp/
 
 # Terraform
 infra/**/.terraform/
 infra/**/*.tfstate
 infra/**/*.tfstate.backup
+*.tfvars
 
 # Claude Code
 .claude/
 
 # Docker
 docker-compose.override.yml
+
+# Expo
+.expo/
+
+# Logs
+*.log
+
+# Root-level screenshots (dev artifacts)
+/*.png
