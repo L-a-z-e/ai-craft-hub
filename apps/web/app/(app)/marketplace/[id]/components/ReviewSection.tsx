@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { reviewApi } from '@/lib/market'
-import { ApiError } from '@/lib/api'
 import { ReviewCard } from './ReviewCard'
 import { ReviewForm } from './ReviewForm'
 import { StarRating } from '../../components/StarRating'
@@ -23,39 +22,46 @@ export function ReviewSection({ skillId, avgRating, reviewCount, currentUserId }
   const [totalPages, setTotalPages] = useState(0)
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const [fetchError, setFetchError] = useState<string | null>(null)
 
-  const fetchReviews = useCallback(async () => {
-    setFetchError(null)
+  useEffect(() => {
+    let ignore = false
+    reviewApi.getBySkillId(skillId, page).then((result) => {
+      if (!ignore) {
+        setReviews(result.items)
+        setTotalPages(result.totalPages)
+      }
+    }).catch(() => {
+      // 리뷰 로딩 실패 시 빈 상태 유지
+    })
+    return () => { ignore = true }
+  }, [skillId, page])
+
+  const refreshReviews = useCallback(async () => {
     try {
       const result = await reviewApi.getBySkillId(skillId, page)
       setReviews(result.items)
       setTotalPages(result.totalPages)
     } catch {
-      setFetchError('리뷰를 불러올 수 없습니다')
+      // 리뷰 로딩 실패 시 빈 상태 유지
     }
   }, [skillId, page])
-
-  useEffect(() => {
-    fetchReviews()
-  }, [fetchReviews])
 
   const handleCreate = async (rating: number, comment: string) => {
     await reviewApi.create(skillId, { rating, comment: comment || undefined })
     setShowForm(false)
-    fetchReviews()
+    refreshReviews()
   }
 
   const handleUpdate = async (reviewId: string, rating: number, comment: string) => {
     await reviewApi.update(skillId, reviewId, { rating, comment: comment || undefined })
     setEditingReviewId(null)
-    fetchReviews()
+    refreshReviews()
   }
 
   const handleDelete = async (reviewId: string) => {
     if (!confirm('리뷰를 삭제하시겠습니까?')) return
     await reviewApi.delete(skillId, reviewId)
-    fetchReviews()
+    refreshReviews()
   }
 
   const hasReviewed = reviews.some((r) => r.reviewerId === currentUserId)

@@ -19,7 +19,10 @@ export default function AppLayout({
   const router = useRouter()
   const pathname = usePathname()
   const pathnameRef = useRef(pathname)
-  pathnameRef.current = pathname
+
+  useEffect(() => {
+    pathnameRef.current = pathname
+  }, [pathname])
 
   useEffect(() => {
     userApi.getMyProfile().then(setUser).catch((err: unknown) => {
@@ -33,7 +36,7 @@ export default function AppLayout({
         setError(err instanceof ApiError ? err.message : '프로필을 불러올 수 없습니다')
       }
     })
-  }, [])
+  }, [router])
 
   return (
     <div className="min-h-screen bg-surface">

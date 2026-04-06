@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { marketApi } from '@/lib/market'
 import { api } from '@/lib/api'
-import type { MarketSkill, MarketSortOption, Category, PageResponse } from '@aicrafthub/shared'
+import type { MarketSkill, MarketSortOption, Category } from '@aicrafthub/shared'
 
 const VALID_SORTS: MarketSortOption[] = ['newest', 'popular', 'top_rated']
 
