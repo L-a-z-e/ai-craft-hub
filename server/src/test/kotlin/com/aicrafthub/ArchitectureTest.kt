@@ -211,6 +211,42 @@ class ArchitectureTest {
         }
 
         @Test
+        fun `should_notAccessOtherModules_when_inNotificationModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.notification..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                ).allowEmptyShould(true)
+                .because("Notification module must not directly depend on other domain modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessNotification_when_inOtherModules`() {
+            noClasses()
+                .that()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                ).should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.notification..")
+                .allowEmptyShould(true)
+                .because("Other modules must not directly depend on Notification module")
+                .check(classes)
+        }
+
+        @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()
                 .that()
@@ -223,6 +259,7 @@ class ArchitectureTest {
                     "com.aicrafthub.market..",
                     "com.aicrafthub.review..",
                     "com.aicrafthub.payment..",
+                    "com.aicrafthub.notification..",
                 ).because("Common module must not depend on any domain module")
                 .check(classes)
         }

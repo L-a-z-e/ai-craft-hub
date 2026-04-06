@@ -2,15 +2,23 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import type { Notification } from '@aicrafthub/shared'
 import { authApi } from '@/lib/auth'
+import { NotificationBell } from './NotificationBell'
+import { NotificationPanel } from './NotificationPanel'
 
 interface HeaderProps {
   onMenuToggle: () => void
   nickname?: string
+  unreadCount?: number
+  notifications?: Notification[]
+  onMarkAsRead?: (id: string) => void
+  onMarkAllAsRead?: () => void
 }
 
-export function Header({ onMenuToggle, nickname }: HeaderProps) {
+export function Header({ onMenuToggle, nickname, unreadCount = 0, notifications = [], onMarkAsRead, onMarkAllAsRead }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
@@ -55,8 +63,25 @@ export function Header({ onMenuToggle, nickname }: HeaderProps) {
         </div>
       </div>
 
-      {/* 오른쪽: 사용자 메뉴 */}
-      <div className="relative" ref={menuRef}>
+      {/* 오른쪽: 알림 + 사용자 메뉴 */}
+      <div className="flex items-center gap-2">
+        {/* 알림 */}
+        <div className="relative">
+          <NotificationBell
+            unreadCount={unreadCount}
+            onClick={() => setNotificationOpen(!notificationOpen)}
+          />
+          <NotificationPanel
+            isOpen={notificationOpen}
+            onClose={() => setNotificationOpen(false)}
+            realtimeNotifications={notifications}
+            onMarkAsRead={onMarkAsRead ?? (() => {})}
+            onMarkAllAsRead={onMarkAllAsRead ?? (() => {})}
+          />
+        </div>
+
+        {/* 사용자 메뉴 */}
+        <div className="relative" ref={menuRef}>
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-surface-container-high transition"
@@ -90,6 +115,7 @@ export function Header({ onMenuToggle, nickname }: HeaderProps) {
             </button>
           </div>
         )}
+      </div>
       </div>
     </header>
   )

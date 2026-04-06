@@ -50,6 +50,12 @@ dependencies {
     // Redis
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
+    // Mail (이메일 발송)
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+
+    // Thymeleaf (이메일 템플릿 렌더링)
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+
     // OpenAPI
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1")
 

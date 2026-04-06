@@ -4,8 +4,10 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
+import { EmailVerificationBanner } from './components/EmailVerificationBanner'
 import { userApi } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
+import { useNotifications } from '@/lib/use-notifications'
 import type { UserProfile } from '@aicrafthub/shared'
 
 export default function AppLayout({
@@ -16,6 +18,7 @@ export default function AppLayout({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [user, setUser] = useState<UserProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { unreadCount, notifications, markAsRead, markAllAsRead } = useNotifications()
   const router = useRouter()
   const pathname = usePathname()
   const pathnameRef = useRef(pathname)
@@ -53,7 +56,13 @@ export default function AppLayout({
         <Header
           onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
           nickname={user?.nickname}
+          unreadCount={unreadCount}
+          notifications={notifications}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
         />
+
+        {user && <EmailVerificationBanner emailVerified={user.emailVerified ?? false} />}
 
         <main className="p-6">
           {error ? (

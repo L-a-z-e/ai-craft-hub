@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>새 리뷰</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f5f5f5;font-family:'Noto Sans KR',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;">
+    <tr>
+        <td style="padding:40px 30px;text-align:center;background-color:#1a1a2e;">
+            <h1 style="color:#ffffff;margin:0;font-size:24px;">AI Craft Hub</h1>
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:40px 30px;">
+            <h2 style="color:#333;margin:0 0 20px;">새 리뷰가 등록되었습니다</h2>
+            <p style="color:#666;line-height:1.6;">
+                안녕하세요, <span th:text="${nickname}" style="font-weight:bold;color:#333;">사용자</span>님!
+            </p>
+            <p style="color:#666;line-height:1.6;">
+                <strong th:text="${reviewerName}">리뷰어</strong>님이 <strong th:text="${skillTitle}">스킬</strong>에 리뷰를 남겼습니다.
+            </p>
+            <div style="text-align:center;margin:20px 0;font-size:24px;color:#fbbf24;">
+                <span th:each="i : ${#numbers.sequence(1, rating)}">&#9733;</span>
+                <span th:each="i : ${#numbers.sequence(rating + 1, 5)}" style="color:#e5e7eb;">&#9733;</span>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:20px 30px;text-align:center;background-color:#f5f5f5;color:#999;font-size:12px;">
+            &copy; AI Craft Hub. All rights reserved.
+        </td>
+    </tr>
+</table>
+</body>
+</html>

@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@aicrafthub/shared": "workspace:*",
-    "@tosspayments/tosspayments-sdk": "^2.4.2",
     "@codemirror/autocomplete": "^6.20.1",
     "@codemirror/commands": "^6.10.3",
     "@codemirror/lang-markdown": "^6.5.0",
@@ -21,6 +20,8 @@
     "@codemirror/state": "^6.6.0",
     "@codemirror/view": "^6.41.0",
     "@lezer/highlight": "^1.2.3",
+    "@microsoft/fetch-event-source": "^2.0.1",
+    "@tosspayments/tosspayments-sdk": "^2.4.2",
     "gray-matter": "^4.0.3",
     "next": "^16.0.0",
     "react": "^19.0.0",

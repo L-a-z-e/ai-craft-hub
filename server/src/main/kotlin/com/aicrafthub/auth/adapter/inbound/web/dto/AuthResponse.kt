@@ -63,6 +63,8 @@ data class UserProfileResponse(
     val reputationScore: Int,
     @Schema(description = "온보딩 완료 여부", example = "true")
     val onboardingCompleted: Boolean,
+    @Schema(description = "이메일 인증 여부", example = "false")
+    val emailVerified: Boolean,
     @Schema(description = "가입일시", example = "2026-01-15T09:30:00Z")
     val createdAt: String,
 ) {
@@ -77,6 +79,7 @@ data class UserProfileResponse(
                 domains = profile.domains,
                 reputationScore = profile.reputationScore,
                 onboardingCompleted = profile.onboardingCompleted,
+                emailVerified = profile.emailVerified,
                 createdAt = profile.createdAt.toString(),
             )
     }

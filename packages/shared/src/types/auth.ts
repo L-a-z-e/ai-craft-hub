@@ -27,6 +27,7 @@ export interface UserProfile {
   domains: string[]
   reputationScore: number
   onboardingCompleted: boolean
+  emailVerified: boolean
   createdAt: string
 }
 
