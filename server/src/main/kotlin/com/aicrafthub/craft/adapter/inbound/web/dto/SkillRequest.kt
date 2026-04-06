@@ -3,6 +3,7 @@ package com.aicrafthub.craft.adapter.inbound.web.dto
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
+import java.math.BigDecimal
 import java.util.UUID
 
 @Schema(description = "스킬 생성 요청")
@@ -21,6 +22,10 @@ data class CreateSkillRequest(
     @field:Schema(description = "라이선스", example = "FREE_OPEN")
     @field:NotBlank
     val license: String,
+    @field:Schema(description = "가격 (null = 무료)", example = "5000")
+    val price: BigDecimal? = null,
+    @field:Schema(description = "미리보기 콘텐츠")
+    val previewContent: String? = null,
     @field:Schema(description = "템플릿 유형 (basic, advanced 등)")
     val templateType: String? = null,
 )
@@ -38,6 +43,10 @@ data class UpdateSkillRequest(
     val tags: List<String>? = null,
     @field:Schema(description = "라이선스")
     val license: String? = null,
+    @field:Schema(description = "가격 (null = 무료)")
+    val price: BigDecimal? = null,
+    @field:Schema(description = "미리보기 콘텐츠")
+    val previewContent: String? = null,
     @field:Schema(description = "썸네일 URL")
     val thumbnailUrl: String? = null,
 )

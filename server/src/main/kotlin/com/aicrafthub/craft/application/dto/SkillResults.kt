@@ -4,6 +4,7 @@ import com.aicrafthub.craft.domain.model.QualityScore
 import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.SkillComponent
 import com.aicrafthub.craft.domain.model.SkillVersion
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -25,6 +26,8 @@ data class SkillResult(
     val avgRating: Double,
     val reviewCount: Int,
     val downloadCount: Int,
+    val price: BigDecimal?,
+    val previewContent: String?,
     val thumbnailUrl: String?,
     val components: List<SkillComponentResult> = emptyList(),
     val createdAt: Instant,
@@ -53,6 +56,8 @@ data class SkillResult(
                 avgRating = skill.avgRating,
                 reviewCount = skill.reviewCount,
                 downloadCount = skill.downloadCount,
+                price = skill.price,
+                previewContent = skill.previewContent,
                 thumbnailUrl = skill.thumbnailUrl,
                 components = components.map { SkillComponentResult.from(it) },
                 createdAt = skill.createdAt,

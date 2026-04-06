@@ -45,6 +45,8 @@ class UpdateSkillService(
                         runCatching { SkillLicense.valueOf(it) }
                             .getOrElse { throw InvalidComponentException("유효하지 않은 라이선스: ${command.license}") }
                     } ?: skill.license,
+                price = command.price ?: skill.price,
+                previewContent = command.previewContent ?: skill.previewContent,
                 thumbnailUrl = command.thumbnailUrl ?: skill.thumbnailUrl,
             )
 

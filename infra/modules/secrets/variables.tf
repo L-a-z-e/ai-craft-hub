@@ -100,6 +100,22 @@ variable "openai_api_key" {
   default     = "CHANGE_ME"
 }
 
+# ---- TossPayments ----
+
+variable "toss_secret_key" {
+  description = "TossPayments Secret Key"
+  type        = string
+  sensitive   = true
+  default     = "CHANGE_ME"
+}
+
+variable "toss_client_key" {
+  description = "TossPayments Client Key"
+  type        = string
+  sensitive   = true
+  default     = "CHANGE_ME"
+}
+
 # ---- Tags ----
 
 variable "tags" {

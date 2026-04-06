@@ -66,6 +66,9 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.3
         version: 1.2.3
+      '@tosspayments/tosspayments-sdk':
+        specifier: ^2.4.2
+        version: 2.6.0
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -1648,6 +1651,9 @@ packages:
         optional: true
       '@types/react-dom':
         optional: true
+
+  '@tosspayments/tosspayments-sdk@2.6.0':
+    resolution: {integrity: sha512-d/9tCj5d+Jbj312bWYXo9dtGNzQaWRxTKWmw6rTwuDgw5g4mrJWV9dP9qiN6/x9PYaphbYDjxGenguHoVQXTGA==}
 
   '@turbo/darwin-64@2.9.1':
     resolution: {integrity: sha512-d1zTcIf6VWT7cdfjhi0X36C2PRsUi2HdEwYzVgkLHmuuYtL+1Y1Zu3JdlouoB/NjG2vX3q4NnKLMNhDOEweoIg==}
@@ -6350,6 +6356,8 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.14
       '@types/react-dom': 19.2.3(@types/react@19.2.14)
+
+  '@tosspayments/tosspayments-sdk@2.6.0': {}
 
   '@turbo/darwin-64@2.9.1':
     optional: true

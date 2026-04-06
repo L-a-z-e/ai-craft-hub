@@ -63,12 +63,18 @@ function SkillEditor({ skillId }: { skillId: string }) {
 
     dispatch({ type: 'SAVE_START' })
     try {
+      const priceValue = state.metadataForm.price
+        ? Number(state.metadataForm.price)
+        : undefined
+
       await skillApi.update(skillId, {
         title: state.metadataForm.title,
         description: state.metadataForm.description,
         categoryId: state.metadataForm.categoryId || undefined,
         tags: state.metadataForm.tags,
         license: state.metadataForm.license,
+        price: priceValue,
+        previewContent: state.metadataForm.previewContent || undefined,
         thumbnailUrl: state.metadataForm.thumbnailUrl || undefined,
         skillMd: state.skillMd,
       })

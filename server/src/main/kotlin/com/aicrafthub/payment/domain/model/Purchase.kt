@@ -1,0 +1,36 @@
+package com.aicrafthub.payment.domain.model
+
+import com.aicrafthub.common.domain.model.BaseEntity
+import java.time.Instant
+import java.util.UUID
+
+/**
+ * 구매 내역.
+ * 결제 승인 완료 후 생성되며, 사용자의 스킬 접근 권한을 나타낸다.
+ */
+class Purchase(
+    id: PurchaseId,
+    val buyerId: UUID,
+    val skillId: UUID,
+    val transactionId: TransactionId,
+    val purchasedAt: Instant = Instant.now(),
+    createdAt: Instant = Instant.now(),
+    updatedAt: Instant = Instant.now(),
+) : BaseEntity<PurchaseId>(id, createdAt, updatedAt) {
+    companion object {
+        /**
+         * 새 구매 내역을 생성한다.
+         */
+        fun create(
+            buyerId: UUID,
+            skillId: UUID,
+            transactionId: TransactionId,
+        ): Purchase =
+            Purchase(
+                id = PurchaseId.generate(),
+                buyerId = buyerId,
+                skillId = skillId,
+                transactionId = transactionId,
+            )
+    }
+}

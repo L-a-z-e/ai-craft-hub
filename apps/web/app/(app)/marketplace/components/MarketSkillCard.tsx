@@ -15,6 +15,12 @@ const LICENSE_LABEL: Record<string, string> = {
   CUSTOM: '커스텀',
 }
 
+/** 가격을 한국 원화 형식으로 포맷 */
+function formatPrice(price: number | null): string {
+  if (price == null || price === 0) return '무료'
+  return `₩${price.toLocaleString('ko-KR')}`
+}
+
 export function MarketSkillCard({ skill }: { skill: MarketSkill }) {
   const router = useRouter()
 
@@ -34,7 +40,16 @@ export function MarketSkillCard({ skill }: { skill: MarketSkill }) {
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold text-on-surface truncate flex-1">{skill.title}</h3>
-        <Badge variant="info" size="sm">{LICENSE_LABEL[skill.license] ?? skill.license}</Badge>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {skill.price == null || skill.price === 0 ? (
+            <Badge variant="success" size="sm">무료</Badge>
+          ) : (
+            <span className="text-sm font-semibold text-primary">
+              {formatPrice(skill.price)}
+            </span>
+          )}
+          <Badge variant="info" size="sm">{LICENSE_LABEL[skill.license] ?? skill.license}</Badge>
+        </div>
       </div>
 
       <p className="mt-1 text-sm text-on-surface-variant line-clamp-2">

@@ -32,6 +32,8 @@ export interface Skill {
   avgRating: number
   reviewCount: number
   downloadCount: number
+  price: number | null
+  previewContent: string | null
   thumbnailUrl: string | null
   createdAt: string
   updatedAt: string
@@ -90,6 +92,8 @@ export interface CreateSkillRequest {
   categoryId?: string
   tags?: string[]
   license: SkillLicense
+  price?: number
+  previewContent?: string
   templateType?: string
 }
 
@@ -100,6 +104,8 @@ export interface UpdateSkillRequest {
   categoryId?: string
   tags?: string[]
   license?: SkillLicense
+  price?: number
+  previewContent?: string
   thumbnailUrl?: string
   skillMd?: string
 }

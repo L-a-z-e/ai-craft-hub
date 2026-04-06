@@ -68,6 +68,16 @@ enum class ErrorCode(
     REPORT_NOT_FOUND("RP-0001", 404, "Report not found"),
     INVALID_REPORT_REASON("RP-0002", 400, "Invalid report reason"),
 
+    // Payment
+    TRANSACTION_NOT_FOUND("PM-0001", 404, "Transaction not found"),
+    PAYMENT_ALREADY_CONFIRMED("PM-0002", 409, "Payment already confirmed"),
+    PAYMENT_CONFIRMATION_FAILED("PM-0003", 502, "Payment confirmation failed"),
+    REFUND_NOT_ALLOWED("PM-0004", 422, "Refund not allowed"),
+    ALREADY_PURCHASED("PM-0005", 409, "Already purchased this skill"),
+    SELF_PURCHASE_NOT_ALLOWED("PM-0006", 403, "Cannot purchase your own skill"),
+    SKILL_NOT_PURCHASABLE("PM-0007", 422, "Skill is not purchasable"),
+    PRICE_MISMATCH("PM-0008", 400, "Price mismatch"),
+
     // AI
     AI_SERVICE_UNAVAILABLE("AI-0001", 503, "AI service is temporarily unavailable"),
     AI_ANALYSIS_FAILED("AI-0002", 500, "AI quality analysis failed"),

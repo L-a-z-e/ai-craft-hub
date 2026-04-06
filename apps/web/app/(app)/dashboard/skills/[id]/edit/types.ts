@@ -8,6 +8,8 @@ export interface MetadataFormState {
   categoryId: string
   tags: string[]
   license: SkillLicense
+  price: string
+  previewContent: string
   thumbnailUrl: string
 }
 
@@ -31,7 +33,7 @@ export interface EditorState {
 export type EditorAction =
   | { type: 'INIT_SKILL'; payload: { skill: Skill; components: SkillComponent[] } }
   | { type: 'UPDATE_SKILL_MD'; payload: string }
-  | { type: 'UPDATE_METADATA_FIELD'; payload: { field: keyof MetadataFormState; value: unknown } }
+  | { type: 'UPDATE_METADATA_FIELD'; payload: { field: keyof MetadataFormState; value: string | string[] } }
   | { type: 'UPDATE_COMPONENT'; payload: { type: ComponentType; content: string } }
   | { type: 'SET_ACTIVE_TAB'; payload: ComponentType }
   | { type: 'SAVE_START' }

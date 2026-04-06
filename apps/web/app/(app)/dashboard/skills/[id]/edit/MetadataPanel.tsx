@@ -34,7 +34,7 @@ export function MetadataPanel() {
     })
   }, [])
 
-  function handleFieldChange(field: keyof MetadataFormState, value: unknown) {
+  function handleFieldChange(field: keyof MetadataFormState, value: string | string[]) {
     dispatch({ type: 'UPDATE_METADATA_FIELD', payload: { field, value } })
   }
 
@@ -130,6 +130,25 @@ export function MetadataPanel() {
         onChange={(e) => handleFieldChange('license', e.target.value)}
         options={LICENSE_OPTIONS}
         placeholder="라이선스 선택"
+      />
+
+      {/* 가격 입력 */}
+      <Input
+        label="가격 (원)"
+        type="number"
+        value={metadataForm.price}
+        onChange={(e) => handleFieldChange('price', e.target.value)}
+        placeholder="무료로 두려면 비워두세요"
+        min={0}
+      />
+
+      {/* 미리보기 콘텐츠 */}
+      <Textarea
+        label="미리보기 콘텐츠"
+        value={metadataForm.previewContent}
+        onChange={(e) => handleFieldChange('previewContent', e.target.value)}
+        placeholder="미구매 사용자에게 보여줄 내용"
+        rows={4}
       />
     </div>
   )

@@ -177,6 +177,40 @@ class ArchitectureTest {
         }
 
         @Test
+        fun `should_notAccessOtherModules_when_inPaymentModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.payment..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                ).allowEmptyShould(true)
+                .because("Payment module must not directly depend on other domain modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessPayment_when_inOtherModules`() {
+            noClasses()
+                .that()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                ).should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.payment..")
+                .allowEmptyShould(true)
+                .because("Other modules must not directly depend on Payment module")
+                .check(classes)
+        }
+
+        @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()
                 .that()
@@ -188,6 +222,7 @@ class ArchitectureTest {
                     "com.aicrafthub.craft..",
                     "com.aicrafthub.market..",
                     "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
                 ).because("Common module must not depend on any domain module")
                 .check(classes)
         }

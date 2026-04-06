@@ -10,6 +10,7 @@ import com.aicrafthub.craft.application.dto.UploadUrlResult
 import com.aicrafthub.craft.application.port.inbound.PagedSkillResult
 import com.aicrafthub.craft.domain.model.Category
 import io.swagger.v3.oas.annotations.media.Schema
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -43,6 +44,10 @@ data class SkillResponse(
     val reviewCount: Int,
     @field:Schema(description = "다운로드 수")
     val downloadCount: Int,
+    @field:Schema(description = "가격 (null = 무료)")
+    val price: BigDecimal?,
+    @field:Schema(description = "미리보기 콘텐츠")
+    val previewContent: String?,
     @field:Schema(description = "썸네일 URL")
     val thumbnailUrl: String?,
     @field:Schema(description = "컴포넌트 목록")
@@ -69,6 +74,8 @@ data class SkillResponse(
                 avgRating = result.avgRating,
                 reviewCount = result.reviewCount,
                 downloadCount = result.downloadCount,
+                price = result.price,
+                previewContent = result.previewContent,
                 thumbnailUrl = result.thumbnailUrl,
                 components = result.components.map { SkillComponentResponse.from(it) },
                 createdAt = result.createdAt,

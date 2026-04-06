@@ -110,6 +110,9 @@ export default async function SkillDetailPage({ params }: SkillDetailPageProps) 
         avgRating={skill.avgRating}
         reviewCount={skill.reviewCount}
         qualityScore={skill.qualityScore ?? null}
+        price={skill.price}
+        skillTitle={skill.title}
+        authorId={skill.authorId}
       />
     </div>
   )

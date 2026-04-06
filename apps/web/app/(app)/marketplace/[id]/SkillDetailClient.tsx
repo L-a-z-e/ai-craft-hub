@@ -7,6 +7,7 @@ import { QualityScoreCard } from './components/QualityScoreCard'
 import { ReviewSection } from './components/ReviewSection'
 import { SimilarSkills } from './components/SimilarSkills'
 import { ReportModal } from './components/ReportModal'
+import { PurchaseButton } from './components/PurchaseButton'
 import { userApi } from '@/lib/auth'
 import type { QualityScoreData, UserProfile } from '@aicrafthub/shared'
 
@@ -28,14 +29,50 @@ function Rating({ value }: { value: number }) {
   return <StarRating value={Math.round(value)} size="md" readonly />
 }
 
+interface PriceSectionProps {
+  skillId: string
+  price: number | null
+  skillTitle: string
+  authorId: string
+  currentUserId: string | null
+}
+
+/** 가격 정보 & 구매 버튼 영역 (Client Component) */
+function PriceSection({ skillId, price, skillTitle, authorId, currentUserId }: PriceSectionProps) {
+  return (
+    <div className="rounded-xl border border-outline-variant/20 bg-surface-container-low p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold text-on-surface">가격</h2>
+        {price == null || price === 0 ? (
+          <span className="text-xl font-bold text-secondary">무료</span>
+        ) : (
+          <span className="text-xl font-bold text-primary">
+            ₩{price.toLocaleString('ko-KR')}
+          </span>
+        )}
+      </div>
+      <PurchaseButton
+        skillId={skillId}
+        price={price}
+        skillTitle={skillTitle}
+        authorId={authorId}
+        currentUserId={currentUserId}
+      />
+    </div>
+  )
+}
+
 interface InteractiveSectionProps {
   skillId: string
   avgRating: number
   reviewCount: number
   qualityScore: QualityScoreData | null
+  price: number | null
+  skillTitle: string
+  authorId: string
 }
 
-function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore }: InteractiveSectionProps) {
+function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore, price, skillTitle, authorId }: InteractiveSectionProps) {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [showReport, setShowReport] = useState(false)
 
@@ -45,6 +82,15 @@ function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore }: I
 
   return (
     <>
+      {/* 가격 & 구매 — user를 한 번만 fetch하여 전달 */}
+      <PriceSection
+        skillId={skillId}
+        price={price}
+        skillTitle={skillTitle}
+        authorId={authorId}
+        currentUserId={user?.id ?? null}
+      />
+
       {/* 신고 버튼 */}
       {user && (
         <div className="flex justify-end">
@@ -81,4 +127,4 @@ function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore }: I
   )
 }
 
-export { BackLink, Rating, InteractiveSection }
+export { BackLink, Rating, PriceSection, InteractiveSection }
