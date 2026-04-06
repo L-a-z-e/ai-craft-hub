@@ -33,7 +33,12 @@ async function request<T>(
     throw new ApiError('NETWORK_ERROR', '서버에 연결할 수 없습니다', 0)
   }
 
-  // 2단계: 응답 파싱 — 서버가 HTML/텍스트를 보낸 경우 (500 에러 페이지 등)
+  // 2단계: 204 No Content — body 없이 성공
+  if (res.status === 204) {
+    return undefined as T
+  }
+
+  // 3단계: 응답 파싱 — 서버가 HTML/텍스트를 보낸 경우 (500 에러 페이지 등)
   let body: ApiResponse<T>
   try {
     body = await res.json()
@@ -41,7 +46,7 @@ async function request<T>(
     throw new ApiError('PARSE_ERROR', `서버 오류 (${res.status})`, res.status)
   }
 
-  // 3단계: 비즈니스 에러 — JSON은 정상이지만 success: false
+  // 4단계: 비즈니스 에러 — JSON은 정상이지만 success: false
   if (!body.success || body.error) {
     throw new ApiError(
       body.error?.code || 'UNKNOWN',

@@ -77,6 +77,7 @@ class ProfileService(
             domains = user.domains,
             reputationScore = user.reputationScore,
             onboardingCompleted = user.onboardingCompleted,
+            emailVerified = user.emailVerified,
             createdAt = user.createdAt,
         )
 }

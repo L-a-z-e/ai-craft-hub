@@ -25,4 +25,12 @@ class SkillOwnershipAdapter(
                 { _, _ -> true },
                 skillId,
             ).isNotEmpty()
+
+    override fun getSkillTitle(skillId: UUID): String? =
+        jdbcTemplate
+            .query(
+                "SELECT title FROM skills WHERE id = ?",
+                { rs, _ -> rs.getString("title") },
+                skillId,
+            ).firstOrNull()
 }

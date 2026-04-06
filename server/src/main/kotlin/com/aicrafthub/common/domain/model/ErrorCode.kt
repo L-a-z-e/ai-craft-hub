@@ -4,7 +4,7 @@ package com.aicrafthub.common.domain.model
  * 중앙화된 에러 코드. packages/shared의 ErrorPrefix 규칙을 따른다.
  *
  * 형식: {모듈_접두사}-{4자리 번호}
- * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, AI: AI
+ * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, PM: Payment, NF: Notification, AI: AI
  *
  * 번호 대역:
  * - 0001~0999: 일반 에러
@@ -77,6 +77,15 @@ enum class ErrorCode(
     SELF_PURCHASE_NOT_ALLOWED("PM-0006", 403, "Cannot purchase your own skill"),
     SKILL_NOT_PURCHASABLE("PM-0007", 422, "Skill is not purchasable"),
     PRICE_MISMATCH("PM-0008", 400, "Price mismatch"),
+
+    // Notification
+    NOTIFICATION_NOT_FOUND("NF-0001", 404, "Notification not found"),
+    NOTIFICATION_ACCESS_DENIED("NF-0002", 403, "No permission to access this notification"),
+    EMAIL_ALREADY_VERIFIED("NF-0003", 409, "Email already verified"),
+    EMAIL_VERIFY_TOKEN_EXPIRED("NF-0004", 410, "Email verification token expired"),
+    EMAIL_VERIFY_TOKEN_INVALID("NF-0005", 400, "Invalid email verification token"),
+    EMAIL_SEND_FAILED("NF-0006", 500, "Failed to send email"),
+    SSE_CONNECTION_FAILED("NF-0007", 500, "SSE connection failed"),
 
     // AI
     AI_SERVICE_UNAVAILABLE("AI-0001", 503, "AI service is temporarily unavailable"),

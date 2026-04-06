@@ -22,6 +22,19 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    check-template-location: true
   security:
     oauth2:
       client:
@@ -97,6 +110,11 @@ app:
     base-url: ${AI_SERVICE_URL:http://localhost:8000}
     timeout-seconds: 10
     internal-key: ${AI_SERVICE_INTERNAL_KEY:}
+  notification:
+    from-email: noreply@aicrafthub.com
+    from-name: AI Craft Hub
+    verification-link-base: ${APP_BASE_URL:http://localhost:3100}/verify-email
+    verification-token-expiry: 24h
   toss-payments:
     base-url: https://api.tosspayments.com
     secret-key: ${TOSS_SECRET_KEY:test_sk_placeholder}
@@ -130,6 +148,13 @@ resilience4j:
         slidingWindowSize: 10
         minimumNumberOfCalls: 5
         permittedNumberOfCallsInHalfOpenState: 3
+      emailService:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 3
+        permittedNumberOfCallsInHalfOpenState: 2
   timelimiter:
     instances:
       aiService:

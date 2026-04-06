@@ -1,6 +1,7 @@
 package com.aicrafthub.review.application.service
 
 import com.aicrafthub.common.adapter.config.CacheConfig
+import com.aicrafthub.common.domain.event.ReviewCreatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.review.application.dto.CreateReviewCommand
@@ -21,6 +22,7 @@ import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
 import com.aicrafthub.review.domain.service.ReviewDomainService
 import org.springframework.cache.annotation.CacheEvict
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
@@ -36,6 +38,7 @@ class ReviewService(
     private val skillRatingUpdatePort: SkillRatingUpdatePort,
     private val reviewerNicknamePort: ReviewerNicknamePort,
     private val reviewDomainService: ReviewDomainService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) : CreateReviewUseCase,
     GetReviewsUseCase,
     UpdateReviewUseCase,
@@ -61,6 +64,21 @@ class ReviewService(
         // 5. 평점 재계산 (DB 집계)
         skillRatingUpdatePort.recalculateFromDb(command.skillId)
         val nickname = reviewerNicknamePort.getNickname(command.reviewerId)
+
+        // 6. 리뷰 작성 이벤트 발행
+        val skillTitle = skillOwnershipPort.getSkillTitle(command.skillId) ?: "Unknown"
+        eventPublisher.publishEvent(
+            ReviewCreatedEvent(
+                reviewId = saved.id.value,
+                skillId = command.skillId,
+                skillAuthorId = authorId,
+                reviewerId = command.reviewerId,
+                reviewerNickname = nickname ?: "Unknown",
+                skillTitle = skillTitle,
+                rating = command.rating,
+            ),
+        )
+
         return ReviewResult.from(saved, nickname)
     }
 

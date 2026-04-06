@@ -12,4 +12,7 @@ interface SkillOwnershipPort {
 
     /** PUBLISHED 상태인지 확인 */
     fun isPublished(skillId: UUID): Boolean
+
+    /** 스킬 제목 조회. 없으면 null */
+    fun getSkillTitle(skillId: UUID): String?
 }

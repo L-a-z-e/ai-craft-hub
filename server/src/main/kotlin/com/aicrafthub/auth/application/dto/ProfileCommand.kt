@@ -20,6 +20,7 @@ data class UserProfile(
     val domains: List<String>,
     val reputationScore: Int,
     val onboardingCompleted: Boolean,
+    val emailVerified: Boolean,
     val createdAt: Instant,
 )
 

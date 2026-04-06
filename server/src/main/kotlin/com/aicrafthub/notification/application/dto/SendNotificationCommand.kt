@@ -1,0 +1,16 @@
+package com.aicrafthub.notification.application.dto
+
+import com.aicrafthub.notification.domain.model.NotificationType
+import java.util.UUID
+
+/**
+ * 알림 발송 커맨드.
+ */
+data class SendNotificationCommand(
+    val userId: UUID,
+    val type: NotificationType,
+    val title: String,
+    val message: String,
+    val referenceId: UUID? = null,
+    val referenceType: String? = null,
+)

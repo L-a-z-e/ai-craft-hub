@@ -19,6 +19,7 @@ class User(
     val domains: List<String> = emptyList(),
     val reputationScore: Int = 0,
     val onboardingCompleted: Boolean = false,
+    val emailVerified: Boolean = false,
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
     createdAt: Instant = Instant.now(),
@@ -74,6 +75,7 @@ class User(
         domains: List<String> = this.domains,
         reputationScore: Int = this.reputationScore,
         onboardingCompleted: Boolean = this.onboardingCompleted,
+        emailVerified: Boolean = this.emailVerified,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
     ): User =
@@ -88,6 +90,7 @@ class User(
             domains = domains,
             reputationScore = reputationScore,
             onboardingCompleted = onboardingCompleted,
+            emailVerified = emailVerified,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
             createdAt = createdAt,

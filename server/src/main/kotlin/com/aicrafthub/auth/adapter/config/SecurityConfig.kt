@@ -105,6 +105,9 @@ class SecurityConfig(
                     // Review 공개 API
                     .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/reviews")
                     .permitAll()
+                    // Email 인증 콜백 (이메일 링크에서 접근)
+                    .requestMatchers(HttpMethod.GET, "/api/v1/email/verify")
+                    .permitAll()
                     // 나머지는 인증 필요
                     .anyRequest()
                     .authenticated()

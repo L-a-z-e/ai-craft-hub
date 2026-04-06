@@ -1,5 +1,6 @@
 package com.aicrafthub.payment.application.service
 
+import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
@@ -11,7 +12,6 @@ import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SettlementRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import com.aicrafthub.payment.application.port.outbound.TransactionRepository
-import com.aicrafthub.payment.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.payment.domain.exception.PaymentAlreadyConfirmedException
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
@@ -130,11 +130,14 @@ class ConfirmPaymentService(
             }
 
             // 결제 승인 이벤트 발행
+            val skillTitle = skillInfoPort.getSkillTitle(confirmedTransaction.skillId) ?: "Unknown"
             eventPublisher.publishEvent(
                 PaymentConfirmedEvent(
                     transactionId = confirmedTransaction.id.value,
                     buyerId = confirmedTransaction.buyerId,
+                    sellerId = sellerId,
                     skillId = confirmedTransaction.skillId,
+                    skillTitle = skillTitle,
                     amount = confirmedTransaction.amount.value,
                 ),
             )

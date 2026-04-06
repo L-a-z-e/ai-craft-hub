@@ -33,6 +33,8 @@ class UserJpaEntity(
     val reputationScore: Int = 0,
     @Column(name = "onboarding_completed", nullable = false)
     val onboardingCompleted: Boolean = false,
+    @Column(name = "email_verified", nullable = false)
+    val emailVerified: Boolean = false,
     @Column(name = "login_fail_count", nullable = false)
     val loginFailCount: Int = 0,
     @Column(name = "locked_until")
