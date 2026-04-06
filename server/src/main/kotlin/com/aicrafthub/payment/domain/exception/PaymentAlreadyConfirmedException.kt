@@ -1,0 +1,11 @@
+package com.aicrafthub.payment.domain.exception
+
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
+
+/**
+ * 이미 승인된 결제를 다시 승인하려 할 때 발생하는 예외.
+ */
+class PaymentAlreadyConfirmedException(
+    transactionId: String,
+) : BusinessException(ErrorCode.PAYMENT_ALREADY_CONFIRMED, "이미 승인된 결제입니다: $transactionId")

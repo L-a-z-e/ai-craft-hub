@@ -11,6 +11,7 @@ export interface MarketSkill {
   avgRating: number
   reviewCount: number
   downloadCount: number
+  price: number | null
   thumbnailUrl: string | null
   createdAt: string
 }
@@ -31,6 +32,7 @@ export interface MarketSkillDetail {
   avgRating: number
   reviewCount: number
   downloadCount: number
+  price: number | null
   thumbnailUrl: string | null
   createdAt: string
   updatedAt: string

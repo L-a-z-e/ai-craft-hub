@@ -1,6 +1,7 @@
 package com.aicrafthub.craft.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -24,10 +25,17 @@ class Skill(
     val avgRating: Double = 0.0,
     val reviewCount: Int = 0,
     val downloadCount: Int = 0,
+    val price: BigDecimal? = null,
+    val previewContent: String? = null,
     val thumbnailUrl: String? = null,
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<SkillId>(id, createdAt, updatedAt) {
+    /**
+     * 유료 스킬인지 확인한다.
+     */
+    fun isPaid(): Boolean = price != null && price > BigDecimal.ZERO
+
     /**
      * 메타데이터를 수정한다. DRAFT 상태에서만 가능.
      */
@@ -37,6 +45,8 @@ class Skill(
         categoryId: CategoryId? = this.categoryId,
         tags: List<String> = this.tags,
         license: SkillLicense = this.license,
+        price: BigDecimal? = this.price,
+        previewContent: String? = this.previewContent,
         thumbnailUrl: String? = this.thumbnailUrl,
     ): Skill =
         copy(
@@ -45,6 +55,8 @@ class Skill(
             categoryId = categoryId,
             tags = tags,
             license = license,
+            price = price,
+            previewContent = previewContent,
             thumbnailUrl = thumbnailUrl,
         )
 
@@ -93,6 +105,8 @@ class Skill(
         license: SkillLicense = this.license,
         skillMd: String? = this.skillMd,
         qualityScore: QualityScore? = this.qualityScore,
+        price: BigDecimal? = this.price,
+        previewContent: String? = this.previewContent,
         thumbnailUrl: String? = this.thumbnailUrl,
     ): Skill =
         Skill(
@@ -110,6 +124,8 @@ class Skill(
             avgRating = avgRating,
             reviewCount = reviewCount,
             downloadCount = downloadCount,
+            price = price,
+            previewContent = previewContent,
             thumbnailUrl = thumbnailUrl,
             createdAt = createdAt,
             updatedAt = Instant.now(),
@@ -123,6 +139,8 @@ class Skill(
             categoryId: CategoryId? = null,
             tags: List<String> = emptyList(),
             license: SkillLicense = SkillLicense.FREE_OPEN,
+            price: BigDecimal? = null,
+            previewContent: String? = null,
         ): Skill =
             Skill(
                 id = SkillId.generate(),
@@ -132,6 +150,8 @@ class Skill(
                 categoryId = categoryId,
                 tags = tags,
                 license = license,
+                price = price,
+                previewContent = previewContent,
             )
     }
 }

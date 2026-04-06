@@ -1,5 +1,6 @@
 package com.aicrafthub.craft.application.dto
 
+import java.math.BigDecimal
 import java.util.UUID
 
 /**
@@ -11,6 +12,8 @@ data class CreateSkillCommand(
     val categoryId: UUID? = null,
     val tags: List<String> = emptyList(),
     val license: String,
+    val price: BigDecimal? = null,
+    val previewContent: String? = null,
     val templateType: String? = null,
 )
 
@@ -24,6 +27,8 @@ data class UpdateSkillCommand(
     val categoryId: UUID? = null,
     val tags: List<String>? = null,
     val license: String? = null,
+    val price: BigDecimal? = null,
+    val previewContent: String? = null,
     val thumbnailUrl: String? = null,
 )
 

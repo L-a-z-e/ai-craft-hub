@@ -50,6 +50,8 @@ class CreateSkillService(
                 categoryId = categoryId,
                 tags = command.tags,
                 license = license,
+                price = command.price,
+                previewContent = command.previewContent,
             )
         val savedSkill = skillRepository.save(skill)
 

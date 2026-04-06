@@ -97,6 +97,11 @@ app:
     base-url: ${AI_SERVICE_URL:http://localhost:8000}
     timeout-seconds: 10
     internal-key: ${AI_SERVICE_INTERNAL_KEY:}
+  toss-payments:
+    base-url: https://api.tosspayments.com
+    secret-key: ${TOSS_SECRET_KEY:test_sk_placeholder}
+    client-key: ${TOSS_CLIENT_KEY:test_ck_placeholder}
+    timeout-seconds: 15
   storage:
     s3:
       endpoint: ${S3_ENDPOINT:http://localhost:9000}
@@ -118,11 +123,20 @@ resilience4j:
         slidingWindowSize: 10
         minimumNumberOfCalls: 5
         permittedNumberOfCallsInHalfOpenState: 3
+      tossPayments:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
   timelimiter:
     instances:
       aiService:
         # WebClient .timeout()과 동일 값. CB가 timeout을 감지하도록 보장
         timeoutDuration: 10s
+      tossPayments:
+        timeoutDuration: 15s
 
 springdoc:
   api-docs:

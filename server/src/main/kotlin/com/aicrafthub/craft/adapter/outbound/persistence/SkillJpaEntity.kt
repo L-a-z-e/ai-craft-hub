@@ -43,6 +43,10 @@ class SkillJpaEntity(
     val reviewCount: Int = 0,
     @Column(name = "download_count", nullable = false)
     val downloadCount: Int = 0,
+    @Column(name = "price", columnDefinition = "numeric(12,2)")
+    val price: BigDecimal? = null,
+    @Column(name = "preview_content", columnDefinition = "TEXT")
+    val previewContent: String? = null,
     @Column(name = "thumbnail_url", length = 500)
     val thumbnailUrl: String? = null,
     @Column(name = "created_at", nullable = false, updatable = false)

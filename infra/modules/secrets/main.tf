@@ -87,3 +87,24 @@ resource "aws_secretsmanager_secret_version" "ai_api_keys" {
     openai-api-key = var.openai_api_key
   })
 }
+
+# ============================================================
+# TossPayments API 키
+# ============================================================
+resource "aws_secretsmanager_secret" "payment_keys" {
+  name        = "${var.project}/${var.environment}/payment-keys"
+  description = "TossPayments API 키"
+
+  tags = merge(var.tags, {
+    Name = "${var.project}-${var.environment}-payment-keys"
+  })
+}
+
+resource "aws_secretsmanager_secret_version" "payment_keys" {
+  secret_id = aws_secretsmanager_secret.payment_keys.id
+
+  secret_string = jsonencode({
+    toss-secret-key = var.toss_secret_key
+    toss-client-key = var.toss_client_key
+  })
+}
