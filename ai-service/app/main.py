@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from app.api.ai import router as ai_router
 from app.api.health import router as health_router
+from app.api.lab import router as lab_router
 from app.core.redis import close_redis
 
 
@@ -26,3 +27,4 @@ app = FastAPI(
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
+app.include_router(lab_router, prefix="/api/v1")
