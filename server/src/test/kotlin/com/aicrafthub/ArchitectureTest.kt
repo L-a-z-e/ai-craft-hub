@@ -325,6 +325,48 @@ class ArchitectureTest {
         }
 
         @Test
+        fun `should_notAccessOtherModules_when_inLabModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.lab..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                    "com.aicrafthub.notification..",
+                    "com.aicrafthub.subscription..",
+                    "com.aicrafthub.community..",
+                ).allowEmptyShould(true)
+                .because("Lab module must not directly depend on other domain modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessLab_when_inOtherModules`() {
+            noClasses()
+                .that()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                    "com.aicrafthub.notification..",
+                    "com.aicrafthub.subscription..",
+                    "com.aicrafthub.community..",
+                ).should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.lab..")
+                .allowEmptyShould(true)
+                .because("Other modules must not directly depend on Lab module")
+                .check(classes)
+        }
+
+        @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()
                 .that()
@@ -340,6 +382,7 @@ class ArchitectureTest {
                     "com.aicrafthub.notification..",
                     "com.aicrafthub.subscription..",
                     "com.aicrafthub.community..",
+                    "com.aicrafthub.lab..",
                 ).because("Common module must not depend on any domain module")
                 .check(classes)
         }

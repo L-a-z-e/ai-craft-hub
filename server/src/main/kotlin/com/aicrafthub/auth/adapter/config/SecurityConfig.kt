@@ -115,6 +115,11 @@ class SecurityConfig(
                     // Email 인증 콜백 (이메일 링크에서 접근)
                     .requestMatchers(HttpMethod.GET, "/api/v1/email/verify")
                     .permitAll()
+                    // Lab 공개 API (Harness 탐색)
+                    .requestMatchers(HttpMethod.GET, "/api/v1/lab/harnesses")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/lab/harnesses/{harnessId}")
+                    .permitAll()
                     // 나머지는 인증 필요
                     .anyRequest()
                     .authenticated()

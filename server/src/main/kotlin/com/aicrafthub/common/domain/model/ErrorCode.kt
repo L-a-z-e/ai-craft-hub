@@ -4,7 +4,7 @@ package com.aicrafthub.common.domain.model
  * 중앙화된 에러 코드. packages/shared의 ErrorPrefix 규칙을 따른다.
  *
  * 형식: {모듈_접두사}-{4자리 번호}
- * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, PM: Payment, NF: Notification, AI: AI, CO: Community
+ * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, PM: Payment, NF: Notification, AI: AI, CO: Community, LA: Lab
  *
  * 번호 대역:
  * - 0001~0999: 일반 에러
@@ -109,4 +109,18 @@ enum class ErrorCode(
     ANSWER_ALREADY_ACCEPTED("CO-0006", 409, "Answer already accepted"),
     ONLY_SKILL_AUTHOR_CAN_ACCEPT("CO-0007", 403, "Only skill author can accept answers"),
     USER_NOT_FOUND("CO-0008", 404, "User not found"),
+
+    // Lab
+    HARNESS_NOT_FOUND("LA-0001", 404, "Harness not found"),
+    HARNESS_PERMISSION_DENIED("LA-0002", 403, "No permission to modify this harness"),
+    INVALID_HARNESS_STATE("LA-0003", 409, "Invalid harness state transition"),
+    EXPERIMENT_NOT_FOUND("LA-0004", 404, "Experiment not found"),
+    EXPERIMENT_PERMISSION_DENIED("LA-0005", 403, "No permission to modify this experiment"),
+    INVALID_EXPERIMENT_STATE("LA-0006", 409, "Invalid experiment state transition"),
+    EXPERIMENT_VARIANT_LIMIT("LA-0007", 400, "Experiment must have exactly 2 variants"),
+    COMPOSITION_ANALYSIS_FAILED("LA-0008", 500, "Composition analysis failed"),
+    WATERMARK_FAILED("LA-0009", 500, "Watermark insertion failed"),
+    WATERMARK_BUYER_NOT_FOUND("LA-0010", 404, "Watermark buyer could not be identified"),
+    HARNESS_SKILL_LIMIT("LA-0011", 400, "Harness cannot exceed 10 skills"),
+    DUPLICATE_HARNESS_SKILL("LA-0012", 409, "Skill already in harness"),
 }

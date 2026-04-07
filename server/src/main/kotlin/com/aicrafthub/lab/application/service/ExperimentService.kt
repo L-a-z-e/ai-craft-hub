@@ -1,0 +1,239 @@
+package com.aicrafthub.lab.application.service
+
+import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.lab.application.dto.ExperimentMetricsResult
+import com.aicrafthub.lab.application.dto.ExperimentResult
+import com.aicrafthub.lab.application.dto.VariantAssignmentResult
+import com.aicrafthub.lab.application.dto.VariantMetrics
+import com.aicrafthub.lab.application.port.inbound.ExperimentListResult
+import com.aicrafthub.lab.application.port.inbound.ExperimentUseCase
+import com.aicrafthub.lab.application.port.outbound.ExperimentImpressionRepository
+import com.aicrafthub.lab.application.port.outbound.ExperimentRepository
+import com.aicrafthub.lab.application.port.outbound.LabPurchaseInfoPort
+import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
+import com.aicrafthub.lab.domain.model.Experiment
+import com.aicrafthub.lab.domain.model.ExperimentId
+import com.aicrafthub.lab.domain.model.ExperimentStatus
+import com.aicrafthub.lab.domain.model.ExperimentVariant
+import com.aicrafthub.lab.domain.model.VariantId
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+import kotlin.math.abs
+
+@Service
+@Transactional
+class ExperimentService(
+    private val experimentRepository: ExperimentRepository,
+    private val impressionRepository: ExperimentImpressionRepository,
+    private val skillInfoPort: LabSkillInfoPort,
+    private val purchaseInfoPort: LabPurchaseInfoPort,
+) : ExperimentUseCase {
+    override fun create(
+        name: String,
+        description: String?,
+        variantASkillId: UUID,
+        variantBSkillId: UUID,
+        trafficPercentageA: Int,
+        userId: UUID,
+    ): ExperimentResult {
+        if (variantASkillId == variantBSkillId) {
+            throw BusinessException(ErrorCode.INVALID_INPUT)
+        }
+        if (!skillInfoPort.existsPublished(variantASkillId) || !skillInfoPort.existsPublished(variantBSkillId)) {
+            throw BusinessException(ErrorCode.CRAFT_NOT_FOUND)
+        }
+
+        val variants =
+            listOf(
+                ExperimentVariant(
+                    id = VariantId.generate(),
+                    skillId = variantASkillId,
+                    variantLabel = "A",
+                    trafficPercentage = trafficPercentageA,
+                ),
+                ExperimentVariant(
+                    id = VariantId.generate(),
+                    skillId = variantBSkillId,
+                    variantLabel = "B",
+                    trafficPercentage = 100 - trafficPercentageA,
+                ),
+            )
+
+        val experiment =
+            Experiment.create(
+                creatorId = userId,
+                name = name,
+                description = description,
+                variants = variants,
+            )
+        val saved = experimentRepository.save(experiment)
+        return buildResult(saved)
+    }
+
+    override fun start(
+        experimentId: UUID,
+        userId: UUID,
+    ): ExperimentResult {
+        val experiment = findAndCheckOwnership(experimentId, userId)
+        if (experiment.status != ExperimentStatus.DRAFT) {
+            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+        }
+        if (experiment.variants.size != 2) {
+            throw BusinessException(ErrorCode.EXPERIMENT_VARIANT_LIMIT)
+        }
+        val started = experiment.start()
+        val saved = experimentRepository.save(started)
+        return buildResult(saved)
+    }
+
+    override fun complete(
+        experimentId: UUID,
+        winnerVariantId: UUID,
+        userId: UUID,
+    ): ExperimentResult {
+        val experiment = findAndCheckOwnership(experimentId, userId)
+        if (experiment.status != ExperimentStatus.RUNNING) {
+            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+        }
+        if (experiment.variants.none { it.id.value == winnerVariantId }) {
+            throw BusinessException(ErrorCode.INVALID_INPUT)
+        }
+        val completed = experiment.complete(VariantId(winnerVariantId))
+        val saved = experimentRepository.save(completed)
+        return buildResult(saved)
+    }
+
+    override fun cancel(
+        experimentId: UUID,
+        userId: UUID,
+    ): ExperimentResult {
+        val experiment = findAndCheckOwnership(experimentId, userId)
+        if (experiment.status != ExperimentStatus.RUNNING && experiment.status != ExperimentStatus.DRAFT) {
+            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+        }
+        val cancelled = experiment.cancel()
+        val saved = experimentRepository.save(cancelled)
+        return buildResult(saved)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getById(
+        experimentId: UUID,
+        userId: UUID,
+    ): ExperimentResult {
+        val experiment = findAndCheckOwnership(experimentId, userId)
+        return buildResult(experiment)
+    }
+
+    @Transactional(readOnly = true)
+    override fun getMyExperiments(
+        userId: UUID,
+        page: Int,
+        size: Int,
+    ): ExperimentListResult {
+        val total = experimentRepository.countByCreatorId(userId)
+        val totalPages = if (size > 0) ((total + size - 1) / size).toInt() else 0
+        if (total == 0L) return ExperimentListResult(emptyList(), 0, 0)
+
+        val items = experimentRepository.findByCreatorId(userId, page, size)
+        return ExperimentListResult(
+            items = items.map { buildResult(it) },
+            totalElements = total,
+            totalPages = totalPages,
+        )
+    }
+
+    @Transactional(readOnly = true)
+    override fun getMetrics(
+        experimentId: UUID,
+        userId: UUID,
+    ): ExperimentMetricsResult {
+        val experiment = findAndCheckOwnership(experimentId, userId)
+        val variantA = experiment.variants.first { it.variantLabel == "A" }
+        val variantB = experiment.variants.first { it.variantLabel == "B" }
+
+        return ExperimentMetricsResult(
+            experimentId = experiment.id.value,
+            variantA = buildVariantMetrics(variantA),
+            variantB = buildVariantMetrics(variantB),
+        )
+    }
+
+    override fun assignVariant(
+        experimentId: UUID,
+        userId: UUID,
+    ): VariantAssignmentResult {
+        val experiment =
+            experimentRepository.findById(ExperimentId(experimentId))
+                ?: throw BusinessException(ErrorCode.EXPERIMENT_NOT_FOUND)
+
+        if (experiment.status != ExperimentStatus.RUNNING) {
+            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+        }
+
+        // 이미 배정된 경우 동일 변형 반환
+        val existingVariantId = impressionRepository.findVariantIdByExperimentAndUser(experiment.id.value, userId)
+        if (existingVariantId != null) {
+            val variant = experiment.variants.first { it.id.value == existingVariantId }
+            return VariantAssignmentResult(
+                variantId = variant.id.value,
+                variantLabel = variant.variantLabel,
+                skillId = variant.skillId,
+            )
+        }
+
+        // 결정적 배정: hash(experimentId + userId) % 100
+        val hashValue = abs("$experimentId-$userId".hashCode()) % 100
+        val variantA = experiment.variants.first { it.variantLabel == "A" }
+        val assigned =
+            if (hashValue <
+                variantA.trafficPercentage
+            ) {
+                variantA
+            } else {
+                experiment.variants.first { it.variantLabel == "B" }
+            }
+
+        impressionRepository.save(experiment.id.value, assigned.id.value, userId)
+
+        return VariantAssignmentResult(
+            variantId = assigned.id.value,
+            variantLabel = assigned.variantLabel,
+            skillId = assigned.skillId,
+        )
+    }
+
+    private fun findAndCheckOwnership(
+        experimentId: UUID,
+        userId: UUID,
+    ): Experiment {
+        val experiment =
+            experimentRepository.findById(ExperimentId(experimentId))
+                ?: throw BusinessException(ErrorCode.EXPERIMENT_NOT_FOUND)
+        if (experiment.creatorId != userId) {
+            throw BusinessException(ErrorCode.EXPERIMENT_PERMISSION_DENIED)
+        }
+        return experiment
+    }
+
+    private fun buildResult(experiment: Experiment): ExperimentResult {
+        val skillIds = experiment.variants.map { it.skillId }
+        val skillTitles = skillInfoPort.getSkillSummaries(skillIds).associate { it.id to it.title }
+        return ExperimentResult.from(experiment, skillTitles)
+    }
+
+    private fun buildVariantMetrics(variant: ExperimentVariant): VariantMetrics {
+        val impressions = impressionRepository.countByVariantId(variant.id.value)
+        val purchases = purchaseInfoPort.countBySkillId(variant.skillId)
+        val conversionRate = if (impressions > 0) purchases.toDouble() / impressions else 0.0
+        return VariantMetrics(
+            variantId = variant.id.value,
+            variantLabel = variant.variantLabel,
+            impressions = impressions,
+            purchases = purchases,
+            conversionRate = conversionRate,
+        )
+    }
+}
