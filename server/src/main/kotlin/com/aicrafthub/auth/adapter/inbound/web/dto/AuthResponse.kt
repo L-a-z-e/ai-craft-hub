@@ -3,6 +3,7 @@ package com.aicrafthub.auth.adapter.inbound.web.dto
 import com.aicrafthub.auth.application.dto.AuthResult
 import com.aicrafthub.auth.application.dto.PublicUserProfile
 import com.aicrafthub.auth.application.dto.UserProfile
+import com.fasterxml.jackson.annotation.JsonInclude
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(description = "토큰 응답")
@@ -22,6 +23,7 @@ data class TokenResponse(
 }
 
 @Schema(description = "인증 사용자 정보")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 data class AuthUserResponse(
     @Schema(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
     val id: String,
@@ -31,9 +33,21 @@ data class AuthUserResponse(
     val nickname: String,
     @Schema(description = "인증 프로바이더", example = "EMAIL")
     val provider: String,
+    @Schema(description = "액세스 토큰 (모바일 클라이언트용, X-Client-Type: mobile 헤더 필요)", example = "eyJhbGciOiJSUzI1NiJ9...")
+    val accessToken: String? = null,
+    @Schema(description = "리프레시 토큰 (모바일 클라이언트용, X-Client-Type: mobile 헤더 필요)", example = "eyJhbGciOiJSUzI1NiJ9...")
+    val refreshToken: String? = null,
 ) {
     companion object {
-        fun from(result: AuthResult): AuthUserResponse =
+        /**
+         * AuthResult를 AuthUserResponse로 변환한다.
+         * @param includeTokens true이면 body에 토큰을 포함한다 (모바일 클라이언트용).
+         *                      false이면 토큰을 null로 설정하여 body에서 제외한다 (웹은 httpOnly 쿠키 사용).
+         */
+        fun from(
+            result: AuthResult,
+            includeTokens: Boolean = false,
+        ): AuthUserResponse =
             AuthUserResponse(
                 id =
                     result.user.id.value
@@ -41,6 +55,8 @@ data class AuthUserResponse(
                 email = result.user.email,
                 nickname = result.user.nickname,
                 provider = result.user.provider.name,
+                accessToken = if (includeTokens) result.accessToken else null,
+                refreshToken = if (includeTokens) result.refreshToken else null,
             )
     }
 }

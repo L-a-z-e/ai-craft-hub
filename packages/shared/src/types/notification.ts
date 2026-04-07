@@ -3,7 +3,15 @@ export type NotificationType =
   | 'REVIEW_RECEIVED'
   | 'SETTLEMENT_COMPLETE'
   | 'EMAIL_VERIFICATION'
+  | 'SUBSCRIPTION_ACTIVATED'
   | 'SYSTEM'
+
+export type DevicePlatform = 'IOS' | 'ANDROID'
+
+export interface RegisterDeviceTokenRequest {
+  token: string
+  platform: DevicePlatform
+}
 
 export interface Notification {
   id: string
