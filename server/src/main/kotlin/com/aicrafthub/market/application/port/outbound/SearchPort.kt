@@ -7,7 +7,7 @@ import java.util.UUID
 
 /**
  * 마켓 검색 Output Port.
- * Phase 2에서 OpenSearch 어댑터로 교체 가능하도록 추상화.
+ * OpenSearch 어댑터(Primary) 또는 PgSearchAdapter(Fallback) 구현.
  */
 interface SearchPort {
     /** PUBLISHED 스킬 검색 */
@@ -15,7 +15,19 @@ interface SearchPort {
 
     /** PUBLISHED 스킬 단건 상세 조회 */
     fun findPublishedById(skillId: UUID): MarketSkillDetail?
+
+    /** 검색 자동완성 제안 */
+    fun autocomplete(
+        query: String,
+        limit: Int = 5,
+    ): List<AutocompleteSuggestion>
 }
+
+/** 자동완성 제안 항목 */
+data class AutocompleteSuggestion(
+    val title: String,
+    val skillId: UUID,
+)
 
 data class SearchResult(
     val items: List<MarketSkillSummary>,

@@ -2,6 +2,7 @@ package com.aicrafthub.market.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
+import com.aicrafthub.market.application.dto.AutocompleteResult
 import com.aicrafthub.market.application.dto.MarketSkillDetailResult
 import com.aicrafthub.market.application.dto.SearchSkillCommand
 import com.aicrafthub.market.application.dto.SearchSkillItemResult
@@ -61,6 +62,17 @@ class MarketController(
                 totalPages = result.totalPages,
             ),
         )
+    }
+
+    @Operation(summary = "검색 자동완성", description = "스킬 제목 자동완성 제안을 반환한다. 인증 불필요.")
+    @SwaggerApiResponse(responseCode = "200", description = "자동완성 성공")
+    @GetMapping("/autocomplete")
+    fun autocomplete(
+        @Parameter(description = "검색어") @RequestParam q: String,
+        @Parameter(description = "최대 제안 수 (1~10)") @RequestParam(defaultValue = "5") limit: Int,
+    ): ApiResponse<List<AutocompleteResult>> {
+        val results = searchSkillUseCase.autocomplete(q, limit)
+        return ApiResponse.success(results)
     }
 
     @Operation(summary = "마켓 스킬 상세", description = "게시된 스킬의 상세 정보를 조회한다. 인증 불필요.")

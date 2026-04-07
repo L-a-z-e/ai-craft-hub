@@ -1,4 +1,5 @@
 import type {
+  AutocompleteSuggestion,
   CreateReportRequest,
   CreateReviewRequest,
   MarketSearchParams,
@@ -29,6 +30,11 @@ export const marketApi = {
 
   getSimilar: (id: string, limit = 5) =>
     api.get<SimilarSkill[]>(`/api/v1/market/skills/${id}/similar?limit=${limit}`),
+
+  autocomplete: (q: string, limit = 5) =>
+    api.get<AutocompleteSuggestion[]>(
+      `/api/v1/market/skills/autocomplete?q=${encodeURIComponent(q)}&limit=${limit}`,
+    ),
 }
 
 export const reviewApi = {

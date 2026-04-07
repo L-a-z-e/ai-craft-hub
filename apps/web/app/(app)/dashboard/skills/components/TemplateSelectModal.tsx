@@ -43,6 +43,61 @@ const TEMPLATES = [
     ),
   },
   {
+    key: 'CODE_REVIEW',
+    title: 'Code Review',
+    description: '코드 리뷰 자동화를 위한 템플릿',
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M9 12l2 2 4-4" />
+        <path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8l-5-5z" />
+      </svg>
+    ),
+  },
+  {
+    key: 'DATA_ANALYSIS',
+    title: 'Data Analysis',
+    description: '데이터 분석 및 인사이트 생성 템플릿',
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M3 20V9m5 11V4m5 16v-7m5 7V10" />
+      </svg>
+    ),
+  },
+  {
+    key: 'WRITING_ASSISTANT',
+    title: 'Writing Assistant',
+    description: '글쓰기 도우미 템플릿',
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+      </svg>
+    ),
+  },
+  {
+    key: 'API_INTEGRATION',
+    title: 'API Integration',
+    description: 'API 연동 + 도구 사용 템플릿',
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M4 12h8m-4-4v8" />
+        <circle cx="18" cy="6" r="3" />
+        <circle cx="18" cy="18" r="3" />
+        <path d="M12 12h3.5a2.5 2.5 0 010 5H12" />
+      </svg>
+    ),
+  },
+  {
+    key: 'EDUCATION',
+    title: 'Education',
+    description: '학습/교육용 스킬 템플릿',
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2V3z" />
+        <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7V3z" />
+      </svg>
+    ),
+  },
+  {
     key: 'BLANK',
     title: 'Blank',
     description: '빈 스킬에서 자유롭게 시작',
@@ -90,7 +145,7 @@ export function TemplateSelectModal({ open, onClose }: TemplateSelectModalProps)
         시작할 템플릿을 선택하세요.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {TEMPLATES.map((tpl) => (
           <Card
             key={tpl.key}

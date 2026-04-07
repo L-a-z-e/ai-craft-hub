@@ -8,6 +8,8 @@ import { ReviewSection } from './components/ReviewSection'
 import { SimilarSkills } from './components/SimilarSkills'
 import { ReportModal } from './components/ReportModal'
 import { PurchaseButton } from './components/PurchaseButton'
+import { FollowButton } from './components/FollowButton'
+import { DiscussionSection } from './components/DiscussionSection'
 import { userApi } from '@/lib/auth'
 import type { QualityScoreData, UserProfile } from '@aicrafthub/shared'
 
@@ -75,6 +77,7 @@ interface InteractiveSectionProps {
 function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore, price, skillTitle, authorId }: InteractiveSectionProps) {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [showReport, setShowReport] = useState(false)
+  const [activeTab, setActiveTab] = useState<'reviews' | 'discussions'>('reviews')
 
   useEffect(() => {
     userApi.getMyProfile().then(setUser).catch(() => { /* 비로그인 상태 — 무시 */ })
@@ -82,6 +85,12 @@ function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore, pri
 
   return (
     <>
+      {/* 팔로우 버튼 */}
+      <FollowButton
+        creatorId={authorId}
+        currentUserId={user?.id ?? null}
+      />
+
       {/* 가격 & 구매 — user를 한 번만 fetch하여 전달 */}
       <PriceSection
         skillId={skillId}
@@ -106,13 +115,46 @@ function InteractiveSection({ skillId, avgRating, reviewCount, qualityScore, pri
       {/* AI 품질 점수 */}
       {qualityScore && <QualityScoreCard qualityScore={qualityScore} />}
 
-      {/* 리뷰 섹션 */}
-      <ReviewSection
-        skillId={skillId}
-        avgRating={avgRating}
-        reviewCount={reviewCount}
-        currentUserId={user?.id ?? null}
-      />
+      {/* 리뷰 / 토론 탭 */}
+      <div>
+        <div className="flex border-b border-outline-variant/20 mb-4">
+          <button
+            onClick={() => setActiveTab('reviews')}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'reviews'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            리뷰 ({reviewCount})
+          </button>
+          <button
+            onClick={() => setActiveTab('discussions')}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'discussions'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            토론
+          </button>
+        </div>
+
+        {activeTab === 'reviews' ? (
+          <ReviewSection
+            skillId={skillId}
+            avgRating={avgRating}
+            reviewCount={reviewCount}
+            currentUserId={user?.id ?? null}
+          />
+        ) : (
+          <DiscussionSection
+            skillId={skillId}
+            currentUserId={user?.id ?? null}
+            skillAuthorId={authorId}
+          />
+        )}
+      </div>
 
       {/* 유사 스킬 추천 */}
       <SimilarSkills skillId={skillId} />

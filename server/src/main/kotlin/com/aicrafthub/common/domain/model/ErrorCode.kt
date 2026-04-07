@@ -4,7 +4,7 @@ package com.aicrafthub.common.domain.model
  * 중앙화된 에러 코드. packages/shared의 ErrorPrefix 규칙을 따른다.
  *
  * 형식: {모듈_접두사}-{4자리 번호}
- * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, PM: Payment, NF: Notification, AI: AI
+ * - CM: Common, AU: Auth, CR: Craft, MK: Market, RV: Review, PM: Payment, NF: Notification, AI: AI, CO: Community
  *
  * 번호 대역:
  * - 0001~0999: 일반 에러
@@ -99,4 +99,14 @@ enum class ErrorCode(
     BILLING_CHARGE_FAILED("SB-0004", 502, "Billing charge failed"),
     SUBSCRIPTION_ALREADY_CANCELLED("SB-0005", 409, "Subscription already cancelled"),
     PRO_SUBSCRIPTION_REQUIRED("SB-0006", 403, "Pro subscription required"),
+
+    // Community
+    ALREADY_FOLLOWING("CO-0001", 409, "Already following this user"),
+    NOT_FOLLOWING("CO-0002", 404, "Not following this user"),
+    SELF_FOLLOW_NOT_ALLOWED("CO-0003", 403, "Cannot follow yourself"),
+    DISCUSSION_NOT_FOUND("CO-0004", 404, "Discussion not found"),
+    DISCUSSION_PERMISSION_DENIED("CO-0005", 403, "No permission to modify this discussion"),
+    ANSWER_ALREADY_ACCEPTED("CO-0006", 409, "Answer already accepted"),
+    ONLY_SKILL_AUTHOR_CAN_ACCEPT("CO-0007", 403, "Only skill author can accept answers"),
+    USER_NOT_FOUND("CO-0008", 404, "User not found"),
 }

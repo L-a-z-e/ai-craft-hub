@@ -144,3 +144,12 @@ data class MarketSkillDetailResult(
             )
     }
 }
+
+/** 자동완성 결과 */
+@Schema(description = "검색 자동완성 제안")
+data class AutocompleteResult(
+    @Schema(description = "스킬 제목", example = "Code Review Assistant")
+    val title: String,
+    @Schema(description = "스킬 ID", example = "550e8400-e29b-41d4-a716-446655440000")
+    val skillId: UUID,
+)

@@ -95,6 +95,75 @@ class CreateSkillService(
                         orderIndex = 0,
                     ),
                 )
+            TEMPLATE_CODE_REVIEW ->
+                listOf(
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.PROMPT,
+                        content = "코드 리뷰 기준과 관점을 정의하세요.\n\n보안, 성능, 가독성, 아키텍처 등 리뷰 초점을 지정해 주세요.",
+                        orderIndex = 0,
+                    ),
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.CONTEXT,
+                        content = "프로젝트의 코딩 규칙, 기술 스택, 아키텍처 패턴을 기술하세요.",
+                        orderIndex = 1,
+                    ),
+                )
+            TEMPLATE_DATA_ANALYSIS ->
+                listOf(
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.PROMPT,
+                        content = "분석 목표와 기대하는 인사이트를 정의하세요.\n\n데이터 유형, 분석 방법, 출력 형식을 지정해 주세요.",
+                        orderIndex = 0,
+                    ),
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.CONTEXT,
+                        content = "데이터 스키마, 비즈니스 도메인, 사전 분석 결과를 기술하세요.",
+                        orderIndex = 1,
+                    ),
+                )
+            TEMPLATE_WRITING_ASSISTANT ->
+                listOf(
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.PROMPT,
+                        content = "글쓰기 스타일과 목적을 정의하세요.\n\n대상 독자, 톤, 분량, 구조를 지정해 주세요.",
+                        orderIndex = 0,
+                    ),
+                )
+            TEMPLATE_API_INTEGRATION ->
+                listOf(
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.TOOL,
+                        content = "연동할 API의 엔드포인트, 인증 방식, 요청/응답 스키마를 정의하세요.",
+                        orderIndex = 0,
+                    ),
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.CONTEXT,
+                        content = "API 사용 목적, 비즈니스 로직, 에러 처리 방침을 기술하세요.",
+                        orderIndex = 1,
+                    ),
+                )
+            TEMPLATE_EDUCATION ->
+                listOf(
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.PROMPT,
+                        content = "교육 목표와 수준을 정의하세요.\n\n학습자 수준, 핵심 개념, 평가 기준을 지정해 주세요.",
+                        orderIndex = 0,
+                    ),
+                    SkillComponent.create(
+                        skillId = skill.id,
+                        type = ComponentType.CONTEXT,
+                        content = "교육 분야의 배경 지식, 선수 과목, 참고 자료를 기술하세요.",
+                        orderIndex = 1,
+                    ),
+                )
             else -> emptyList()
         }
     }
@@ -103,5 +172,10 @@ class CreateSkillService(
         private const val TEMPLATE_PROMPT_ENGINEERING = "PROMPT_ENGINEERING"
         private const val TEMPLATE_CONTEXT_BUILDER = "CONTEXT_BUILDER"
         private const val TEMPLATE_TOOL_INTEGRATION = "TOOL_INTEGRATION"
+        private const val TEMPLATE_CODE_REVIEW = "CODE_REVIEW"
+        private const val TEMPLATE_DATA_ANALYSIS = "DATA_ANALYSIS"
+        private const val TEMPLATE_WRITING_ASSISTANT = "WRITING_ASSISTANT"
+        private const val TEMPLATE_API_INTEGRATION = "API_INTEGRATION"
+        private const val TEMPLATE_EDUCATION = "EDUCATION"
     }
 }

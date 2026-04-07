@@ -1,5 +1,6 @@
 package com.aicrafthub.market.application.port.inbound
 
+import com.aicrafthub.market.application.dto.AutocompleteResult
 import com.aicrafthub.market.application.dto.MarketSkillDetailResult
 import com.aicrafthub.market.application.dto.SearchSkillCommand
 import com.aicrafthub.market.application.dto.SearchSkillResult
@@ -12,4 +13,10 @@ interface SearchSkillUseCase {
 
     /** 마켓 스킬 상세 조회 (PUBLISHED only) */
     fun getDetail(skillId: UUID): MarketSkillDetailResult
+
+    /** 검색 자동완성 */
+    fun autocomplete(
+        query: String,
+        limit: Int,
+    ): List<AutocompleteResult>
 }

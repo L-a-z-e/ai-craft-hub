@@ -1,6 +1,7 @@
 package com.aicrafthub.craft.application.service
 
 import com.aicrafthub.common.adapter.config.CacheConfig
+import com.aicrafthub.common.domain.event.SkillIndexEvent
 import com.aicrafthub.craft.application.dto.PublishSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
@@ -101,6 +102,14 @@ class PublishSkillService(
                 components = components.map { EventComponentData(type = it.type.name, content = it.content) },
                 tags = savedSkill.tags,
                 skillMd = savedSkill.skillMd,
+            ),
+        )
+
+        // 검색 인덱스 갱신 이벤트
+        eventPublisher.publishEvent(
+            SkillIndexEvent(
+                skillId = savedSkill.id.value,
+                action = SkillIndexEvent.Action.INDEX,
             ),
         )
 
