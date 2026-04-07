@@ -8,7 +8,13 @@
     "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "paths": {
+      "react": ["../../apps/mobile/node_modules/@types/react"],
+      "react/*": ["../../apps/mobile/node_modules/@types/react/*"],
+      "react-native": ["../../apps/mobile/node_modules/react-native/types"],
+      "@aicrafthub/shared": ["../shared/src"]
+    }
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

@@ -18,6 +18,15 @@ export interface RefreshRequest {
   refreshToken: string
 }
 
+export interface AuthUserResponse {
+  id: string
+  email: string
+  nickname: string
+  provider: 'EMAIL' | 'KAKAO' | 'GOOGLE'
+  accessToken: string
+  refreshToken: string
+}
+
 export type UserRole = 'USER' | 'CREATOR' | 'ADMIN'
 export type UserTier = 'FREE' | 'PRO'
 

@@ -86,6 +86,7 @@ enum class ErrorCode(
     EMAIL_VERIFY_TOKEN_INVALID("NF-0005", 400, "Invalid email verification token"),
     EMAIL_SEND_FAILED("NF-0006", 500, "Failed to send email"),
     SSE_CONNECTION_FAILED("NF-0007", 500, "SSE connection failed"),
+    DEVICE_TOKEN_NOT_FOUND("NF-0008", 404, "Device token not found"),
 
     // AI
     AI_SERVICE_UNAVAILABLE("AI-0001", 503, "AI service is temporarily unavailable"),

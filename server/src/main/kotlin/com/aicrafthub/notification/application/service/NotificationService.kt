@@ -8,6 +8,7 @@ import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseC
 import com.aicrafthub.notification.application.port.inbound.MarkNotificationReadUseCase
 import com.aicrafthub.notification.application.port.inbound.SendNotificationUseCase
 import com.aicrafthub.notification.application.port.outbound.NotificationRepository
+import com.aicrafthub.notification.application.port.outbound.PushNotificationPort
 import com.aicrafthub.notification.application.port.outbound.SseEmitterPort
 import com.aicrafthub.notification.domain.exception.NotificationNotFoundException
 import com.aicrafthub.notification.domain.model.Notification
@@ -28,6 +29,7 @@ import java.util.UUID
 class NotificationService(
     private val notificationRepository: NotificationRepository,
     private val sseEmitterPort: SseEmitterPort,
+    private val pushNotificationPort: PushNotificationPort,
 ) : SendNotificationUseCase,
     GetNotificationsUseCase,
     MarkNotificationReadUseCase {
@@ -52,6 +54,19 @@ class NotificationService(
         } catch (e: Exception) {
             log.warn("action=sse_send_failed, userId={}", command.userId, e)
         }
+
+        // 푸시 알림 전송 (best-effort, fire-and-forget — 에러 처리는 adapter 내부에서 완결)
+        val pushData =
+            buildMap {
+                command.referenceId?.let { put("referenceId", it.toString()) }
+                command.referenceType?.let { put("referenceType", it) }
+            }
+        pushNotificationPort.sendToUser(
+            userId = command.userId,
+            title = command.title,
+            message = command.message,
+            data = pushData,
+        )
 
         log.info("action=notification_sent, userId={}, type={}", command.userId, command.type)
         return result
