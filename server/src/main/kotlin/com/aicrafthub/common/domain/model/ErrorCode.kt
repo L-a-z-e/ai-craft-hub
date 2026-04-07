@@ -91,4 +91,12 @@ enum class ErrorCode(
     AI_SERVICE_UNAVAILABLE("AI-0001", 503, "AI service is temporarily unavailable"),
     AI_ANALYSIS_FAILED("AI-0002", 500, "AI quality analysis failed"),
     AI_EMBEDDING_FAILED("AI-0003", 500, "Embedding generation failed"),
+
+    // Subscription
+    SUBSCRIPTION_NOT_FOUND("SB-0001", 404, "Subscription not found"),
+    SUBSCRIPTION_ALREADY_ACTIVE("SB-0002", 409, "Active subscription already exists"),
+    BILLING_KEY_ISSUANCE_FAILED("SB-0003", 502, "Billing key issuance failed"),
+    BILLING_CHARGE_FAILED("SB-0004", 502, "Billing charge failed"),
+    SUBSCRIPTION_ALREADY_CANCELLED("SB-0005", 409, "Subscription already cancelled"),
+    PRO_SUBSCRIPTION_REQUIRED("SB-0006", 403, "Pro subscription required"),
 }

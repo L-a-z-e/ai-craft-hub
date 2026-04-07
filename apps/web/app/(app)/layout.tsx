@@ -56,6 +56,7 @@ export default function AppLayout({
         <Header
           onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
           nickname={user?.nickname}
+          tier={user?.tier}
           unreadCount={unreadCount}
           notifications={notifications}
           onMarkAsRead={markAsRead}

@@ -46,6 +46,8 @@ class JwtTokenProvider(
             .subject(user.id.value.toString())
             .id(UUID.randomUUID().toString())
             .issuer(jwtProperties.issuer)
+            .claim("role", user.role.name)
+            .claim("tier", user.tier.name)
             .issuedAt(Date.from(now))
             .expiration(Date.from(expiry))
             .signWith(keyPair.private)
@@ -110,6 +112,8 @@ class JwtTokenProvider(
                 userId = UserId.from(claims.subject),
                 jti = claims.id,
                 familyId = claims["familyId"] as? String,
+                role = claims["role"] as? String,
+                tier = claims["tier"] as? String,
             )
         } catch (e: Exception) {
             log.debug("JWT 파싱 실패: {}", e.message)

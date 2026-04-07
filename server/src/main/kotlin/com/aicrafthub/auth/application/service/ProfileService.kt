@@ -31,6 +31,8 @@ class ProfileService(
             profileImageUrl = user.profileImageUrl,
             domains = user.domains,
             reputationScore = user.reputationScore,
+            role = user.role,
+            tier = user.tier,
         )
     }
 
@@ -78,6 +80,8 @@ class ProfileService(
             reputationScore = user.reputationScore,
             onboardingCompleted = user.onboardingCompleted,
             emailVerified = user.emailVerified,
+            role = user.role,
+            tier = user.tier,
             createdAt = user.createdAt,
         )
 }

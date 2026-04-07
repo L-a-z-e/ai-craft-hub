@@ -18,6 +18,9 @@ export interface RefreshRequest {
   refreshToken: string
 }
 
+export type UserRole = 'USER' | 'CREATOR' | 'ADMIN'
+export type UserTier = 'FREE' | 'PRO'
+
 export interface UserProfile {
   id: string
   email: string
@@ -28,6 +31,8 @@ export interface UserProfile {
   reputationScore: number
   onboardingCompleted: boolean
   emailVerified: boolean
+  role: UserRole
+  tier: UserTier
   createdAt: string
 }
 
@@ -37,6 +42,8 @@ export interface PublicUserProfile {
   profileImageUrl: string | null
   domains: string[]
   reputationScore: number
+  role: UserRole
+  tier: UserTier
 }
 
 export interface UpdateProfileRequest {

@@ -10,13 +10,14 @@ import { NotificationPanel } from './NotificationPanel'
 interface HeaderProps {
   onMenuToggle: () => void
   nickname?: string
+  tier?: string
   unreadCount?: number
   notifications?: Notification[]
   onMarkAsRead?: (id: string) => void
   onMarkAllAsRead?: () => void
 }
 
-export function Header({ onMenuToggle, nickname, unreadCount = 0, notifications = [], onMarkAsRead, onMarkAllAsRead }: HeaderProps) {
+export function Header({ onMenuToggle, nickname, tier, unreadCount = 0, notifications = [], onMarkAsRead, onMarkAllAsRead }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -90,6 +91,11 @@ export function Header({ onMenuToggle, nickname, unreadCount = 0, notifications 
             {nickname?.charAt(0)?.toUpperCase() || '?'}
           </div>
           <span className="hidden sm:block text-sm text-on-surface">{nickname || '사용자'}</span>
+            {tier === 'PRO' && (
+              <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] font-bold bg-secondary/20 text-secondary rounded">
+                PRO
+              </span>
+            )}
         </button>
 
         {menuOpen && (

@@ -16,6 +16,9 @@ enum class NotificationType {
     /** 이메일 인증 */
     EMAIL_VERIFICATION,
 
+    /** 구독 활성화 */
+    SUBSCRIPTION_ACTIVATED,
+
     /** 시스템 알림 */
     SYSTEM,
 }
