@@ -1,0 +1,8 @@
+package com.aicrafthub.subscription.application.port.inbound
+
+import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import java.util.UUID
+
+interface CancelSubscriptionUseCase {
+    fun cancel(userId: UUID): SubscriptionResult
+}

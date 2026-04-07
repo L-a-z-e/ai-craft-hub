@@ -2,6 +2,8 @@ package com.aicrafthub.auth.application.dto
 
 import com.aicrafthub.auth.domain.model.Provider
 import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.UserRole
+import com.aicrafthub.auth.domain.model.UserTier
 import java.time.Instant
 
 data class UpdateProfileCommand(
@@ -21,6 +23,8 @@ data class UserProfile(
     val reputationScore: Int,
     val onboardingCompleted: Boolean,
     val emailVerified: Boolean,
+    val role: UserRole,
+    val tier: UserTier,
     val createdAt: Instant,
 )
 
@@ -30,4 +34,6 @@ data class PublicUserProfile(
     val profileImageUrl: String?,
     val domains: List<String>,
     val reputationScore: Int,
+    val role: UserRole,
+    val tier: UserTier,
 )

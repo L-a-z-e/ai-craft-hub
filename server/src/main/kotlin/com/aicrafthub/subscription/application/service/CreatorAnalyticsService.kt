@@ -1,0 +1,26 @@
+package com.aicrafthub.subscription.application.service
+
+import com.aicrafthub.subscription.application.dto.DashboardSummary
+import com.aicrafthub.subscription.application.dto.RevenueTrendPoint
+import com.aicrafthub.subscription.application.dto.SkillPerformance
+import com.aicrafthub.subscription.application.port.inbound.GetCreatorAnalyticsUseCase
+import com.aicrafthub.subscription.application.port.outbound.CreatorStatsPort
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+@Service
+@Transactional(readOnly = true)
+class CreatorAnalyticsService(
+    private val creatorStatsPort: CreatorStatsPort,
+) : GetCreatorAnalyticsUseCase {
+    override fun getDashboardSummary(userId: UUID): DashboardSummary = creatorStatsPort.getDashboardSummary(userId)
+
+    override fun getRevenueTrend(
+        userId: UUID,
+        days: Int,
+    ): List<RevenueTrendPoint> = creatorStatsPort.getRevenueTrend(userId, days)
+
+    override fun getSkillPerformance(userId: UUID): List<SkillPerformance> =
+        creatorStatsPort.getSkillPerformance(userId)
+}

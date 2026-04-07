@@ -35,6 +35,10 @@ class UserJpaEntity(
     val onboardingCompleted: Boolean = false,
     @Column(name = "email_verified", nullable = false)
     val emailVerified: Boolean = false,
+    @Column(nullable = false, length = 10)
+    val role: String = "USER",
+    @Column(nullable = false, length = 10)
+    val tier: String = "FREE",
     @Column(name = "login_fail_count", nullable = false)
     val loginFailCount: Int = 0,
     @Column(name = "locked_until")

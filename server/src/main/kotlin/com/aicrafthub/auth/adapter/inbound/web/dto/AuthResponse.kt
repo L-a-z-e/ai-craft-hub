@@ -65,6 +65,10 @@ data class UserProfileResponse(
     val onboardingCompleted: Boolean,
     @Schema(description = "이메일 인증 여부", example = "false")
     val emailVerified: Boolean,
+    @Schema(description = "사용자 역할", example = "USER")
+    val role: String,
+    @Schema(description = "구독 티어", example = "FREE")
+    val tier: String,
     @Schema(description = "가입일시", example = "2026-01-15T09:30:00Z")
     val createdAt: String,
 ) {
@@ -80,6 +84,8 @@ data class UserProfileResponse(
                 reputationScore = profile.reputationScore,
                 onboardingCompleted = profile.onboardingCompleted,
                 emailVerified = profile.emailVerified,
+                role = profile.role.name,
+                tier = profile.tier.name,
                 createdAt = profile.createdAt.toString(),
             )
     }
@@ -97,6 +103,10 @@ data class PublicUserProfileResponse(
     val domains: List<String>,
     @Schema(description = "평판 점수", example = "85")
     val reputationScore: Int,
+    @Schema(description = "사용자 역할", example = "USER")
+    val role: String,
+    @Schema(description = "구독 티어", example = "FREE")
+    val tier: String,
 ) {
     companion object {
         fun from(profile: PublicUserProfile): PublicUserProfileResponse =
@@ -106,6 +116,8 @@ data class PublicUserProfileResponse(
                 profileImageUrl = profile.profileImageUrl,
                 domains = profile.domains,
                 reputationScore = profile.reputationScore,
+                role = profile.role.name,
+                tier = profile.tier.name,
             )
     }
 }

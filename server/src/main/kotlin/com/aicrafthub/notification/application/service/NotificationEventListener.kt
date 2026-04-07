@@ -2,6 +2,7 @@ package com.aicrafthub.notification.application.service
 
 import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.event.ReviewCreatedEvent
+import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.notification.application.dto.SendNotificationCommand
 import com.aicrafthub.notification.application.port.inbound.SendNotificationUseCase
 import com.aicrafthub.notification.application.port.outbound.EmailSenderPort
@@ -77,6 +78,27 @@ class NotificationEventListener(
             } catch (e: Exception) {
                 log.error("action=seller_notification_failed, sellerId={}", sellerId, e)
             }
+        }
+    }
+
+    @Async("notificationTaskExecutor")
+    @TransactionalEventListener
+    fun handleSubscriptionActivated(event: SubscriptionActivatedEvent) {
+        log.info("action=subscription_notification, userId={}, subscriptionId={}", event.userId, event.subscriptionId)
+
+        try {
+            sendNotificationUseCase.send(
+                SendNotificationCommand(
+                    userId = event.userId,
+                    type = NotificationType.SUBSCRIPTION_ACTIVATED,
+                    title = "Pro 구독 시작",
+                    message = "Pro 구독이 활성화되었습니다. ${event.periodEnd.toString().take(10)}까지 이용 가능합니다.",
+                    referenceId = event.subscriptionId,
+                    referenceType = "SUBSCRIPTION",
+                ),
+            )
+        } catch (e: Exception) {
+            log.error("action=subscription_notification_failed, userId={}", event.userId, e)
         }
     }
 

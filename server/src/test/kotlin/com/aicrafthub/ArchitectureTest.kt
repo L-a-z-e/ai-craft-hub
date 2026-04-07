@@ -247,6 +247,44 @@ class ArchitectureTest {
         }
 
         @Test
+        fun `should_notAccessOtherModules_when_inSubscriptionModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.subscription..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                    "com.aicrafthub.notification..",
+                ).allowEmptyShould(true)
+                .because("Subscription module must not directly depend on other domain modules")
+                .check(classes)
+        }
+
+        @Test
+        fun `should_notAccessSubscription_when_inOtherModules`() {
+            noClasses()
+                .that()
+                .resideInAnyPackage(
+                    "com.aicrafthub.auth..",
+                    "com.aicrafthub.craft..",
+                    "com.aicrafthub.market..",
+                    "com.aicrafthub.review..",
+                    "com.aicrafthub.payment..",
+                    "com.aicrafthub.notification..",
+                ).should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.subscription..")
+                .allowEmptyShould(true)
+                .because("Other modules must not directly depend on Subscription module")
+                .check(classes)
+        }
+
+        @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()
                 .that()
@@ -260,6 +298,7 @@ class ArchitectureTest {
                     "com.aicrafthub.review..",
                     "com.aicrafthub.payment..",
                     "com.aicrafthub.notification..",
+                    "com.aicrafthub.subscription..",
                 ).because("Common module must not depend on any domain module")
                 .check(classes)
         }

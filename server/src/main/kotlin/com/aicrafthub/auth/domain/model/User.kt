@@ -20,6 +20,8 @@ class User(
     val reputationScore: Int = 0,
     val onboardingCompleted: Boolean = false,
     val emailVerified: Boolean = false,
+    val role: UserRole = UserRole.USER,
+    val tier: UserTier = UserTier.FREE,
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
     createdAt: Instant = Instant.now(),
@@ -65,6 +67,12 @@ class User(
 
     fun completeOnboarding(): User = copy(onboardingCompleted = true)
 
+    fun upgradeToCreator(): User = copy(role = UserRole.CREATOR)
+
+    fun upgradeToPro(): User = copy(tier = UserTier.PRO)
+
+    fun downgradeToFree(): User = copy(tier = UserTier.FREE)
+
     private fun copy(
         email: Email = this.email,
         nickname: Nickname = this.nickname,
@@ -76,6 +84,8 @@ class User(
         reputationScore: Int = this.reputationScore,
         onboardingCompleted: Boolean = this.onboardingCompleted,
         emailVerified: Boolean = this.emailVerified,
+        role: UserRole = this.role,
+        tier: UserTier = this.tier,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
     ): User =
@@ -91,6 +101,8 @@ class User(
             reputationScore = reputationScore,
             onboardingCompleted = onboardingCompleted,
             emailVerified = emailVerified,
+            role = role,
+            tier = tier,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
             createdAt = createdAt,

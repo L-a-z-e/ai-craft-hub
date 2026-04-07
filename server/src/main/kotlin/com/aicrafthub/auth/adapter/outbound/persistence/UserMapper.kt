@@ -6,6 +6,8 @@ import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.Provider
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.UserRole
+import com.aicrafthub.auth.domain.model.UserTier
 
 fun UserJpaEntity.toDomain(): User =
     User(
@@ -25,6 +27,14 @@ fun UserJpaEntity.toDomain(): User =
         reputationScore = reputationScore,
         onboardingCompleted = onboardingCompleted,
         emailVerified = emailVerified,
+        role =
+            runCatching {
+                UserRole.valueOf(role)
+            }.getOrDefault(UserRole.USER),
+        tier =
+            runCatching {
+                UserTier.valueOf(tier)
+            }.getOrDefault(UserTier.FREE),
         loginFailCount = loginFailCount,
         lockedUntil = lockedUntil,
         createdAt = createdAt,
@@ -44,6 +54,8 @@ fun User.toJpaEntity(): UserJpaEntity =
         reputationScore = reputationScore,
         onboardingCompleted = onboardingCompleted,
         emailVerified = emailVerified,
+        role = role.name,
+        tier = tier.name,
         loginFailCount = loginFailCount,
         lockedUntil = lockedUntil,
         createdAt = createdAt,
