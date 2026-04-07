@@ -81,6 +81,10 @@ dependencies {
     // PGVector (embedding 컬럼 JDBC 지원)
     implementation("com.pgvector:pgvector:0.1.6")
 
+    // OpenSearch (검색 엔진 클라이언트)
+    implementation("org.opensearch.client:opensearch-java:2.20.0")
+    implementation("org.opensearch.client:opensearch-rest-client:2.19.1")
+
     // Database
     runtimeOnly("org.postgresql:postgresql")
 

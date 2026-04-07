@@ -98,9 +98,16 @@ class SecurityConfig(
                     // Market 공개 API
                     .requestMatchers(HttpMethod.GET, "/api/v1/market/skills")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/market/skills/autocomplete")
+                    .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/market/skills/{skillId}")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/market/skills/{skillId}/similar")
+                    .permitAll()
+                    // Community 공개 API (디스커션 조회)
+                    .requestMatchers(HttpMethod.GET, "/api/v1/community/skills/*/discussions")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/community/skills/*/discussions/*")
                     .permitAll()
                     // Review 공개 API
                     .requestMatchers(HttpMethod.GET, "/api/v1/skills/{skillId}/reviews")

@@ -1,5 +1,6 @@
 package com.aicrafthub.market.adapter.outbound.search
 
+import com.aicrafthub.market.application.port.outbound.AutocompleteSuggestion
 import com.aicrafthub.market.application.port.outbound.MarketSkillDetail
 import com.aicrafthub.market.application.port.outbound.QualityScoreData
 import com.aicrafthub.market.application.port.outbound.SearchPort
@@ -88,6 +89,30 @@ class PgSearchAdapter(
             GROUP BY s.id, u.nickname, c.name
             """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ -> mapToDetail(rs) }, skillId).firstOrNull()
+    }
+
+    override fun autocomplete(
+        query: String,
+        limit: Int,
+    ): List<AutocompleteSuggestion> {
+        if (query.isBlank()) return emptyList()
+
+        val (pattern, needsEscape) = escapeLikePattern(query)
+        val escapeSuffix = if (needsEscape) " ESCAPE '\\'" else ""
+        val sql =
+            """
+            SELECT s.id, s.title
+            FROM skills s
+            WHERE s.status = 'PUBLISHED' AND s.title ILIKE ?$escapeSuffix
+            ORDER BY s.download_count DESC, s.created_at DESC
+            LIMIT ?
+            """.trimIndent()
+        return jdbcTemplate.query(sql, { rs, _ ->
+            AutocompleteSuggestion(
+                title = rs.getString("title"),
+                skillId = rs.getObject("id", UUID::class.java),
+            )
+        }, pattern, limit)
     }
 
     // --- SQL 빌더: 각각 (sql, params) 쌍을 반환. 사이드 이펙트 없음 ---

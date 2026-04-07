@@ -105,3 +105,9 @@ export interface CreateReportRequest {
   reason: ReportReason
   description?: string
 }
+
+/** 검색 자동완성 제안 */
+export interface AutocompleteSuggestion {
+  title: string
+  skillId: string
+}
