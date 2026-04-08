@@ -2,6 +2,8 @@ package com.aicrafthub.craft.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
@@ -14,9 +16,12 @@ import java.util.UUID
 @Table(name = "skill_components")
 class SkillComponentJpaEntity(
     @Id
-    val id: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
+    @Column(name = "public_id", nullable = false, unique = true)
+    val publicId: UUID = UUID.randomUUID(),
     @Column(name = "skill_id", nullable = false)
-    val skillId: UUID,
+    val skillId: Long,
     @Column(nullable = false, length = 20)
     val type: String,
     @Column(nullable = false, columnDefinition = "TEXT")

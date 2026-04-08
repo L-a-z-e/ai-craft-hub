@@ -1,7 +1,6 @@
 package com.aicrafthub.lab.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.lab.application.dto.HarnessDetailResult
 import com.aicrafthub.lab.application.dto.HarnessResult
 import com.aicrafthub.lab.application.port.inbound.HarnessListResult
@@ -13,6 +12,7 @@ import com.aicrafthub.lab.domain.model.Harness
 import com.aicrafthub.lab.domain.model.HarnessId
 import com.aicrafthub.lab.domain.model.HarnessSkillBinding
 import com.aicrafthub.lab.domain.model.HarnessStatus
+import com.aicrafthub.lab.domain.model.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -58,13 +58,13 @@ class HarnessService(
         val harness = findAndCheckOwnership(harnessId, userId)
 
         if (harness.skills.size >= Harness.maxSkills()) {
-            throw BusinessException(ErrorCode.HARNESS_SKILL_LIMIT)
+            throw BusinessException(LabErrorCode.HARNESS_SKILL_LIMIT)
         }
         if (harness.skills.any { it.skillId == skillId }) {
-            throw BusinessException(ErrorCode.DUPLICATE_HARNESS_SKILL)
+            throw BusinessException(LabErrorCode.DUPLICATE_HARNESS_SKILL)
         }
         if (!skillInfoPort.existsPublished(skillId)) {
-            throw BusinessException(ErrorCode.CRAFT_NOT_FOUND)
+            throw BusinessException(LabErrorCode.SKILL_NOT_FOUND)
         }
 
         val binding = HarnessSkillBinding(skillId = skillId, orderIndex = orderIndex, configuration = configuration)
@@ -90,10 +90,10 @@ class HarnessService(
     ): HarnessResult {
         val harness = findAndCheckOwnership(harnessId, userId)
         if (harness.status != HarnessStatus.DRAFT) {
-            throw BusinessException(ErrorCode.INVALID_HARNESS_STATE)
+            throw BusinessException(LabErrorCode.INVALID_HARNESS_STATE)
         }
         if (harness.skills.isEmpty()) {
-            throw BusinessException(ErrorCode.PUBLISH_REQUIREMENT_NOT_MET)
+            throw BusinessException(LabErrorCode.PUBLISH_REQUIREMENT_NOT_MET)
         }
         val published = harness.publish()
         val saved = harnessRepository.save(published)
@@ -107,7 +107,7 @@ class HarnessService(
     ) {
         val harness = findAndCheckOwnership(harnessId, userId)
         if (harness.status == HarnessStatus.PUBLISHED) {
-            throw BusinessException(ErrorCode.INVALID_HARNESS_STATE)
+            throw BusinessException(LabErrorCode.INVALID_HARNESS_STATE)
         }
         harnessRepository.delete(HarnessId(harnessId))
     }
@@ -119,10 +119,10 @@ class HarnessService(
     ): HarnessDetailResult {
         val harness =
             harnessRepository.findById(HarnessId(harnessId))
-                ?: throw BusinessException(ErrorCode.HARNESS_NOT_FOUND)
+                ?: throw BusinessException(LabErrorCode.HARNESS_NOT_FOUND)
         // 비소유자는 PUBLISHED만 조회 가능
         if (harness.creatorId != currentUserId && harness.status != HarnessStatus.PUBLISHED) {
-            throw BusinessException(ErrorCode.HARNESS_NOT_FOUND)
+            throw BusinessException(LabErrorCode.HARNESS_NOT_FOUND)
         }
         return buildDetailResult(harness)
     }
@@ -171,9 +171,9 @@ class HarnessService(
     ): Harness {
         val harness =
             harnessRepository.findById(HarnessId(harnessId))
-                ?: throw BusinessException(ErrorCode.HARNESS_NOT_FOUND)
+                ?: throw BusinessException(LabErrorCode.HARNESS_NOT_FOUND)
         if (harness.creatorId != userId) {
-            throw BusinessException(ErrorCode.HARNESS_PERMISSION_DENIED)
+            throw BusinessException(LabErrorCode.HARNESS_PERMISSION_DENIED)
         }
         return harness
     }

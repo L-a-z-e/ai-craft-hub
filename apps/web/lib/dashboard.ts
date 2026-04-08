@@ -18,6 +18,6 @@ export const dashboardApi = {
 
   getSettlements: (page: number = 0, size: number = 20) =>
     api.get<PageResponse<Settlement>>(
-      `/api/v1/payments/settlements?page=${page}&size=${size}`,
+      `/api/v1/settlements?page=${page}&size=${size}`,
     ),
 }

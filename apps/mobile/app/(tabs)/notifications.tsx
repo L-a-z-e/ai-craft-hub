@@ -22,7 +22,7 @@ export default function NotificationsScreen() {
 
   const handleNotificationPress = useCallback(
     async (notification: Notification) => {
-      if (!notification.isRead) {
+      if (notification.readAt === null) {
         await markAsRead(notification.id)
       }
 
@@ -39,18 +39,18 @@ export default function NotificationsScreen() {
       <Pressable
         onPress={() => handleNotificationPress(item)}
         className={`px-4 py-3 border-b border-outline-variant ${
-          item.isRead ? 'bg-surface' : 'bg-surface-container-low'
+          item.readAt !== null ? 'bg-surface' : 'bg-surface-container-low'
         }`}
       >
         <View className="flex-row items-start gap-3">
           {/* 미읽음 표시 */}
-          {!item.isRead && (
+          {item.readAt === null && (
             <View className="w-2 h-2 rounded-full bg-primary mt-2" />
           )}
-          <View className={`flex-1 ${item.isRead ? 'ml-5' : ''}`}>
+          <View className={`flex-1 ${item.readAt !== null ? 'ml-5' : ''}`}>
             <Text
               className={`text-sm ${
-                item.isRead
+                item.readAt !== null
                   ? 'text-on-surface-variant font-normal'
                   : 'text-on-surface font-semibold'
               }`}

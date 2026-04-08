@@ -56,7 +56,7 @@ class SubscriptionRenewalScheduler(
                     paymentLogRepository.save(
                         SubscriptionPaymentLog.success(
                             subscriptionId = subscription.id,
-                            orderId = orderId,
+                            pgOrderId = orderId,
                             amount = SubscriptionPlan.MONTHLY_PRICE,
                             paymentKey = result.paymentKey,
                         ),
@@ -65,7 +65,7 @@ class SubscriptionRenewalScheduler(
                         SubscriptionActivatedEvent(
                             userId = subscription.userId,
                             subscriptionId = subscription.id.value,
-                            plan = subscription.plan,
+                            plan = subscription.planType,
                             periodEnd = renewed.currentPeriodEnd,
                         ),
                     )
@@ -76,7 +76,7 @@ class SubscriptionRenewalScheduler(
                     paymentLogRepository.save(
                         SubscriptionPaymentLog.failure(
                             subscriptionId = subscription.id,
-                            orderId = orderId,
+                            pgOrderId = orderId,
                             amount = SubscriptionPlan.MONTHLY_PRICE,
                             reason = result.failureMessage ?: "결제 실패",
                         ),

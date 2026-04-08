@@ -3,27 +3,43 @@ package com.aicrafthub.review.adapter.outbound.persistence
 import com.aicrafthub.review.domain.model.Rating
 import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
+import org.springframework.stereotype.Component
+import java.util.UUID
 
-object SkillReviewMapper {
-    fun toDomain(entity: SkillReviewJpaEntity): SkillReview =
+/**
+ * 스킬 리뷰 JPA 엔티티 ↔ 도메인 모델 변환.
+ * skillPublicId: skills.id(Long) → skills.public_id(UUID), Adapter에서 전달
+ * reviewerPublicId: users.id(Long) → users.public_id(UUID), Adapter에서 전달
+ */
+@Component
+class SkillReviewMapper {
+    fun SkillReviewJpaEntity.toDomain(
+        skillPublicId: UUID,
+        reviewerPublicId: UUID,
+    ): SkillReview =
         SkillReview(
-            id = ReviewId(entity.id),
-            skillId = entity.skillId,
-            reviewerId = entity.reviewerId,
-            rating = Rating(entity.rating.toInt()),
-            comment = entity.comment,
-            createdAt = entity.createdAt,
-            updatedAt = entity.updatedAt,
+            id = ReviewId(publicId),
+            internalId = id,
+            skillId = skillPublicId,
+            reviewerId = reviewerPublicId,
+            rating = Rating(rating.toInt()),
+            comment = comment,
+            createdAt = createdAt,
+            updatedAt = updatedAt,
         )
 
-    fun toJpaEntity(domain: SkillReview): SkillReviewJpaEntity =
+    fun SkillReview.toJpaEntity(
+        skillInternalId: Long,
+        reviewerInternalId: Long,
+    ): SkillReviewJpaEntity =
         SkillReviewJpaEntity(
-            id = domain.id.value,
-            skillId = domain.skillId,
-            reviewerId = domain.reviewerId,
-            rating = domain.rating.value.toShort(),
-            comment = domain.comment,
-            createdAt = domain.createdAt,
-            updatedAt = domain.updatedAt,
+            id = internalId,
+            publicId = id.value,
+            skillId = skillInternalId,
+            reviewerId = reviewerInternalId,
+            rating = rating.value.toShort(),
+            comment = comment,
+            createdAt = createdAt,
+            updatedAt = updatedAt,
         )
 }

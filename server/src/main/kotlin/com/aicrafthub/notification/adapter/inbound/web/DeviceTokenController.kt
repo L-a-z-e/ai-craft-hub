@@ -2,7 +2,7 @@ package com.aicrafthub.notification.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.notification.adapter.inbound.web.dto.DeviceTokenResponse
 import com.aicrafthub.notification.adapter.inbound.web.dto.RegisterDeviceTokenRequest
 import com.aicrafthub.notification.application.port.inbound.RegisterDeviceTokenUseCase
@@ -42,20 +42,16 @@ class DeviceTokenController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun registerToken(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: RegisterDeviceTokenRequest,
     ): ApiResponse<DeviceTokenResponse> {
-        val parsedUserId =
-            runCatching { UUID.fromString(userId) }
-                .getOrElse { throw BusinessException(ErrorCode.INVALID_INPUT) }
-
         val platform =
             runCatching { DevicePlatform.valueOf(request.platform.uppercase()) }
-                .getOrElse { throw BusinessException(ErrorCode.INVALID_INPUT) }
+                .getOrElse { throw BusinessException(CommonErrorCode.INVALID_INPUT) }
 
         val deviceToken =
             registerDeviceTokenUseCase.register(
-                userId = parsedUserId,
+                userId = userId,
                 token = request.token,
                 platform = platform,
             )
@@ -75,15 +71,11 @@ class DeviceTokenController(
     @DeleteMapping("/{token}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun unregisterToken(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable token: String,
     ) {
-        val parsedUserId =
-            runCatching { UUID.fromString(userId) }
-                .getOrElse { throw BusinessException(ErrorCode.INVALID_INPUT) }
-
         unregisterDeviceTokenUseCase.unregister(
-            userId = parsedUserId,
+            userId = userId,
             token = token,
         )
     }

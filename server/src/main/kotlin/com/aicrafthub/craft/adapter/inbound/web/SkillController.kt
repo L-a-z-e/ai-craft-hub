@@ -1,12 +1,13 @@
 package com.aicrafthub.craft.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.CreateSkillRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.CreateVersionRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.ExportResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.ImportSkillMdRequest
-import com.aicrafthub.craft.adapter.inbound.web.dto.PagedSkillResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.SkillResponse
+import com.aicrafthub.craft.adapter.inbound.web.dto.SkillSummaryResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.SkillVersionResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.UpdateSkillMdRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.UpdateSkillRequest
@@ -20,6 +21,7 @@ import com.aicrafthub.craft.application.dto.UpdateSkillMdCommand
 import com.aicrafthub.craft.application.port.inbound.ArchiveSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateVersionUseCase
+import com.aicrafthub.craft.application.port.inbound.DeleteSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.ExportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
@@ -34,6 +36,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -60,6 +63,7 @@ class SkillController(
     private val listMySkillsUseCase: ListMySkillsUseCase,
     private val publishSkillUseCase: PublishSkillUseCase,
     private val archiveSkillUseCase: ArchiveSkillUseCase,
+    private val deleteSkillUseCase: DeleteSkillUseCase,
     private val createVersionUseCase: CreateVersionUseCase,
     private val getVersionsUseCase: GetVersionsUseCase,
     private val importSkillMdUseCase: ImportSkillMdUseCase,
@@ -71,7 +75,7 @@ class SkillController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createSkill(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: CreateSkillRequest,
     ): ApiResponse<SkillResponse> {
         val result =
@@ -87,7 +91,7 @@ class SkillController(
                         previewContent = request.previewContent,
                         templateType = request.templateType,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
     }
@@ -107,10 +111,10 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/{skillId}/edit")
     fun getSkillForEdit(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
     ): ApiResponse<SkillResponse> {
-        val result = getSkillUseCase.getByIdForOwner(skillId, UUID.fromString(userId))
+        val result = getSkillUseCase.getByIdForOwner(skillId, userId)
         return ApiResponse.success(SkillResponse.from(result))
     }
 
@@ -119,13 +123,21 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     fun listMySkills(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @RequestParam(required = false) status: String?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): ApiResponse<PagedSkillResponse> {
-        val result = listMySkillsUseCase.listByAuthor(UUID.fromString(userId), status, page, size)
-        return ApiResponse.success(PagedSkillResponse.from(result))
+    ): ApiResponse<PageResponse<SkillSummaryResponse>> {
+        val result = listMySkillsUseCase.listByAuthor(userId, status, page, size)
+        return ApiResponse.success(
+            PageResponse(
+                items = result.items.map { SkillSummaryResponse.from(it) },
+                page = result.page,
+                size = result.size,
+                totalElements = result.totalElements,
+                totalPages = result.totalPages,
+            ),
+        )
     }
 
     @Operation(summary = "스킬 메타데이터 수정", description = "제목, 설명, 태그, 라이선스 등을 수정한다.")
@@ -133,7 +145,7 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "수정 성공")
     @PutMapping("/{skillId}")
     fun updateSkill(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @Valid @RequestBody request: UpdateSkillRequest,
     ): ApiResponse<SkillResponse> {
@@ -151,7 +163,7 @@ class SkillController(
                         previewContent = request.previewContent,
                         thumbnailUrl = request.thumbnailUrl,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
     }
@@ -161,7 +173,7 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "수정 성공")
     @PutMapping("/{skillId}/skill-md")
     fun updateSkillMd(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @Valid @RequestBody request: UpdateSkillMdRequest,
     ): ApiResponse<SkillResponse> {
@@ -172,7 +184,7 @@ class SkillController(
                         skillId = skillId,
                         content = request.content,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
     }
@@ -182,13 +194,13 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "게시 성공")
     @PostMapping("/{skillId}/publish")
     fun publishSkill(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
     ): ApiResponse<SkillResponse> {
         val result =
             publishSkillUseCase.publish(
                 command = PublishSkillCommand(skillId = skillId),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
     }
@@ -198,15 +210,28 @@ class SkillController(
     @SwaggerApiResponse(responseCode = "200", description = "보관 성공")
     @PostMapping("/{skillId}/archive")
     fun archiveSkill(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
     ): ApiResponse<SkillResponse> {
         val result =
             archiveSkillUseCase.archive(
                 command = ArchiveSkillCommand(skillId = skillId),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
+    }
+
+    @Operation(summary = "스킬 삭제", description = "DRAFT 상태의 스킬만 삭제 가능. PUBLISHED/ARCHIVED는 409 Conflict.")
+    @SecurityRequirement(name = "bearerAuth")
+    @SwaggerApiResponse(responseCode = "204", description = "삭제 성공")
+    @DeleteMapping("/{skillId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteSkill(
+        @AuthenticationPrincipal userId: UUID,
+        @PathVariable skillId: UUID,
+    ): ApiResponse<Nothing> {
+        deleteSkillUseCase.delete(skillId, userId)
+        return ApiResponse.success()
     }
 
     @Operation(summary = "스킬 버전 생성", description = "수동으로 버전을 증가시킨다.")
@@ -215,7 +240,7 @@ class SkillController(
     @PostMapping("/{skillId}/versions")
     @ResponseStatus(HttpStatus.CREATED)
     fun createVersion(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @Valid @RequestBody request: CreateVersionRequest,
     ): ApiResponse<SkillVersionResponse> {
@@ -227,7 +252,7 @@ class SkillController(
                         changelog = request.changelog,
                         bumpType = request.bumpType,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillVersionResponse.from(result))
     }
@@ -248,13 +273,13 @@ class SkillController(
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.CREATED)
     fun importSkillMd(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: ImportSkillMdRequest,
     ): ApiResponse<SkillResponse> {
         val result =
             importSkillMdUseCase.importSkillMd(
                 command = ImportSkillMdCommand(content = request.content),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
     }

@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.domain.exception
 
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 
-class InvalidPasswordException : BusinessException(ErrorCode.INVALID_CREDENTIALS)
+class InvalidPasswordException : BusinessException(AuthErrorCode.INVALID_CREDENTIALS)

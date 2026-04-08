@@ -7,6 +7,7 @@ import java.util.UUID
 /** 팔로우 도메인 모델 */
 class Follow(
     id: FollowId,
+    val internalId: Long = 0L,
     val followerId: UUID,
     val followingId: UUID,
     createdAt: Instant = Instant.now(),

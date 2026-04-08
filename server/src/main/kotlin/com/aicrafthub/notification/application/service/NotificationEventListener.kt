@@ -38,7 +38,7 @@ class NotificationEventListener(
                     type = NotificationType.PURCHASE_COMPLETE,
                     title = "구매 완료",
                     message = "\"${event.skillTitle}\" 스킬 구매가 완료되었습니다.",
-                    referenceId = event.transactionId,
+                    referenceId = event.transactionId.toString(),
                     referenceType = "TRANSACTION",
                 ),
             )
@@ -71,7 +71,7 @@ class NotificationEventListener(
                         type = NotificationType.PURCHASE_COMPLETE,
                         title = "판매 완료",
                         message = "\"${event.skillTitle}\" 스킬이 판매되었습니다.",
-                        referenceId = event.transactionId,
+                        referenceId = event.transactionId.toString(),
                         referenceType = "TRANSACTION",
                     ),
                 )
@@ -93,7 +93,7 @@ class NotificationEventListener(
                     type = NotificationType.SUBSCRIPTION_ACTIVATED,
                     title = "Pro 구독 시작",
                     message = "Pro 구독이 활성화되었습니다. ${event.periodEnd.toString().take(10)}까지 이용 가능합니다.",
-                    referenceId = event.subscriptionId,
+                    referenceId = event.subscriptionId.toString(),
                     referenceType = "SUBSCRIPTION",
                 ),
             )
@@ -115,7 +115,7 @@ class NotificationEventListener(
                     type = NotificationType.REVIEW_RECEIVED,
                     title = "새 리뷰",
                     message = "${event.reviewerNickname}님이 \"${event.skillTitle}\"에 리뷰를 남겼습니다. (${event.rating}점)",
-                    referenceId = event.reviewId,
+                    referenceId = event.reviewId.toString(),
                     referenceType = "REVIEW",
                 ),
             )

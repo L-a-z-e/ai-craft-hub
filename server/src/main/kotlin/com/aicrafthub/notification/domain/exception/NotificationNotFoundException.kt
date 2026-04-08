@@ -1,7 +1,7 @@
 package com.aicrafthub.notification.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.notification.domain.model.NotificationErrorCode
 import java.util.UUID
 
 /**
@@ -10,6 +10,6 @@ import java.util.UUID
 class NotificationNotFoundException(
     notificationId: UUID,
 ) : BusinessException(
-        errorCode = ErrorCode.NOTIFICATION_NOT_FOUND,
+        errorCode = NotificationErrorCode.NOTIFICATION_NOT_FOUND,
         message = "알림을 찾을 수 없습니다: $notificationId",
     )

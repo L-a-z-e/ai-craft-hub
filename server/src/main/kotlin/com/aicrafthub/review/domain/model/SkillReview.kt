@@ -9,6 +9,7 @@ import java.util.UUID
  */
 class SkillReview(
     id: ReviewId,
+    val internalId: Long = 0L,
     val skillId: UUID,
     val reviewerId: UUID,
     val rating: Rating,
@@ -23,6 +24,7 @@ class SkillReview(
     ): SkillReview =
         SkillReview(
             id = id,
+            internalId = internalId,
             skillId = skillId,
             reviewerId = reviewerId,
             rating = rating,

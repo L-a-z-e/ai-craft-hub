@@ -1,10 +1,12 @@
 package com.aicrafthub
 
+import com.aicrafthub.common.adapter.config.DataSourceConfig
 import org.junit.jupiter.api.Test
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.FilterType
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.TestPropertySource
 
@@ -19,6 +21,7 @@ import org.springframework.test.context.TestPropertySource
 @ActiveProfiles("slim")
 @TestPropertySource(
     properties = [
+        "spring.datasource.primary.url=",
         "spring.autoconfigure.exclude=" +
             "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration," +
             "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration," +
@@ -32,7 +35,10 @@ import org.springframework.test.context.TestPropertySource
 class AiCraftHubApplicationTest {
     @Configuration
     @EnableAutoConfiguration
-    @ComponentScan(basePackages = ["com.aicrafthub.common"])
+    @ComponentScan(
+        basePackages = ["com.aicrafthub.common"],
+        excludeFilters = [ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = [DataSourceConfig::class])],
+    )
     class SlimTestConfig
 
     @Test

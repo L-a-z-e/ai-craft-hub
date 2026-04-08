@@ -1,7 +1,8 @@
 package com.aicrafthub.payment.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.payment.adapter.inbound.web.dto.PagedSettlementResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
+import com.aicrafthub.payment.adapter.inbound.web.dto.SettlementResponse
 import com.aicrafthub.payment.application.port.inbound.GetSettlementsUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -28,11 +29,19 @@ class SettlementController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping
     fun getSettlements(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): ApiResponse<PagedSettlementResponse> {
-        val result = getSettlementsUseCase.getBySellerId(UUID.fromString(userId), page, size)
-        return ApiResponse.success(PagedSettlementResponse.from(result, page, size))
+    ): ApiResponse<PageResponse<SettlementResponse>> {
+        val result = getSettlementsUseCase.getBySellerId(userId, page, size)
+        return ApiResponse.success(
+            PageResponse(
+                items = result.items.map { SettlementResponse.from(it) },
+                page = page,
+                size = size,
+                totalElements = result.totalElements,
+                totalPages = result.totalPages,
+            ),
+        )
     }
 }

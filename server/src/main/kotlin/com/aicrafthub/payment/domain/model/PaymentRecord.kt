@@ -9,7 +9,7 @@ import java.time.Instant
  */
 class PaymentRecord(
     id: PaymentRecordId,
-    val transactionId: TransactionId,
+    val orderId: TransactionId,
     val paymentKey: String,
     val pgProvider: PgProvider = PgProvider.TOSS,
     val method: String? = null,
@@ -23,14 +23,14 @@ class PaymentRecord(
          * 새 결제 기록을 생성한다.
          */
         fun create(
-            transactionId: TransactionId,
+            orderId: TransactionId,
             paymentKey: String,
             method: String? = null,
             rawResponse: String? = null,
         ): PaymentRecord =
             PaymentRecord(
                 id = PaymentRecordId.generate(),
-                transactionId = transactionId,
+                orderId = orderId,
                 paymentKey = paymentKey,
                 confirmedAt = Instant.now(),
                 method = method,

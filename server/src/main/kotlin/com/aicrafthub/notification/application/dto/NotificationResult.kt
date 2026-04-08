@@ -13,9 +13,11 @@ data class NotificationResult(
     val type: String,
     val title: String,
     val message: String,
-    val referenceId: UUID?,
+    val referenceId: String?,
     val referenceType: String?,
+    val actionUrl: String?,
     val isRead: Boolean,
+    val readAt: Instant?,
     val createdAt: Instant,
 ) {
     companion object {
@@ -28,7 +30,9 @@ data class NotificationResult(
                 message = notification.message,
                 referenceId = notification.referenceId,
                 referenceType = notification.referenceType,
+                actionUrl = notification.actionUrl,
                 isRead = notification.isRead,
+                readAt = notification.readAt,
                 createdAt = notification.createdAt,
             )
     }

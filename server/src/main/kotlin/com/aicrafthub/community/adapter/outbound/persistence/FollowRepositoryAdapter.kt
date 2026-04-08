@@ -13,11 +13,12 @@ class FollowRepositoryAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : FollowRepository {
     override fun save(follow: Follow): Follow {
+        val followerInternalId = resolveUserInternalId(follow.followerId) ?: 0L
+        val followingInternalId = resolveUserInternalId(follow.followingId) ?: 0L
         val entity =
             FollowJpaEntity(
-                id = follow.id.value,
-                followerId = follow.followerId,
-                followingId = follow.followingId,
+                followerId = followerInternalId,
+                followingId = followingInternalId,
                 createdAt = follow.createdAt,
             )
         jpaRepository.save(entity)
@@ -28,28 +29,41 @@ class FollowRepositoryAdapter(
         followerId: UUID,
         followingId: UUID,
     ) {
-        jpaRepository.deleteByFollowerIdAndFollowingId(followerId, followingId)
+        val internalFollowerId = resolveUserInternalId(followerId) ?: return
+        val internalFollowingId = resolveUserInternalId(followingId) ?: return
+        jpaRepository.deleteByFollowerIdAndFollowingId(internalFollowerId, internalFollowingId)
     }
 
     override fun exists(
         followerId: UUID,
         followingId: UUID,
-    ): Boolean = jpaRepository.existsByFollowerIdAndFollowingId(followerId, followingId)
+    ): Boolean {
+        val internalFollowerId = resolveUserInternalId(followerId) ?: return false
+        val internalFollowingId = resolveUserInternalId(followingId) ?: return false
+        return jpaRepository.existsByFollowerIdAndFollowingId(internalFollowerId, internalFollowingId)
+    }
 
-    override fun countFollowers(userId: UUID): Long = jpaRepository.countByFollowingId(userId)
+    override fun countFollowers(userId: UUID): Long {
+        val internalUserId = resolveUserInternalId(userId) ?: return 0L
+        return jpaRepository.countByFollowingId(internalUserId)
+    }
 
-    override fun countFollowing(userId: UUID): Long = jpaRepository.countByFollowerId(userId)
+    override fun countFollowing(userId: UUID): Long {
+        val internalUserId = resolveUserInternalId(userId) ?: return 0L
+        return jpaRepository.countByFollowerId(internalUserId)
+    }
 
     override fun findFollowing(
         userId: UUID,
         page: Int,
         size: Int,
     ): List<FollowUserInfo> {
+        val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
         val sql =
             """
-            SELECT f.following_id AS user_id, u.nickname, f.created_at
+            SELECT u.public_id AS user_id, u.nickname, f.created_at
             FROM follows f
-            LEFT JOIN users u ON u.id = f.following_id
+            JOIN users u ON u.id = f.following_id
             WHERE f.follower_id = ?
             ORDER BY f.created_at DESC
             LIMIT ? OFFSET ?
@@ -60,7 +74,7 @@ class FollowRepositoryAdapter(
                 nickname = rs.getString("nickname"),
                 followedAt = rs.getTimestamp("created_at").toInstant(),
             )
-        }, userId, size, page * size)
+        }, internalUserId, size, page * size)
     }
 
     override fun findFollowers(
@@ -68,11 +82,12 @@ class FollowRepositoryAdapter(
         page: Int,
         size: Int,
     ): List<FollowUserInfo> {
+        val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
         val sql =
             """
-            SELECT f.follower_id AS user_id, u.nickname, f.created_at
+            SELECT u.public_id AS user_id, u.nickname, f.created_at
             FROM follows f
-            LEFT JOIN users u ON u.id = f.follower_id
+            JOIN users u ON u.id = f.follower_id
             WHERE f.following_id = ?
             ORDER BY f.created_at DESC
             LIMIT ? OFFSET ?
@@ -83,6 +98,15 @@ class FollowRepositoryAdapter(
                 nickname = rs.getString("nickname"),
                 followedAt = rs.getTimestamp("created_at").toInstant(),
             )
-        }, userId, size, page * size)
+        }, internalUserId, size, page * size)
     }
+
+    /** users.public_id(UUID) → users.id(Long) 조회 */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
 }

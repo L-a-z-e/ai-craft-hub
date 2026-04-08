@@ -23,7 +23,7 @@ export function useNotifications() {
     const controller = new AbortController()
     controllerRef.current = controller
 
-    fetchEventSource(`${API_BASE}/api/v1/sse/notifications`, {
+    fetchEventSource(`${API_BASE}/api/v1/notifications/stream`, {
       credentials: 'include',
       signal: controller.signal,
       onmessage(event) {
@@ -48,7 +48,7 @@ export function useNotifications() {
     try {
       await notificationApi.markAsRead(id)
       setNotifications(prev =>
-        prev.map(n => n.id === id ? { ...n, isRead: true } : n),
+        prev.map(n => n.id === id ? { ...n, readAt: new Date().toISOString() } : n),
       )
       setUnreadCount(prev => Math.max(0, prev - 1))
     } catch {
@@ -59,7 +59,8 @@ export function useNotifications() {
   const markAllAsRead = useCallback(async () => {
     try {
       await notificationApi.markAllAsRead()
-      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
+      const now = new Date().toISOString()
+      setNotifications(prev => prev.map(n => ({ ...n, readAt: now })))
       setUnreadCount(0)
     } catch {
       // 에러 시 무시

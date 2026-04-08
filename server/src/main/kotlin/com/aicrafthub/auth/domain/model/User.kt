@@ -10,6 +10,7 @@ import java.time.Instant
  */
 class User(
     id: UserId,
+    val internalId: Long = 0L,
     val email: Email,
     val nickname: Nickname,
     val provider: Provider,
@@ -24,6 +25,9 @@ class User(
     val tier: UserTier = UserTier.FREE,
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
+    val status: UserStatus = UserStatus.ACTIVE,
+    val deactivatedAt: Instant? = null,
+    val deletionScheduledAt: Instant? = null,
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<UserId>(id, createdAt, updatedAt) {
@@ -73,6 +77,23 @@ class User(
 
     fun downgradeToFree(): User = copy(tier = UserTier.FREE)
 
+    /**
+     * 회원 탈퇴 처리. status를 DELETED로 변경하고 삭제 예정 일시를 설정한다.
+     */
+    fun withdraw(gracePeriodDays: Long = WITHDRAWAL_GRACE_PERIOD_DAYS): User {
+        val now = Instant.now()
+        return copy(
+            status = UserStatus.DELETED,
+            deactivatedAt = now,
+            deletionScheduledAt = now.plus(Duration.ofDays(gracePeriodDays)),
+        )
+    }
+
+    /**
+     * 비밀번호를 변경한다.
+     */
+    fun changePassword(newHash: HashedPassword): User = copy(passwordHash = newHash)
+
     private fun copy(
         email: Email = this.email,
         nickname: Nickname = this.nickname,
@@ -88,9 +109,13 @@ class User(
         tier: UserTier = this.tier,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
+        status: UserStatus = this.status,
+        deactivatedAt: Instant? = this.deactivatedAt,
+        deletionScheduledAt: Instant? = this.deletionScheduledAt,
     ): User =
         User(
             id = id,
+            internalId = internalId,
             email = email,
             nickname = nickname,
             provider = provider,
@@ -105,6 +130,9 @@ class User(
             tier = tier,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
+            status = status,
+            deactivatedAt = deactivatedAt,
+            deletionScheduledAt = deletionScheduledAt,
             createdAt = createdAt,
             updatedAt = Instant.now(),
         )
@@ -112,6 +140,7 @@ class User(
     companion object {
         const val MAX_LOGIN_ATTEMPTS = 5
         val LOCK_DURATION: Duration = Duration.ofMinutes(15)
+        const val WITHDRAWAL_GRACE_PERIOD_DAYS = 30L
 
         fun createEmailUser(
             email: Email,

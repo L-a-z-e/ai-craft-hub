@@ -10,7 +10,7 @@ import java.util.UUID
 
 /**
  * 사용자 정보 조회 Adapter (Anti-Corruption Layer).
- * auth 모듈 도메인에 의존하지 않고, users 테이블을 직접 조회한다.
+ * auth 모듈 도메인에 의존하지 않고 users/user_profiles/user_auth_state/email_verifications 테이블을 직접 조회한다.
  */
 @Component
 class UserInfoAdapter(
@@ -19,7 +19,12 @@ class UserInfoAdapter(
     override fun getEmailAndNickname(userId: UUID): UserEmailInfo? =
         jdbcTemplate
             .query(
-                "SELECT email, nickname FROM users WHERE id = ?",
+                """
+                SELECT u.email, up.nickname
+                FROM users u
+                JOIN user_profiles up ON up.user_id = u.id
+                WHERE u.public_id = ?
+                """.trimIndent(),
                 { rs, _ -> UserEmailInfo(rs.getString("email"), rs.getString("nickname")) },
                 userId,
             ).firstOrNull()
@@ -27,7 +32,12 @@ class UserInfoAdapter(
     override fun isEmailVerified(userId: UUID): Boolean =
         jdbcTemplate
             .query(
-                "SELECT email_verified FROM users WHERE id = ?",
+                """
+                SELECT uas.email_verified
+                FROM user_auth_state uas
+                JOIN users u ON u.id = uas.user_id
+                WHERE u.public_id = ?
+                """.trimIndent(),
                 { rs, _ -> rs.getBoolean("email_verified") },
                 userId,
             ).firstOrNull() ?: false
@@ -35,12 +45,17 @@ class UserInfoAdapter(
     override fun findByVerifyToken(token: String): EmailVerificationInfo? =
         jdbcTemplate
             .query(
-                "SELECT id, email, email_verify_expires_at FROM users WHERE email_verify_token = ?",
+                """
+                SELECT u.public_id, u.email, ev.expires_at
+                FROM email_verifications ev
+                JOIN users u ON u.id = ev.user_id
+                WHERE ev.token = ?
+                """.trimIndent(),
                 { rs, _ ->
                     EmailVerificationInfo(
-                        userId = rs.getObject("id", UUID::class.java),
+                        userId = rs.getObject("public_id", UUID::class.java),
                         email = rs.getString("email"),
-                        expiresAt = rs.getTimestamp("email_verify_expires_at")?.toInstant(),
+                        expiresAt = rs.getTimestamp("expires_at")?.toInstant(),
                     )
                 },
                 token,
@@ -48,7 +63,11 @@ class UserInfoAdapter(
 
     override fun setEmailVerified(userId: UUID) {
         jdbcTemplate.update(
-            "UPDATE users SET email_verified = true, email_verify_token = NULL, email_verify_expires_at = NULL, updated_at = NOW() WHERE id = ?",
+            """
+            UPDATE user_auth_state
+            SET email_verified = true, updated_at = NOW()
+            WHERE user_id = (SELECT id FROM users WHERE public_id = ?)
+            """.trimIndent(),
             userId,
         )
     }
@@ -58,11 +77,19 @@ class UserInfoAdapter(
         token: String,
         expiresAt: Instant,
     ) {
+        // 기존 레코드가 있으면 삭제 후 새로 INSERT (upsert)
         jdbcTemplate.update(
-            "UPDATE users SET email_verify_token = ?, email_verify_expires_at = ?, updated_at = NOW() WHERE id = ?",
+            "DELETE FROM email_verifications WHERE user_id = (SELECT id FROM users WHERE public_id = ?)",
+            userId,
+        )
+        jdbcTemplate.update(
+            """
+            INSERT INTO email_verifications (user_id, token, expires_at, created_at)
+            VALUES ((SELECT id FROM users WHERE public_id = ?), ?, ?, NOW())
+            """.trimIndent(),
+            userId,
             token,
             java.sql.Timestamp.from(expiresAt),
-            userId,
         )
     }
 }

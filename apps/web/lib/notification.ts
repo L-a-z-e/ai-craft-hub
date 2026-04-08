@@ -1,9 +1,9 @@
-import type { NotificationPage, UnreadCountResponse } from '@aicrafthub/shared'
+import type { Notification, PageResponse, UnreadCountResponse } from '@aicrafthub/shared'
 import { api } from './api'
 
 export const notificationApi = {
   getAll: (page = 0, size = 20) =>
-    api.get<NotificationPage>(`/api/v1/notifications?page=${page}&size=${size}`),
+    api.get<PageResponse<Notification>>(`/api/v1/notifications?page=${page}&size=${size}`),
 
   getUnreadCount: () =>
     api.get<UnreadCountResponse>('/api/v1/notifications/unread-count'),

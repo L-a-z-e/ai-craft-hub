@@ -17,7 +17,7 @@ class SkillInfoAdapter(
     override fun getSkillPrice(skillId: UUID): BigDecimal? =
         jdbcTemplate
             .query(
-                "SELECT price FROM skills WHERE id = ? AND status = 'PUBLISHED'",
+                "SELECT price FROM skills WHERE public_id = ? AND status = 'PUBLISHED'",
                 { rs, _ -> rs.getBigDecimal("price") },
                 skillId,
             ).firstOrNull()
@@ -25,15 +25,19 @@ class SkillInfoAdapter(
     override fun getSkillAuthorId(skillId: UUID): UUID? =
         jdbcTemplate
             .query(
-                "SELECT author_id FROM skills WHERE id = ?",
-                { rs, _ -> rs.getObject("author_id", UUID::class.java) },
+                """
+                SELECT u.public_id FROM skills s
+                JOIN users u ON u.id = s.author_id
+                WHERE s.public_id = ?
+                """.trimIndent(),
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 skillId,
             ).firstOrNull()
 
     override fun getSkillTitle(skillId: UUID): String? =
         jdbcTemplate
             .query(
-                "SELECT title FROM skills WHERE id = ?",
+                "SELECT title FROM skills WHERE public_id = ?",
                 { rs, _ -> rs.getString("title") },
                 skillId,
             ).firstOrNull()

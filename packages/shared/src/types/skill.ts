@@ -75,6 +75,17 @@ export interface QualityScore {
   breakdown: Record<string, number>
 }
 
+/** 스킬 통계 (skill_stats 테이블) */
+export interface SkillStats {
+  skillId: string
+  downloadCount: number
+  viewCount: number
+  purchaseCount: number
+  avgRating: number
+  reviewCount: number
+  updatedAt: string
+}
+
 /** 카테고리 */
 export interface Category {
   id: string

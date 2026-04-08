@@ -1,6 +1,7 @@
 package com.aicrafthub.auth.application.dto
 
 import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.UserId
 
 data class RegisterCommand(
     val email: String,
@@ -28,4 +29,10 @@ data class RefreshCommand(
 data class LogoutCommand(
     val accessToken: String,
     val refreshToken: String,
+)
+
+data class ChangePasswordCommand(
+    val userId: UserId,
+    val currentPassword: String,
+    val newPassword: String,
 )

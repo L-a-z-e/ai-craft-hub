@@ -2,8 +2,11 @@ package com.aicrafthub.subscription.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -11,15 +14,22 @@ import java.util.UUID
 @Table(name = "subscriptions")
 class SubscriptionJpaEntity(
     @Id
-    val id: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
+    @Column(name = "public_id", nullable = false, unique = true)
+    val publicId: UUID = UUID.randomUUID(),
     @Column(name = "user_id", nullable = false)
-    val userId: UUID,
+    val userId: Long,
     @Column(name = "billing_key", nullable = false)
     val billingKey: String,
     @Column(nullable = false, length = 20)
     val status: String,
-    @Column(nullable = false, length = 20)
-    val plan: String,
+    @Column(name = "plan_type", nullable = false, length = 20)
+    val planType: String,
+    @Column(name = "plan_amount", precision = 12, scale = 2)
+    val planAmount: BigDecimal? = null,
+    @Column(length = 10)
+    val currency: String? = null,
     @Column(name = "current_period_start", nullable = false)
     val currentPeriodStart: Instant,
     @Column(name = "current_period_end", nullable = false)

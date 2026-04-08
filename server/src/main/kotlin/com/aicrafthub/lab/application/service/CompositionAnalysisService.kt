@@ -1,13 +1,13 @@
 package com.aicrafthub.lab.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.lab.application.port.inbound.CompositionAnalysisUseCase
 import com.aicrafthub.lab.application.port.outbound.AICompositionPort
 import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisRequest
 import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
 import com.aicrafthub.lab.application.port.outbound.CompositionSkillInput
 import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
+import com.aicrafthub.lab.domain.model.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -24,7 +24,7 @@ class CompositionAnalysisService(
     ): CompositionAnalysisResult {
         val summaries = skillInfoPort.getSkillSummaries(skillIds)
         if (summaries.size < 2) {
-            throw BusinessException(ErrorCode.COMPOSITION_ANALYSIS_FAILED)
+            throw BusinessException(LabErrorCode.COMPOSITION_ANALYSIS_FAILED)
         }
 
         val request =

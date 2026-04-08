@@ -1,6 +1,7 @@
 package com.aicrafthub.subscription.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -10,10 +11,13 @@ import java.util.UUID
  */
 class Subscription(
     id: SubscriptionId,
+    val internalId: Long = 0L,
     val userId: UUID,
     val billingKey: String,
     val status: SubscriptionStatus = SubscriptionStatus.ACTIVE,
-    val plan: String = SubscriptionPlan.PLAN_NAME,
+    val planType: String = SubscriptionPlan.PLAN_NAME,
+    val planAmount: BigDecimal? = null,
+    val currency: String? = null,
     val currentPeriodStart: Instant,
     val currentPeriodEnd: Instant,
     val cancelledAt: Instant? = null,
@@ -69,10 +73,13 @@ class Subscription(
     ): Subscription =
         Subscription(
             id = id,
+            internalId = internalId,
             userId = userId,
             billingKey = billingKey,
             status = status,
-            plan = plan,
+            planType = planType,
+            planAmount = planAmount,
+            currency = currency,
             currentPeriodStart = currentPeriodStart,
             currentPeriodEnd = currentPeriodEnd,
             cancelledAt = cancelledAt,
@@ -84,12 +91,16 @@ class Subscription(
         fun create(
             userId: UUID,
             billingKey: String,
+            planAmount: BigDecimal? = null,
+            currency: String? = null,
         ): Subscription {
             val now = Instant.now()
             return Subscription(
                 id = SubscriptionId.generate(),
                 userId = userId,
                 billingKey = billingKey,
+                planAmount = planAmount,
+                currency = currency,
                 currentPeriodStart = now,
                 currentPeriodEnd = now.plusSeconds(SubscriptionPlan.PERIOD_DAYS * 86400),
             )

@@ -3,30 +3,29 @@ package com.aicrafthub.community.adapter.outbound.persistence
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
-import java.util.UUID
 
-interface FollowJpaRepository : JpaRepository<FollowJpaEntity, UUID> {
+interface FollowJpaRepository : JpaRepository<FollowJpaEntity, FollowId> {
     fun existsByFollowerIdAndFollowingId(
-        followerId: UUID,
-        followingId: UUID,
+        followerId: Long,
+        followingId: Long,
     ): Boolean
 
     fun deleteByFollowerIdAndFollowingId(
-        followerId: UUID,
-        followingId: UUID,
+        followerId: Long,
+        followingId: Long,
     )
 
-    fun countByFollowerId(followerId: UUID): Long
+    fun countByFollowerId(followerId: Long): Long
 
-    fun countByFollowingId(followingId: UUID): Long
+    fun countByFollowingId(followingId: Long): Long
 
     fun findByFollowerIdOrderByCreatedAtDesc(
-        followerId: UUID,
+        followerId: Long,
         pageable: Pageable,
     ): Page<FollowJpaEntity>
 
     fun findByFollowingIdOrderByCreatedAtDesc(
-        followingId: UUID,
+        followingId: Long,
         pageable: Pageable,
     ): Page<FollowJpaEntity>
 }

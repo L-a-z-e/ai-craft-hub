@@ -1,13 +1,12 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
 import org.springframework.data.jpa.repository.JpaRepository
-import java.util.UUID
 
-interface SkillVersionJpaRepository : JpaRepository<SkillVersionJpaEntity, UUID> {
-    fun findBySkillIdOrderByCreatedAtDesc(skillId: UUID): List<SkillVersionJpaEntity>
+interface SkillVersionJpaRepository : JpaRepository<SkillVersionJpaEntity, Long> {
+    fun findBySkillIdOrderByCreatedAtDesc(skillId: Long): List<SkillVersionJpaEntity>
 
     fun existsBySkillIdAndVersion(
-        skillId: UUID,
+        skillId: Long,
         version: String,
     ): Boolean
 }

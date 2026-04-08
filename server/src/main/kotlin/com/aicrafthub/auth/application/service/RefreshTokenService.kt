@@ -9,9 +9,9 @@ import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
 import com.aicrafthub.auth.application.port.outbound.UserRepository
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -30,12 +30,12 @@ class RefreshTokenService(
     override fun refresh(command: RefreshCommand): AuthResult {
         val claims =
             tokenProvider.validateRefreshToken(command.refreshToken)
-                ?: throw BusinessException(ErrorCode.INVALID_TOKEN)
+                ?: throw BusinessException(AuthErrorCode.INVALID_TOKEN)
 
         val stored = refreshTokenStore.find(claims.jti)
         if (stored == null) {
             handlePotentialTheft(claims.jti, claims.userId)
-            throw BusinessException(ErrorCode.INVALID_TOKEN)
+            throw BusinessException(AuthErrorCode.INVALID_TOKEN)
         }
 
         // 기존 토큰 무효화

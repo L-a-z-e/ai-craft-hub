@@ -3,8 +3,10 @@ package com.aicrafthub.craft.adapter.outbound.persistence
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
-interface SkillComponentJpaRepository : JpaRepository<SkillComponentJpaEntity, UUID> {
-    fun findBySkillIdOrderByOrderIndex(skillId: UUID): List<SkillComponentJpaEntity>
+interface SkillComponentJpaRepository : JpaRepository<SkillComponentJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): SkillComponentJpaEntity?
 
-    fun deleteBySkillId(skillId: UUID)
+    fun findBySkillIdOrderByOrderIndex(skillId: Long): List<SkillComponentJpaEntity>
+
+    fun deleteBySkillId(skillId: Long)
 }

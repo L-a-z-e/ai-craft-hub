@@ -1,7 +1,7 @@
 package com.aicrafthub.notification.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.notification.adapter.inbound.web.dto.NotificationPageResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.notification.adapter.inbound.web.dto.NotificationResponse
 import com.aicrafthub.notification.adapter.inbound.web.dto.UnreadCountResponse
 import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseCase
@@ -36,13 +36,13 @@ class NotificationController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping
     fun getNotifications(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): ApiResponse<NotificationPageResponse> {
-        val result = getNotificationsUseCase.getByUserId(UUID.fromString(userId), page, size)
+    ): ApiResponse<PageResponse<NotificationResponse>> {
+        val result = getNotificationsUseCase.getByUserId(userId, page, size)
         return ApiResponse.success(
-            NotificationPageResponse(
+            PageResponse(
                 items = result.content.map { NotificationResponse.from(it) },
                 page = result.number,
                 size = result.size,
@@ -57,9 +57,9 @@ class NotificationController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/unread-count")
     fun getUnreadCount(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<UnreadCountResponse> {
-        val count = getNotificationsUseCase.getUnreadCount(UUID.fromString(userId))
+        val count = getNotificationsUseCase.getUnreadCount(userId)
         return ApiResponse.success(UnreadCountResponse(count))
     }
 
@@ -69,10 +69,10 @@ class NotificationController(
     @PatchMapping("/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun markAsRead(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable id: UUID,
     ) {
-        markNotificationReadUseCase.markAsRead(id, UUID.fromString(userId))
+        markNotificationReadUseCase.markAsRead(id, userId)
     }
 
     @Operation(summary = "전체 읽음 처리", description = "사용자의 모든 알림을 읽음으로 표시한다.")
@@ -81,8 +81,8 @@ class NotificationController(
     @PatchMapping("/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun markAllAsRead(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ) {
-        markNotificationReadUseCase.markAllAsRead(UUID.fromString(userId))
+        markNotificationReadUseCase.markAllAsRead(userId)
     }
 }

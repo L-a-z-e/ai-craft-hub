@@ -20,10 +20,12 @@ export interface Notification {
   message: string
   referenceId: string | null
   referenceType: string | null
-  isRead: boolean
+  /** null이면 미읽음, ISO timestamp이면 읽음 */
+  readAt: string | null
   createdAt: string
 }
 
+/** @deprecated PageResponse<Notification>을 사용하세요. */
 export interface NotificationPage {
   items: Notification[]
   page: number

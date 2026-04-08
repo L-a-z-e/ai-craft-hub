@@ -1,16 +1,16 @@
 package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.payment.application.dto.CreatePaymentCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.CreatePaymentUseCase
+import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
-import com.aicrafthub.payment.application.port.outbound.TransactionRepository
 import com.aicrafthub.payment.domain.exception.AlreadyPurchasedException
 import com.aicrafthub.payment.domain.exception.SelfPurchaseNotAllowedException
 import com.aicrafthub.payment.domain.model.Money
+import com.aicrafthub.payment.domain.model.PaymentErrorCode
 import com.aicrafthub.payment.domain.service.PaymentDomainService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -25,7 +25,7 @@ import java.util.UUID
 @Service
 @Transactional
 class CreatePaymentService(
-    private val transactionRepository: TransactionRepository,
+    private val orderRepository: OrderRepository,
     private val purchaseRepository: PurchaseRepository,
     private val skillInfoPort: SkillInfoPort,
     private val paymentDomainService: PaymentDomainService,
@@ -38,14 +38,14 @@ class CreatePaymentService(
         val actualPrice =
             skillInfoPort.getSkillPrice(command.skillId)
                 ?: throw BusinessException(
-                    ErrorCode.SKILL_NOT_PURCHASABLE,
+                    PaymentErrorCode.SKILL_NOT_PURCHASABLE,
                     "결제 불가한 스킬입니다: ${command.skillId}",
                 )
 
         // 클라이언트 전달 금액과 서버 가격 비교 (C-3)
         if (actualPrice.compareTo(command.amount) != 0) {
             throw BusinessException(
-                ErrorCode.PRICE_MISMATCH,
+                PaymentErrorCode.PRICE_MISMATCH,
                 "가격이 일치하지 않습니다: 요청=${command.amount}, 실제=$actualPrice",
             )
         }
@@ -66,7 +66,7 @@ class CreatePaymentService(
                 skillId = command.skillId,
                 amount = Money.of(command.amount),
             )
-        val savedTransaction = transactionRepository.save(transaction)
+        val savedTransaction = orderRepository.save(transaction)
 
         return TransactionResult.from(savedTransaction)
     }

@@ -5,11 +5,13 @@ import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 import java.util.UUID
 
-interface SubscriptionJpaRepository : JpaRepository<SubscriptionJpaEntity, UUID> {
-    fun findByUserId(userId: UUID): SubscriptionJpaEntity?
+interface SubscriptionJpaRepository : JpaRepository<SubscriptionJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): SubscriptionJpaEntity?
+
+    fun findByUserId(userId: Long): SubscriptionJpaEntity?
 
     fun findByUserIdAndStatus(
-        userId: UUID,
+        userId: Long,
         status: String,
     ): SubscriptionJpaEntity?
 

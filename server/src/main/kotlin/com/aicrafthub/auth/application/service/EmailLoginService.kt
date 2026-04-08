@@ -25,7 +25,7 @@ class EmailLoginService(
         // 보안: 사용자 미존재 시에도 "Invalid credentials"로 통일
         val user = userRepository.findByEmail(email) ?: throw InvalidPasswordException()
 
-        userDomainService.validateNotLocked(user)
+        userDomainService.validateLoginable(user)
 
         val password = Password(command.password)
         val hash = user.passwordHash ?: throw InvalidPasswordException()

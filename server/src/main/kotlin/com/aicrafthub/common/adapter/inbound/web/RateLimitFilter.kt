@@ -3,7 +3,7 @@ package com.aicrafthub.common.adapter.inbound.web
 import com.aicrafthub.common.adapter.config.RateLimitConfig
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import io.github.bucket4j.Bandwidth
 import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
@@ -24,7 +24,18 @@ import java.util.concurrent.ConcurrentHashMap
  * IP/userId 기반 Rate Limiting 필터.
  *
  * Bucket4j token bucket 알고리즘으로 요청을 제한한다.
- * 카테고리별(auth, api, search, write) 다른 제한을 적용한다.
+ * 카테고리별로 다른 제한을 적용한다.
+ *
+ * | 카테고리       | 경로                                  | 제한          |
+ * |--------------|---------------------------------------|--------------|
+ * | AUTH         | /auth/login, /auth/register           | 분당 10회     |
+ * | PASSWORD_RESET| /auth/password/reset*                | 시간당 3회    |
+ * | SSE_STREAM   | /notifications/stream                 | 사용자당 3회  |
+ * | UPLOAD       | /skills/{id}/upload-url               | 분당 10회     |
+ * | AI_ANALYZE   | /skills/{id}/analyze                  | 시간당 5회    |
+ * | SEARCH       | /market/skills GET                    | 분당 60회     |
+ * | WRITE        | POST/PUT/PATCH/DELETE                 | 분당 30회     |
+ * | API          | 나머지                                 | 분당 100회    |
  *
  * - 비인증 요청: IP 기반 키
  * - 인증 요청: userId 기반 키
@@ -81,10 +92,27 @@ class RateLimitFilter(
         val method = request.method
 
         return when {
-            path.startsWith("/api/v1/auth/login") || path.startsWith("/api/v1/auth/register") ->
+            // 비밀번호 리셋 — 이메일 폭탄 방지를 위해 AUTH보다 먼저 매칭
+            path.startsWith("/api/v1/auth/password/reset") ->
+                Category.PASSWORD_RESET
+            // 인증 엔드포인트 (웹 + 모바일 login/register)
+            path.startsWith("/api/v1/auth/login") ||
+                path.startsWith("/api/v1/auth/register") ||
+                path.startsWith("/api/v1/auth/mobile/login") ->
                 Category.AUTH
+            // SSE 스트림 — 사용자당 최대 3 동시 연결
+            path == "/api/v1/notifications/stream" ->
+                Category.SSE_STREAM
+            // 파일 업로드 URL 발급
+            UPLOAD_URL_PATTERN.matches(path) ->
+                Category.UPLOAD
+            // AI 분석 — API 비용이 높으므로 시간당 5회로 엄격히 제한
+            AI_ANALYZE_PATTERN.matches(path) ->
+                Category.AI_ANALYZE
+            // 검색
             path.startsWith("/api/v1/market/skills") && method == "GET" ->
                 Category.SEARCH
+            // 쓰기
             method in listOf("POST", "PUT", "PATCH", "DELETE") ->
                 Category.WRITE
             else ->
@@ -109,6 +137,10 @@ class RateLimitFilter(
     private fun resolveRule(category: Category): RateLimitConfig.LimitRule =
         when (category) {
             Category.AUTH -> rateLimitConfig.auth
+            Category.PASSWORD_RESET -> rateLimitConfig.passwordReset
+            Category.SSE_STREAM -> rateLimitConfig.sseStream
+            Category.UPLOAD -> rateLimitConfig.upload
+            Category.AI_ANALYZE -> rateLimitConfig.aiAnalyze
             Category.API -> rateLimitConfig.api
             Category.SEARCH -> rateLimitConfig.search
             Category.WRITE -> rateLimitConfig.write
@@ -136,7 +168,7 @@ class RateLimitFilter(
         request: HttpServletRequest,
         retryAfterSeconds: Long,
     ) {
-        val errorCode = ErrorCode.RATE_LIMIT_EXCEEDED
+        val errorCode = CommonErrorCode.RATE_LIMIT_EXCEEDED
         response.status = errorCode.httpStatus
         response.contentType = MediaType.APPLICATION_JSON_VALUE
         response.characterEncoding = "UTF-8"
@@ -156,6 +188,10 @@ class RateLimitFilter(
 
     private enum class Category {
         AUTH,
+        PASSWORD_RESET,
+        SSE_STREAM,
+        UPLOAD,
+        AI_ANALYZE,
         API,
         SEARCH,
         WRITE,
@@ -164,6 +200,12 @@ class RateLimitFilter(
     companion object {
         private const val HEADER_RETRY_AFTER = "Retry-After"
         private const val HEADER_REMAINING = "X-RateLimit-Remaining"
+
+        // /api/v1/skills/{skillId}/upload-url 패턴
+        private val UPLOAD_URL_PATTERN = Regex("^/api/v1/skills/[^/]+/upload-url$")
+
+        // /api/v1/skills/{skillId}/analyze 패턴
+        private val AI_ANALYZE_PATTERN = Regex("^/api/v1/skills/[^/]+/analyze$")
 
         private val EXCLUDED_PATHS =
             listOf(

@@ -31,9 +31,9 @@ class EmailVerificationController(
     @PostMapping("/verify/request")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun requestVerification(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ) {
-        verifyEmailUseCase.requestVerification(UUID.fromString(userId))
+        verifyEmailUseCase.requestVerification(userId)
     }
 
     @Operation(summary = "이메일 인증", description = "이메일 인증 토큰을 검증하여 이메일을 인증한다.")

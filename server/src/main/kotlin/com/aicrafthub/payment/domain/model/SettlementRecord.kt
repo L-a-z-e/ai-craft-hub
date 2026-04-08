@@ -13,10 +13,11 @@ import java.util.UUID
 class SettlementRecord(
     id: SettlementId,
     val sellerId: UUID,
-    val transactionId: TransactionId,
-    val grossAmount: Money,
+    val orderId: TransactionId,
+    val sellAmount: Money,
     val feeAmount: Money,
     val netAmount: Money,
+    val currency: String = "KRW",
     val status: SettlementStatus = SettlementStatus.PENDING,
     val settledAt: Instant? = null,
     createdAt: Instant = Instant.now(),
@@ -53,10 +54,11 @@ class SettlementRecord(
         SettlementRecord(
             id = id,
             sellerId = sellerId,
-            transactionId = transactionId,
-            grossAmount = grossAmount,
+            orderId = orderId,
+            sellAmount = sellAmount,
             feeAmount = feeAmount,
             netAmount = netAmount,
+            currency = currency,
             status = status,
             settledAt = settledAt,
             createdAt = createdAt,
@@ -73,18 +75,20 @@ class SettlementRecord(
          */
         fun create(
             sellerId: UUID,
-            transactionId: TransactionId,
-            grossAmount: Money,
+            orderId: TransactionId,
+            sellAmount: Money,
+            currency: String = "KRW",
         ): SettlementRecord {
-            val feeAmount = grossAmount * PLATFORM_FEE_RATE
-            val netAmount = grossAmount - feeAmount
+            val feeAmount = sellAmount * PLATFORM_FEE_RATE
+            val netAmount = sellAmount - feeAmount
             return SettlementRecord(
                 id = SettlementId.generate(),
                 sellerId = sellerId,
-                transactionId = transactionId,
-                grossAmount = grossAmount,
+                orderId = orderId,
+                sellAmount = sellAmount,
                 feeAmount = feeAmount,
                 netAmount = netAmount,
+                currency = currency,
             )
         }
     }

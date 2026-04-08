@@ -3,8 +3,6 @@ package com.aicrafthub.payment.adapter.inbound.web.dto
 import com.aicrafthub.payment.application.dto.PurchaseResult
 import com.aicrafthub.payment.application.dto.SettlementResult
 import com.aicrafthub.payment.application.dto.TransactionResult
-import com.aicrafthub.payment.application.port.inbound.PurchasePageResult
-import com.aicrafthub.payment.application.port.inbound.SettlementPageResult
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
 import java.time.Instant
@@ -84,15 +82,17 @@ data class PurchaseResponse(
 @Schema(description = "정산 기록 응답")
 data class SettlementResponse(
     @field:Schema(description = "정산 ID")
-    val id: UUID,
+    val id: Long,
     @field:Schema(description = "판매자 ID")
     val sellerId: UUID,
-    @field:Schema(description = "총 결제 금액")
-    val grossAmount: BigDecimal,
+    @field:Schema(description = "판매 금액")
+    val sellAmount: BigDecimal,
     @field:Schema(description = "수수료")
     val feeAmount: BigDecimal,
-    @field:Schema(description = "정산 금액 (총액 - 수수료)")
+    @field:Schema(description = "정산 금액 (판매액 - 수수료)")
     val netAmount: BigDecimal,
+    @field:Schema(description = "통화 코드", example = "KRW")
+    val currency: String,
     @field:Schema(description = "정산 상태 (PENDING, COMPLETED)")
     val status: String,
     @field:Schema(description = "정산 완료일시")
@@ -108,9 +108,10 @@ data class SettlementResponse(
             SettlementResponse(
                 id = result.id,
                 sellerId = result.sellerId,
-                grossAmount = result.grossAmount,
+                sellAmount = result.sellAmount,
                 feeAmount = result.feeAmount,
                 netAmount = result.netAmount,
+                currency = result.currency,
                 status = result.status,
                 settledAt = result.settledAt,
                 createdAt = result.createdAt,
@@ -126,73 +127,3 @@ data class AccessCheckResponse(
     @field:Schema(description = "접근 권한 보유 여부")
     val hasAccess: Boolean,
 )
-
-/**
- * 페이지네이션된 구매 내역 응답.
- */
-@Schema(description = "페이지네이션된 구매 내역 응답")
-data class PagedPurchaseResponse(
-    @field:Schema(description = "구매 내역 목록")
-    val items: List<PurchaseResponse>,
-    @field:Schema(description = "현재 페이지")
-    val page: Int,
-    @field:Schema(description = "페이지 크기")
-    val size: Int,
-    @field:Schema(description = "전체 요소 수")
-    val totalElements: Long,
-    @field:Schema(description = "전체 페이지 수")
-    val totalPages: Int,
-) {
-    companion object {
-        /**
-         * Application 페이지 결과에서 응답 DTO를 생성한다.
-         */
-        fun from(
-            result: PurchasePageResult,
-            page: Int,
-            size: Int,
-        ): PagedPurchaseResponse =
-            PagedPurchaseResponse(
-                items = result.items.map { PurchaseResponse.from(it) },
-                page = page,
-                size = size,
-                totalElements = result.totalElements,
-                totalPages = result.totalPages,
-            )
-    }
-}
-
-/**
- * 페이지네이션된 정산 내역 응답.
- */
-@Schema(description = "페이지네이션된 정산 내역 응답")
-data class PagedSettlementResponse(
-    @field:Schema(description = "정산 내역 목록")
-    val items: List<SettlementResponse>,
-    @field:Schema(description = "현재 페이지")
-    val page: Int,
-    @field:Schema(description = "페이지 크기")
-    val size: Int,
-    @field:Schema(description = "전체 요소 수")
-    val totalElements: Long,
-    @field:Schema(description = "전체 페이지 수")
-    val totalPages: Int,
-) {
-    companion object {
-        /**
-         * Application 페이지 결과에서 응답 DTO를 생성한다.
-         */
-        fun from(
-            result: SettlementPageResult,
-            page: Int,
-            size: Int,
-        ): PagedSettlementResponse =
-            PagedSettlementResponse(
-                items = result.items.map { SettlementResponse.from(it) },
-                page = page,
-                size = size,
-                totalElements = result.totalElements,
-                totalPages = result.totalPages,
-            )
-    }
-}

@@ -1,7 +1,6 @@
 package com.aicrafthub.notification.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.notification.application.dto.NotificationResult
 import com.aicrafthub.notification.application.dto.SendNotificationCommand
 import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseCase
@@ -12,6 +11,7 @@ import com.aicrafthub.notification.application.port.outbound.PushNotificationPor
 import com.aicrafthub.notification.application.port.outbound.SseEmitterPort
 import com.aicrafthub.notification.domain.exception.NotificationNotFoundException
 import com.aicrafthub.notification.domain.model.Notification
+import com.aicrafthub.notification.domain.model.NotificationErrorCode
 import com.aicrafthub.notification.domain.model.NotificationId
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -44,6 +44,7 @@ class NotificationService(
                 message = command.message,
                 referenceId = command.referenceId,
                 referenceType = command.referenceType,
+                actionUrl = command.actionUrl,
             )
         val saved = notificationRepository.save(notification)
         val result = NotificationResult.from(saved)
@@ -96,7 +97,7 @@ class NotificationService(
                 ?: throw NotificationNotFoundException(notificationId)
 
         if (notification.userId != userId) {
-            throw BusinessException(ErrorCode.NOTIFICATION_ACCESS_DENIED)
+            throw BusinessException(NotificationErrorCode.NOTIFICATION_ACCESS_DENIED)
         }
 
         if (!notification.isRead) {

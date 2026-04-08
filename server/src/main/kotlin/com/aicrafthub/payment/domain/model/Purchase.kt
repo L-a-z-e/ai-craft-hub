@@ -10,9 +10,11 @@ import java.util.UUID
  */
 class Purchase(
     id: PurchaseId,
+    val internalId: Long = 0L,
     val buyerId: UUID,
     val skillId: UUID,
-    val transactionId: TransactionId,
+    val orderId: TransactionId,
+    val status: String = "ACTIVE",
     val purchasedAt: Instant = Instant.now(),
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
@@ -24,13 +26,13 @@ class Purchase(
         fun create(
             buyerId: UUID,
             skillId: UUID,
-            transactionId: TransactionId,
+            orderId: TransactionId,
         ): Purchase =
             Purchase(
                 id = PurchaseId.generate(),
                 buyerId = buyerId,
                 skillId = skillId,
-                transactionId = transactionId,
+                orderId = orderId,
             )
     }
 }

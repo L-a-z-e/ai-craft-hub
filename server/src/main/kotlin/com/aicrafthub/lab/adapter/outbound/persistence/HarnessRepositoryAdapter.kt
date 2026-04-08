@@ -18,28 +18,33 @@ class HarnessRepositoryAdapter(
     private val jsonMapper: JsonMapper,
 ) : HarnessRepository {
     override fun save(harness: Harness): Harness {
-        val entity = toEntity(harness)
-        harnessJpaRepository.save(entity)
+        val creatorInternalId = resolveUserInternalId(harness.creatorId) ?: 0L
+        val entity = toEntity(harness, creatorInternalId)
+        val saved = harnessJpaRepository.save(entity)
 
         // 스킬 바인딩: 삭제 후 재생성
-        harnessSkillJpaRepository.deleteByHarnessId(harness.id.value)
+        harnessSkillJpaRepository.deleteByHarnessId(saved.id)
         harness.skills.forEach { binding ->
+            val skillInternalId = resolveSkillInternalId(binding.skillId) ?: 0L
             harnessSkillJpaRepository.save(
                 HarnessSkillJpaEntity(
-                    harnessId = harness.id.value,
-                    skillId = binding.skillId,
-                    orderIndex = binding.orderIndex,
+                    harnessId = saved.id,
+                    skillId = skillInternalId,
+                    orderIndex = binding.orderIndex.toShort(),
                     configuration = jsonMapper.writeValueAsString(binding.configuration),
                 ),
             )
         }
-        return harness
+        val skills = harnessSkillJpaRepository.findByHarnessIdOrderByOrderIndex(saved.id)
+        val creatorPublicId = resolveUserPublicId(saved.creatorId) ?: harness.creatorId
+        return toDomain(saved, skills, creatorPublicId)
     }
 
     override fun findById(id: HarnessId): Harness? {
-        val entity = harnessJpaRepository.findById(id.value).orElse(null) ?: return null
-        val skills = harnessSkillJpaRepository.findByHarnessIdOrderByOrderIndex(id.value)
-        return toDomain(entity, skills)
+        val entity = harnessJpaRepository.findByPublicId(id.value) ?: return null
+        val skills = harnessSkillJpaRepository.findByHarnessIdOrderByOrderIndex(entity.id)
+        val creatorPublicId = resolveUserPublicId(entity.creatorId) ?: return null
+        return toDomain(entity, skills, creatorPublicId)
     }
 
     override fun findByCreatorId(
@@ -47,6 +52,7 @@ class HarnessRepositoryAdapter(
         page: Int,
         size: Int,
     ): List<Harness> {
+        val internalCreatorId = resolveUserInternalId(creatorId) ?: return emptyList()
         val sql =
             """
             SELECT h.*, (SELECT COUNT(*) FROM harness_skills hs WHERE hs.harness_id = h.id) AS skill_count
@@ -54,16 +60,18 @@ class HarnessRepositoryAdapter(
             ORDER BY h.updated_at DESC LIMIT ? OFFSET ?
             """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ ->
-            toDomainFromResultSet(rs)
-        }, creatorId, size, page * size)
+            toDomainFromResultSet(rs, creatorId)
+        }, internalCreatorId, size, page * size)
     }
 
-    override fun countByCreatorId(creatorId: UUID): Long =
-        jdbcTemplate.queryForObject(
+    override fun countByCreatorId(creatorId: UUID): Long {
+        val internalCreatorId = resolveUserInternalId(creatorId) ?: return 0L
+        return jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM harnesses WHERE creator_id = ?",
             Long::class.java,
-            creatorId,
+            internalCreatorId,
         ) ?: 0L
+    }
 
     override fun findPublished(
         page: Int,
@@ -71,12 +79,16 @@ class HarnessRepositoryAdapter(
     ): List<Harness> {
         val sql =
             """
-            SELECT h.*, (SELECT COUNT(*) FROM harness_skills hs WHERE hs.harness_id = h.id) AS skill_count
-            FROM harnesses h WHERE h.is_public = TRUE AND h.status = 'PUBLISHED'
+            SELECT h.*, u.public_id AS creator_public_id,
+                   (SELECT COUNT(*) FROM harness_skills hs WHERE hs.harness_id = h.id) AS skill_count
+            FROM harnesses h
+            JOIN users u ON u.id = h.creator_id
+            WHERE h.is_public = TRUE AND h.status = 'PUBLISHED'
             ORDER BY h.updated_at DESC LIMIT ? OFFSET ?
             """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ ->
-            toDomainFromResultSet(rs)
+            val creatorPublicId = rs.getObject("creator_public_id", UUID::class.java)
+            toDomainFromResultSet(rs, creatorPublicId)
         }, size, page * size)
     }
 
@@ -87,13 +99,19 @@ class HarnessRepositoryAdapter(
         ) ?: 0L
 
     override fun delete(id: HarnessId) {
-        harnessJpaRepository.deleteById(id.value)
+        val entity = harnessJpaRepository.findByPublicId(id.value) ?: return
+        harnessSkillJpaRepository.deleteByHarnessId(entity.id)
+        harnessJpaRepository.deleteById(entity.id)
     }
 
-    private fun toEntity(harness: Harness): HarnessJpaEntity =
+    private fun toEntity(
+        harness: Harness,
+        creatorInternalId: Long,
+    ): HarnessJpaEntity =
         HarnessJpaEntity(
-            id = harness.id.value,
-            creatorId = harness.creatorId,
+            id = harness.internalId,
+            publicId = harness.id.value,
+            creatorId = creatorInternalId,
             name = harness.name,
             description = harness.description,
             isPublic = harness.isPublic,
@@ -106,20 +124,23 @@ class HarnessRepositoryAdapter(
     private fun toDomain(
         entity: HarnessJpaEntity,
         skills: List<HarnessSkillJpaEntity>,
+        creatorPublicId: UUID,
     ): Harness =
         Harness(
-            id = HarnessId(entity.id),
-            creatorId = entity.creatorId,
+            id = HarnessId(entity.publicId),
+            internalId = entity.id,
+            creatorId = creatorPublicId,
             name = entity.name,
             description = entity.description,
             isPublic = entity.isPublic,
             status = runCatching { HarnessStatus.valueOf(entity.status) }.getOrDefault(HarnessStatus.DRAFT),
             skills =
-                skills.map { skill ->
+                skills.mapNotNull { skill ->
+                    val skillPublicId = resolveSkillPublicId(skill.skillId) ?: return@mapNotNull null
                     val config = jsonMapper.readValue(skill.configuration, Map::class.java) as Map<String, Any>
                     HarnessSkillBinding(
-                        skillId = skill.skillId,
-                        orderIndex = skill.orderIndex,
+                        skillId = skillPublicId,
+                        orderIndex = skill.orderIndex.toInt(),
                         configuration = config,
                     )
                 },
@@ -127,23 +148,59 @@ class HarnessRepositoryAdapter(
             updatedAt = entity.updatedAt,
         )
 
-    private fun toDomainFromResultSet(rs: java.sql.ResultSet): Harness {
+    @Suppress("UNCHECKED_CAST")
+    private fun toDomainFromResultSet(
+        rs: java.sql.ResultSet,
+        creatorPublicId: UUID,
+    ): Harness {
         val skillCount = runCatching { rs.getInt("skill_count") }.getOrDefault(0)
-        // 목록 조회용: skills는 개수만큼 placeholder로 생성 (상세 미로드)
-        val placeholderSkills =
-            (0 until skillCount).map {
-                HarnessSkillBinding(skillId = UUID(0, 0), orderIndex = it)
-            }
         return Harness(
-            id = HarnessId(rs.getObject("id", UUID::class.java)),
-            creatorId = rs.getObject("creator_id", UUID::class.java),
+            id = HarnessId(rs.getObject("public_id", UUID::class.java)),
+            internalId = rs.getLong("id"),
+            creatorId = creatorPublicId,
             name = rs.getString("name"),
             description = rs.getString("description"),
             isPublic = rs.getBoolean("is_public"),
             status = runCatching { HarnessStatus.valueOf(rs.getString("status")) }.getOrDefault(HarnessStatus.DRAFT),
-            skills = placeholderSkills,
+            skills = emptyList(),
             createdAt = rs.getTimestamp("created_at").toInstant(),
             updatedAt = rs.getTimestamp("updated_at").toInstant(),
         )
     }
+
+    /** users.public_id(UUID) → users.id(Long) 조회 */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
+
+    /** users.id(Long) → users.public_id(UUID) 조회 */
+    private fun resolveUserPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM users WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
+
+    /** skills.public_id(UUID) → skills.id(Long) 조회 */
+    private fun resolveSkillInternalId(skillId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM skills WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                skillId,
+            ).firstOrNull()
+
+    /** skills.id(Long) → skills.public_id(UUID) 조회 */
+    private fun resolveSkillPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM skills WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
 }

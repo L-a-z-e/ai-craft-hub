@@ -1,7 +1,7 @@
 package com.aicrafthub.lab.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.lab.application.dto.ExperimentMetricsResult
 import com.aicrafthub.lab.application.dto.ExperimentResult
 import com.aicrafthub.lab.application.dto.VariantAssignmentResult
@@ -16,6 +16,7 @@ import com.aicrafthub.lab.domain.model.Experiment
 import com.aicrafthub.lab.domain.model.ExperimentId
 import com.aicrafthub.lab.domain.model.ExperimentStatus
 import com.aicrafthub.lab.domain.model.ExperimentVariant
+import com.aicrafthub.lab.domain.model.LabErrorCode
 import com.aicrafthub.lab.domain.model.VariantId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -39,10 +40,10 @@ class ExperimentService(
         userId: UUID,
     ): ExperimentResult {
         if (variantASkillId == variantBSkillId) {
-            throw BusinessException(ErrorCode.INVALID_INPUT)
+            throw BusinessException(CommonErrorCode.INVALID_INPUT)
         }
         if (!skillInfoPort.existsPublished(variantASkillId) || !skillInfoPort.existsPublished(variantBSkillId)) {
-            throw BusinessException(ErrorCode.CRAFT_NOT_FOUND)
+            throw BusinessException(LabErrorCode.SKILL_NOT_FOUND)
         }
 
         val variants =
@@ -78,10 +79,10 @@ class ExperimentService(
     ): ExperimentResult {
         val experiment = findAndCheckOwnership(experimentId, userId)
         if (experiment.status != ExperimentStatus.DRAFT) {
-            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+            throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
         }
         if (experiment.variants.size != 2) {
-            throw BusinessException(ErrorCode.EXPERIMENT_VARIANT_LIMIT)
+            throw BusinessException(LabErrorCode.EXPERIMENT_VARIANT_LIMIT)
         }
         val started = experiment.start()
         val saved = experimentRepository.save(started)
@@ -95,10 +96,10 @@ class ExperimentService(
     ): ExperimentResult {
         val experiment = findAndCheckOwnership(experimentId, userId)
         if (experiment.status != ExperimentStatus.RUNNING) {
-            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+            throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
         }
         if (experiment.variants.none { it.id.value == winnerVariantId }) {
-            throw BusinessException(ErrorCode.INVALID_INPUT)
+            throw BusinessException(CommonErrorCode.INVALID_INPUT)
         }
         val completed = experiment.complete(VariantId(winnerVariantId))
         val saved = experimentRepository.save(completed)
@@ -111,7 +112,7 @@ class ExperimentService(
     ): ExperimentResult {
         val experiment = findAndCheckOwnership(experimentId, userId)
         if (experiment.status != ExperimentStatus.RUNNING && experiment.status != ExperimentStatus.DRAFT) {
-            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+            throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
         }
         val cancelled = experiment.cancel()
         val saved = experimentRepository.save(cancelled)
@@ -167,10 +168,10 @@ class ExperimentService(
     ): VariantAssignmentResult {
         val experiment =
             experimentRepository.findById(ExperimentId(experimentId))
-                ?: throw BusinessException(ErrorCode.EXPERIMENT_NOT_FOUND)
+                ?: throw BusinessException(LabErrorCode.EXPERIMENT_NOT_FOUND)
 
         if (experiment.status != ExperimentStatus.RUNNING) {
-            throw BusinessException(ErrorCode.INVALID_EXPERIMENT_STATE)
+            throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
         }
 
         // 이미 배정된 경우 동일 변형 반환
@@ -211,9 +212,9 @@ class ExperimentService(
     ): Experiment {
         val experiment =
             experimentRepository.findById(ExperimentId(experimentId))
-                ?: throw BusinessException(ErrorCode.EXPERIMENT_NOT_FOUND)
+                ?: throw BusinessException(LabErrorCode.EXPERIMENT_NOT_FOUND)
         if (experiment.creatorId != userId) {
-            throw BusinessException(ErrorCode.EXPERIMENT_PERMISSION_DENIED)
+            throw BusinessException(LabErrorCode.EXPERIMENT_PERMISSION_DENIED)
         }
         return experiment
     }

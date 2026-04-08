@@ -3,7 +3,6 @@ package com.aicrafthub.review.application.service
 import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.common.domain.event.ReviewCreatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.review.application.dto.CreateReviewCommand
 import com.aicrafthub.review.application.dto.ReviewResult
 import com.aicrafthub.review.application.dto.UpdateReviewCommand
@@ -18,6 +17,7 @@ import com.aicrafthub.review.application.port.outbound.SkillReviewRepository
 import com.aicrafthub.review.domain.exception.DuplicateReviewException
 import com.aicrafthub.review.domain.exception.ReviewPermissionDeniedException
 import com.aicrafthub.review.domain.model.Rating
+import com.aicrafthub.review.domain.model.ReviewErrorCode
 import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
 import com.aicrafthub.review.domain.service.ReviewDomainService
@@ -47,12 +47,12 @@ class ReviewService(
     override fun execute(command: CreateReviewCommand): ReviewResult {
         // 1. PUBLISHED 확인
         if (!skillOwnershipPort.isPublished(command.skillId)) {
-            throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
+            throw BusinessException(ReviewErrorCode.SKILL_NOT_PUBLISHED)
         }
         // 2. 자가 리뷰 방지
         val authorId =
             skillOwnershipPort.getSkillAuthorId(command.skillId)
-                ?: throw BusinessException(ErrorCode.LISTING_NOT_FOUND)
+                ?: throw BusinessException(ReviewErrorCode.SKILL_NOT_FOUND)
         reviewDomainService.validateNotSelfReview(authorId, command.reviewerId)
         // 3. 중복 리뷰 방지
         if (reviewRepository.existsBySkillIdAndReviewerId(command.skillId, command.reviewerId)) {
@@ -99,7 +99,7 @@ class ReviewService(
     override fun execute(command: UpdateReviewCommand): ReviewResult {
         val review =
             reviewRepository.findById(ReviewId(command.reviewId))
-                ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+                ?: throw BusinessException(ReviewErrorCode.REVIEW_NOT_FOUND)
         if (review.reviewerId != command.reviewerId) {
             throw ReviewPermissionDeniedException(command.reviewId)
         }
@@ -118,7 +118,7 @@ class ReviewService(
     ) {
         val review =
             reviewRepository.findById(ReviewId(reviewId))
-                ?: throw BusinessException(ErrorCode.REVIEW_NOT_FOUND)
+                ?: throw BusinessException(ReviewErrorCode.REVIEW_NOT_FOUND)
         if (review.reviewerId != reviewerId) {
             throw ReviewPermissionDeniedException(reviewId)
         }

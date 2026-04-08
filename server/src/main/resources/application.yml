@@ -2,9 +2,22 @@ spring:
   application:
     name: ai-craft-hub
   datasource:
-    url: jdbc:postgresql://localhost:5432/aicrafthub
-    username: postgres
-    password: postgres
+    primary:
+      url: jdbc:postgresql://localhost:5432/aicrafthub
+      username: postgres
+      password: postgres
+      hikari:
+        pool-name: primary-pool
+        maximum-pool-size: 10
+        minimum-idle: 2
+    replica:
+      url: jdbc:postgresql://localhost:5432/aicrafthub
+      username: postgres
+      password: postgres
+      hikari:
+        pool-name: replica-pool
+        maximum-pool-size: 10
+        minimum-idle: 2
   jpa:
     hibernate:
       ddl-auto: validate

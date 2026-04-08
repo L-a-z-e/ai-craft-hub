@@ -11,6 +11,7 @@ data class SendNotificationCommand(
     val type: NotificationType,
     val title: String,
     val message: String,
-    val referenceId: UUID? = null,
+    val referenceId: String? = null,
     val referenceType: String? = null,
+    val actionUrl: String? = null,
 )

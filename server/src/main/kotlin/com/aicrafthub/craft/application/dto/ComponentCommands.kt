@@ -22,6 +22,16 @@ data class UpdateComponentCommand(
 )
 
 /**
+ * 컴포넌트 순서 변경 커맨드.
+ * componentIds 순서대로 order_index를 0부터 재할당한다.
+ */
+data class ReorderComponentsCommand(
+    val skillId: UUID,
+    val authorId: UUID,
+    val componentIds: List<UUID>,
+)
+
+/**
  * 파일 업로드 URL 생성 커맨드.
  */
 data class GenerateUploadUrlCommand(

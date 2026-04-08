@@ -2,16 +2,16 @@ package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
+import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
-import com.aicrafthub.payment.application.port.outbound.PaymentRecordRepository
+import com.aicrafthub.payment.application.port.outbound.PaymentOrderRepository
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SettlementRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
-import com.aicrafthub.payment.application.port.outbound.TransactionRepository
 import com.aicrafthub.payment.domain.exception.PaymentAlreadyConfirmedException
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
@@ -35,8 +35,8 @@ import java.util.UUID
 @Service
 @Transactional
 class ConfirmPaymentService(
-    private val transactionRepository: TransactionRepository,
-    private val paymentRecordRepository: PaymentRecordRepository,
+    private val orderRepository: OrderRepository,
+    private val paymentOrderRepository: PaymentOrderRepository,
     private val purchaseRepository: PurchaseRepository,
     private val settlementRepository: SettlementRepository,
     private val pgPort: PGPort,
@@ -50,15 +50,15 @@ class ConfirmPaymentService(
         command: ConfirmPaymentCommand,
         buyerId: UUID,
     ): TransactionResult {
-        // 트랜잭션 조회
+        // 주문 조회
         val transaction =
-            transactionRepository.findByOrderId(OrderId(command.orderId))
+            orderRepository.findByOrderId(OrderId(command.orderId))
                 ?: throw TransactionNotFoundException(command.orderId)
 
         // 소유권 검증 — 결제 생성자만 승인 가능
         if (transaction.buyerId != buyerId) {
             throw BusinessException(
-                ErrorCode.ACCESS_DENIED,
+                CommonErrorCode.ACCESS_DENIED,
                 "결제 승인 권한이 없습니다: orderId=${command.orderId}",
             )
         }
@@ -83,10 +83,10 @@ class ConfirmPaymentService(
                 amount = command.amount,
             )
 
-        // PG사 승인 실패 시 트랜잭션 실패 처리
+        // PG사 승인 실패 시 주문 실패 처리
         if (!pgResult.success) {
             val failedTransaction = transaction.fail()
-            transactionRepository.save(failedTransaction)
+            orderRepository.save(failedTransaction)
             throw PaymentConfirmationFailedException(
                 pgResult.failureMessage ?: "PG사 결제 승인 실패",
             )
@@ -94,26 +94,26 @@ class ConfirmPaymentService(
 
         // PG 승인 후 DB 저장 — 실패 시 PG 취소 (보상 트랜잭션)
         try {
-            // 트랜잭션 승인 확정
+            // 주문 승인 확정
             val confirmedTransaction = transaction.confirm()
-            transactionRepository.save(confirmedTransaction)
+            orderRepository.save(confirmedTransaction)
 
-            // 결제 기록 생성
+            // 결제 주문 기록 생성
             val paymentRecord =
                 PaymentRecord.create(
-                    transactionId = confirmedTransaction.id,
+                    orderId = confirmedTransaction.id,
                     paymentKey = command.paymentKey,
                     method = pgResult.method,
                     rawResponse = pgResult.rawResponse,
                 )
-            paymentRecordRepository.save(paymentRecord)
+            paymentOrderRepository.save(paymentRecord)
 
             // 구매 내역 생성
             val purchase =
                 Purchase.create(
                     buyerId = confirmedTransaction.buyerId,
                     skillId = confirmedTransaction.skillId,
-                    transactionId = confirmedTransaction.id,
+                    orderId = confirmedTransaction.id,
                 )
             purchaseRepository.save(purchase)
 
@@ -123,8 +123,8 @@ class ConfirmPaymentService(
                 val settlement =
                     paymentDomainService.createSettlement(
                         sellerId = sellerId,
-                        transactionId = confirmedTransaction.id,
-                        grossAmount = confirmedTransaction.amount,
+                        orderId = confirmedTransaction.id,
+                        sellAmount = confirmedTransaction.amount,
                     )
                 settlementRepository.save(settlement)
             }

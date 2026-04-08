@@ -6,22 +6,27 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
+import java.time.Instant
 import java.util.UUID
 
 /**
  * 알림 JPA 리포지토리.
  */
-interface NotificationJpaRepository : JpaRepository<NotificationJpaEntity, UUID> {
+interface NotificationJpaRepository : JpaRepository<NotificationJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): NotificationJpaEntity?
+
     fun findByUserId(
-        userId: UUID,
+        userId: Long,
         pageable: Pageable,
     ): Page<NotificationJpaEntity>
 
-    fun countByUserIdAndIsReadFalse(userId: UUID): Long
+    /** read_at IS NULL = 미읽음 */
+    fun countByUserIdAndReadAtIsNull(userId: Long): Long
 
     @Modifying
-    @Query("UPDATE NotificationJpaEntity n SET n.isRead = true WHERE n.userId = :userId AND n.isRead = false")
+    @Query("UPDATE NotificationJpaEntity n SET n.readAt = :now WHERE n.userId = :userId AND n.readAt IS NULL")
     fun markAllAsRead(
-        @Param("userId") userId: UUID,
+        @Param("userId") userId: Long,
+        @Param("now") now: Instant,
     )
 }

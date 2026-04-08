@@ -7,7 +7,6 @@ import java.util.UUID
 /**
  * 디바이스 토큰 도메인 엔티티.
  * 모바일 푸시 알림 전송을 위해 사용자의 디바이스 토큰을 관리한다.
- * userId는 UUID 타입으로 auth 모듈 의존을 방지한다.
  */
 class DeviceToken(
     id: DeviceTokenId,

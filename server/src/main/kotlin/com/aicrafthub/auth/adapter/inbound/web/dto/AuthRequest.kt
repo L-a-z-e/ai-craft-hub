@@ -39,6 +39,18 @@ data class RefreshRequest(
     val refreshToken: String,
 )
 
+@Schema(description = "비밀번호 변경 요청")
+data class ChangePasswordRequest(
+    @field:Schema(description = "현재 비밀번호")
+    @field:NotBlank
+    @field:Size(max = 100)
+    val currentPassword: String,
+    @field:Schema(description = "새 비밀번호 (8~100자)", minLength = 8, maxLength = 100)
+    @field:NotBlank
+    @field:Size(min = 8, max = 100)
+    val newPassword: String,
+)
+
 @Schema(description = "프로필 수정 요청")
 data class UpdateProfileRequest(
     @field:Schema(description = "닉네임 (2~20자)", example = "newname", minLength = 2, maxLength = 20)

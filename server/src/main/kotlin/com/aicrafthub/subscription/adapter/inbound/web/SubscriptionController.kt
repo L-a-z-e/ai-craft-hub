@@ -36,13 +36,13 @@ class SubscriptionController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun subscribe(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: SubscribeRequest,
     ): ApiResponse<SubscriptionResponse> {
         val result =
             subscribeUseCase.subscribe(
                 command = SubscribeCommand(authKey = request.authKey, customerKey = request.customerKey),
-                userId = UUID.fromString(userId),
+                userId = userId,
             )
         return ApiResponse.success(SubscriptionResponse.from(result))
     }
@@ -50,27 +50,27 @@ class SubscriptionController(
     @Operation(summary = "내 구독 조회", description = "현재 사용자의 구독 상태를 조회한다")
     @GetMapping("/me")
     fun getMySubscription(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<SubscriptionResponse?> {
-        val result = getSubscriptionUseCase.getByUserId(UUID.fromString(userId))
+        val result = getSubscriptionUseCase.getByUserId(userId)
         return ApiResponse.success(result?.let { SubscriptionResponse.from(it) })
     }
 
     @Operation(summary = "구독 취소", description = "현재 기간 끝까지 접근은 유지된다")
     @DeleteMapping("/me")
     fun cancelSubscription(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<SubscriptionResponse> {
-        val result = cancelSubscriptionUseCase.cancel(UUID.fromString(userId))
+        val result = cancelSubscriptionUseCase.cancel(userId)
         return ApiResponse.success(SubscriptionResponse.from(result))
     }
 
     @Operation(summary = "구독 결제 이력 조회", description = "구독 관련 결제 이력을 조회한다")
     @GetMapping("/me/payment-logs")
     fun getPaymentLogs(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<List<SubscriptionPaymentLogResponse>> {
-        val logs = getSubscriptionUseCase.getPaymentLogs(UUID.fromString(userId))
+        val logs = getSubscriptionUseCase.getPaymentLogs(userId)
         return ApiResponse.success(logs.map { SubscriptionPaymentLogResponse.from(it) })
     }
 }

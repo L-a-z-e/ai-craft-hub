@@ -80,14 +80,15 @@ export function useNotifications(): UseNotificationsReturn {
   const markAsRead = useCallback(async (id: string) => {
     await notificationApi.markAsRead(id)
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
+      prev.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n)),
     )
     setUnreadCount((prev) => Math.max(0, prev - 1))
   }, [])
 
   const markAllAsRead = useCallback(async () => {
     await notificationApi.markAllAsRead()
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+    const now = new Date().toISOString()
+    setNotifications((prev) => prev.map((n) => ({ ...n, readAt: now })))
     setUnreadCount(0)
   }, [])
 

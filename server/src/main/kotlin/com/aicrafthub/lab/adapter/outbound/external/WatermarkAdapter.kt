@@ -1,12 +1,12 @@
 package com.aicrafthub.lab.adapter.outbound.external
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.lab.application.port.outbound.WatermarkExtractRequest
 import com.aicrafthub.lab.application.port.outbound.WatermarkExtractResult
 import com.aicrafthub.lab.application.port.outbound.WatermarkInsertRequest
 import com.aicrafthub.lab.application.port.outbound.WatermarkInsertResult
 import com.aicrafthub.lab.application.port.outbound.WatermarkPort
+import com.aicrafthub.lab.domain.model.LabErrorCode
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -41,7 +41,7 @@ class WatermarkAdapter(
                 .timeout(Duration.ofSeconds(timeoutSeconds))
                 .block()
 
-        val data = response?.data ?: throw BusinessException(ErrorCode.WATERMARK_FAILED)
+        val data = response?.data ?: throw BusinessException(LabErrorCode.WATERMARK_FAILED)
 
         return WatermarkInsertResult(
             watermarkedContent = data.watermarkedContent,
@@ -79,7 +79,7 @@ class WatermarkAdapter(
         t: Throwable,
     ): WatermarkInsertResult {
         log.error("워터마크 삽입 실패: {}", t.message)
-        throw BusinessException(ErrorCode.WATERMARK_FAILED)
+        throw BusinessException(LabErrorCode.WATERMARK_FAILED)
     }
 
     @Suppress("unused")

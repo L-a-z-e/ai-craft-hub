@@ -29,6 +29,7 @@ export interface AuthUserResponse {
 
 export type UserRole = 'USER' | 'CREATOR' | 'ADMIN'
 export type UserTier = 'FREE' | 'PRO'
+export type UserStatus = 'ACTIVE' | 'DEACTIVATED' | 'DELETED'
 
 export interface UserProfile {
   id: string
@@ -36,12 +37,14 @@ export interface UserProfile {
   nickname: string
   provider: 'EMAIL' | 'KAKAO' | 'GOOGLE'
   profileImageUrl: string | null
+  bio: string | null
   domains: string[]
   reputationScore: number
   onboardingCompleted: boolean
   emailVerified: boolean
   role: UserRole
   tier: UserTier
+  status: UserStatus
   createdAt: string
 }
 
