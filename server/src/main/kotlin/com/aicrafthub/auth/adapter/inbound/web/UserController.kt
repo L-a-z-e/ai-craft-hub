@@ -5,23 +5,29 @@ import com.aicrafthub.auth.adapter.inbound.web.dto.UpdateProfileRequest
 import com.aicrafthub.auth.adapter.inbound.web.dto.UserProfileResponse
 import com.aicrafthub.auth.application.dto.UpdateProfileCommand
 import com.aicrafthub.auth.application.port.inbound.ProfileUseCase
+import com.aicrafthub.auth.application.port.inbound.WithdrawUserUseCase
 import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
+import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 
 /**
  * 사용자 프로필 API.
@@ -34,6 +40,7 @@ import java.util.UUID
 @RequestMapping("/api/v1/users")
 class UserController(
     private val profileUseCase: ProfileUseCase,
+    private val withdrawUserUseCase: WithdrawUserUseCase,
 ) {
     @Operation(summary = "내 프로필 조회", description = "인증된 사용자의 상세 프로필을 조회한다.")
     @SecurityRequirement(name = "bearerAuth")
@@ -75,6 +82,24 @@ class UserController(
         val id = requireUserId(userId)
         val profile = profileUseCase.completeOnboarding(id)
         return ApiResponse.success(UserProfileResponse.from(profile))
+    }
+
+    @Operation(summary = "회원 탈퇴", description = "계정을 소프트 삭제한다. 30일 grace period 후 완전 삭제된다.")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses(
+        value = [
+            SwaggerApiResponse(responseCode = "204", description = "탈퇴 성공"),
+            SwaggerApiResponse(responseCode = "401", description = "인증 필요"),
+        ],
+    )
+    @DeleteMapping("/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun withdrawMe(
+        @AuthenticationPrincipal userId: UUID?,
+    ): ApiResponse<Nothing> {
+        val id = requireUserId(userId)
+        withdrawUserUseCase.withdraw(id)
+        return ApiResponse.success()
     }
 
     @Operation(summary = "공개 프로필 조회", description = "다른 사용자의 공개 프로필을 조회한다. 인증 불필요.")

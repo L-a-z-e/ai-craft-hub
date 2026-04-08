@@ -77,6 +77,23 @@ class User(
 
     fun downgradeToFree(): User = copy(tier = UserTier.FREE)
 
+    /**
+     * 회원 탈퇴 처리. status를 DELETED로 변경하고 삭제 예정 일시를 설정한다.
+     */
+    fun withdraw(gracePeriodDays: Long = WITHDRAWAL_GRACE_PERIOD_DAYS): User {
+        val now = Instant.now()
+        return copy(
+            status = UserStatus.DELETED,
+            deactivatedAt = now,
+            deletionScheduledAt = now.plus(Duration.ofDays(gracePeriodDays)),
+        )
+    }
+
+    /**
+     * 비밀번호를 변경한다.
+     */
+    fun changePassword(newHash: HashedPassword): User = copy(passwordHash = newHash)
+
     private fun copy(
         email: Email = this.email,
         nickname: Nickname = this.nickname,
@@ -123,6 +140,7 @@ class User(
     companion object {
         const val MAX_LOGIN_ATTEMPTS = 5
         val LOCK_DURATION: Duration = Duration.ofMinutes(15)
+        const val WITHDRAWAL_GRACE_PERIOD_DAYS = 30L
 
         fun createEmailUser(
             email: Email,

@@ -21,6 +21,7 @@ import com.aicrafthub.craft.application.dto.UpdateSkillMdCommand
 import com.aicrafthub.craft.application.port.inbound.ArchiveSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateVersionUseCase
+import com.aicrafthub.craft.application.port.inbound.DeleteSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.ExportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
@@ -35,6 +36,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -61,6 +63,7 @@ class SkillController(
     private val listMySkillsUseCase: ListMySkillsUseCase,
     private val publishSkillUseCase: PublishSkillUseCase,
     private val archiveSkillUseCase: ArchiveSkillUseCase,
+    private val deleteSkillUseCase: DeleteSkillUseCase,
     private val createVersionUseCase: CreateVersionUseCase,
     private val getVersionsUseCase: GetVersionsUseCase,
     private val importSkillMdUseCase: ImportSkillMdUseCase,
@@ -216,6 +219,19 @@ class SkillController(
                 authorId = userId,
             )
         return ApiResponse.success(SkillResponse.from(result))
+    }
+
+    @Operation(summary = "스킬 삭제", description = "DRAFT 상태의 스킬만 삭제 가능. PUBLISHED/ARCHIVED는 409 Conflict.")
+    @SecurityRequirement(name = "bearerAuth")
+    @SwaggerApiResponse(responseCode = "204", description = "삭제 성공")
+    @DeleteMapping("/{skillId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteSkill(
+        @AuthenticationPrincipal userId: UUID,
+        @PathVariable skillId: UUID,
+    ): ApiResponse<Nothing> {
+        deleteSkillUseCase.delete(skillId, userId)
+        return ApiResponse.success()
     }
 
     @Operation(summary = "스킬 버전 생성", description = "수동으로 버전을 증가시킨다.")

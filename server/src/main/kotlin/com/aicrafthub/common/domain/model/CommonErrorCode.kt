@@ -12,4 +12,5 @@ enum class CommonErrorCode(
     ACCESS_DENIED("CM-0005", 403, "Access denied"),
     RATE_LIMIT_EXCEEDED("CM-0006", 429, "Too many requests"),
     UNAUTHORIZED("CM-0007", 401, "Authentication required"),
+    MOBILE_API_KEY_INVALID("CM-0008", 401, "Invalid or missing mobile API key"),
 }
