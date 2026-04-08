@@ -14,22 +14,23 @@ import java.util.UUID
 class SkillReviewRepositoryAdapter(
     private val jpaRepository: SkillReviewJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val skillReviewMapper: SkillReviewMapper,
 ) : SkillReviewRepository {
     override fun save(review: SkillReview): SkillReview {
         val skillInternalId = resolveSkillInternalId(review.skillId) ?: 0L
         val reviewerInternalId = resolveUserInternalId(review.reviewerId) ?: 0L
-        val entity = SkillReviewMapper.toJpaEntity(review, skillInternalId, reviewerInternalId)
+        val entity = with(skillReviewMapper) { review.toJpaEntity(skillInternalId, reviewerInternalId) }
         val saved = jpaRepository.save(entity)
         val skillPublicId = resolveSkillPublicId(saved.skillId) ?: review.skillId
         val reviewerPublicId = resolveUserPublicId(saved.reviewerId) ?: review.reviewerId
-        return SkillReviewMapper.toDomain(saved, skillPublicId, reviewerPublicId)
+        return with(skillReviewMapper) { saved.toDomain(skillPublicId, reviewerPublicId) }
     }
 
     override fun findById(id: ReviewId): SkillReview? {
         val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return null
         val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return null
-        return SkillReviewMapper.toDomain(entity, skillPublicId, reviewerPublicId)
+        return with(skillReviewMapper) { entity.toDomain(skillPublicId, reviewerPublicId) }
     }
 
     override fun findBySkillId(
@@ -41,7 +42,7 @@ class SkillReviewRepositoryAdapter(
         val items =
             entityPage.content.mapNotNull { entity ->
                 val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
-                SkillReviewMapper.toDomain(entity, skillId, reviewerPublicId)
+                with(skillReviewMapper) { entity.toDomain(skillId, reviewerPublicId) }
             }
         return PageImpl(items, pageable, entityPage.totalElements)
     }
@@ -50,7 +51,7 @@ class SkillReviewRepositoryAdapter(
         val internalSkillId = resolveSkillInternalId(skillId) ?: return emptyList()
         return jpaRepository.findAllBySkillId(internalSkillId).mapNotNull { entity ->
             val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
-            SkillReviewMapper.toDomain(entity, skillId, reviewerPublicId)
+            with(skillReviewMapper) { entity.toDomain(skillId, reviewerPublicId) }
         }
     }
 

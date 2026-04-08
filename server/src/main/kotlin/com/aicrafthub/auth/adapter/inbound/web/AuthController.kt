@@ -15,9 +15,9 @@ import com.aicrafthub.auth.application.port.inbound.EmailLoginUseCase
 import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
 import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.inbound.RegisterUseCase
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -107,7 +107,7 @@ class AuthController(
         val refreshToken =
             cookieUtils.extractRefreshToken(request)
                 ?: body?.refreshToken
-                ?: throw BusinessException(ErrorCode.INVALID_TOKEN)
+                ?: throw BusinessException(AuthErrorCode.INVALID_TOKEN)
         val result = refreshTokenUseCase.refresh(RefreshCommand(refreshToken = refreshToken))
         setAuthCookies(response, result)
         return ApiResponse.success(AuthUserResponse.from(result, isMobileClient(request)))

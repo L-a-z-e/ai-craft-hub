@@ -15,17 +15,18 @@ import java.util.UUID
 class PurchaseRepositoryAdapter(
     private val jpaRepository: PurchaseJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val purchaseMapper: PurchaseMapper,
 ) : PurchaseRepository {
     override fun save(purchase: Purchase): Purchase {
         val buyerInternalId = resolveUserInternalId(purchase.buyerId) ?: 0L
         val skillInternalId = resolveSkillInternalId(purchase.skillId) ?: 0L
         val orderInternalId = resolveOrderInternalId(purchase.orderId.value) ?: 0L
-        val entity = purchase.toJpaEntity(buyerInternalId, skillInternalId, orderInternalId)
+        val entity = with(purchaseMapper) { purchase.toJpaEntity(buyerInternalId, skillInternalId, orderInternalId) }
         val saved = jpaRepository.save(entity)
         val buyerPublicId = resolveUserPublicId(saved.buyerId) ?: purchase.buyerId
         val skillPublicId = resolveSkillPublicId(saved.skillId) ?: purchase.skillId
         val orderPublicId = resolveOrderPublicId(saved.orderId) ?: purchase.orderId.value
-        return saved.toDomain(buyerPublicId, skillPublicId, orderPublicId)
+        return with(purchaseMapper) { saved.toDomain(buyerPublicId, skillPublicId, orderPublicId) }
     }
 
     override fun deleteByBuyerIdAndSkillId(
@@ -61,7 +62,7 @@ class PurchaseRepositoryAdapter(
                 val buyerPublicId = resolveUserPublicId(entity.buyerId) ?: return@mapNotNull null
                 val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return@mapNotNull null
                 val orderPublicId = resolveOrderPublicId(entity.orderId) ?: return@mapNotNull null
-                entity.toDomain(buyerPublicId, skillPublicId, orderPublicId)
+                with(purchaseMapper) { entity.toDomain(buyerPublicId, skillPublicId, orderPublicId) }
             }
         return PurchasePagedResult(
             items = items,

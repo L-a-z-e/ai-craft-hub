@@ -14,19 +14,20 @@ import java.util.UUID
 class PaymentOrderRepositoryAdapter(
     private val jpaRepository: PaymentOrderJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val paymentOrderMapper: PaymentOrderMapper,
 ) : PaymentOrderRepository {
     override fun save(paymentRecord: PaymentRecord): PaymentRecord {
         val orderInternalId = resolveOrderInternalId(paymentRecord.orderId) ?: 0L
-        val entity = paymentRecord.toJpaEntity(orderInternalId)
+        val entity = with(paymentOrderMapper) { paymentRecord.toJpaEntity(orderInternalId) }
         val saved = jpaRepository.save(entity)
         val orderPublicId = resolveOrderPublicId(saved.orderId) ?: paymentRecord.orderId.value
-        return saved.toDomain(orderPublicId)
+        return with(paymentOrderMapper) { saved.toDomain(orderPublicId) }
     }
 
     override fun findByOrderId(orderId: TransactionId): PaymentRecord? {
         val internalOrderId = resolveOrderInternalId(orderId) ?: return null
         val entity = jpaRepository.findByOrderId(internalOrderId) ?: return null
-        return entity.toDomain(orderId.value)
+        return with(paymentOrderMapper) { entity.toDomain(orderId.value) }
     }
 
     /** orders.public_id(UUID) → orders.id(Long) 조회 */

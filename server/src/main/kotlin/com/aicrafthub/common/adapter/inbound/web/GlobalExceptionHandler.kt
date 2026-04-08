@@ -4,6 +4,7 @@ import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.FieldError
 import com.aicrafthub.common.domain.model.BusinessException
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.common.domain.model.ErrorCode
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
@@ -49,11 +50,11 @@ class GlobalExceptionHandler(
                 )
             }
         log.warn("Validation failed: {}", details)
-        return ResponseEntity.status(ErrorCode.INVALID_INPUT.httpStatus).body(
+        return ResponseEntity.status(CommonErrorCode.INVALID_INPUT.httpStatus).body(
             ApiResponse.error(
                 ErrorResponse(
-                    code = ErrorCode.INVALID_INPUT.code,
-                    message = ErrorCode.INVALID_INPUT.message,
+                    code = CommonErrorCode.INVALID_INPUT.code,
+                    message = CommonErrorCode.INVALID_INPUT.message,
                     path = request.requestURI,
                     details = details,
                 ),
@@ -65,13 +66,13 @@ class GlobalExceptionHandler(
     fun handleNoResourceFound(
         ex: NoResourceFoundException,
         request: HttpServletRequest,
-    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(ErrorCode.RESOURCE_NOT_FOUND, request.requestURI)
+    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(CommonErrorCode.RESOURCE_NOT_FOUND, request.requestURI)
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
     fun handleMethodNotAllowed(
         ex: HttpRequestMethodNotSupportedException,
         request: HttpServletRequest,
-    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(ErrorCode.METHOD_NOT_ALLOWED, request.requestURI)
+    ): ResponseEntity<ApiResponse<Nothing>> = buildResponse(CommonErrorCode.METHOD_NOT_ALLOWED, request.requestURI)
 
     @ExceptionHandler(Exception::class)
     fun handleException(
@@ -79,7 +80,7 @@ class GlobalExceptionHandler(
         request: HttpServletRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
         log.error("Unhandled exception at {}", request.requestURI, ex)
-        return buildResponse(ErrorCode.INTERNAL_ERROR, request.requestURI)
+        return buildResponse(CommonErrorCode.INTERNAL_ERROR, request.requestURI)
     }
 
     private fun buildResponse(

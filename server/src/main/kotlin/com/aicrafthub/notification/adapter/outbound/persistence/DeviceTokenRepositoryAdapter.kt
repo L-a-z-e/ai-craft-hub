@@ -13,23 +13,24 @@ import java.util.UUID
 class DeviceTokenRepositoryAdapter(
     private val jpaRepository: DeviceTokenJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val deviceTokenMapper: DeviceTokenMapper,
 ) : DeviceTokenRepository {
     override fun save(deviceToken: DeviceToken): DeviceToken {
         val internalUserId = resolveUserInternalId(deviceToken.userId) ?: 0L
-        val entity = deviceToken.toJpaEntity(internalUserId)
+        val entity = with(deviceTokenMapper) { deviceToken.toJpaEntity(internalUserId) }
         val saved = jpaRepository.save(entity)
-        return saved.toDomain(deviceToken.userId)
+        return with(deviceTokenMapper) { saved.toDomain(deviceToken.userId) }
     }
 
     override fun findByUserId(userId: UUID): List<DeviceToken> {
         val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
-        return jpaRepository.findByUserId(internalUserId).map { it.toDomain(userId) }
+        return jpaRepository.findByUserId(internalUserId).map { with(deviceTokenMapper) { it.toDomain(userId) } }
     }
 
     override fun findByToken(token: String): DeviceToken? {
         val entity = jpaRepository.findByToken(token) ?: return null
         val userPublicId = resolveUserPublicId(entity.userId) ?: return null
-        return entity.toDomain(userPublicId)
+        return with(deviceTokenMapper) { entity.toDomain(userPublicId) }
     }
 
     override fun deleteByToken(token: String) {

@@ -2,7 +2,7 @@ package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
@@ -58,7 +58,7 @@ class ConfirmPaymentService(
         // 소유권 검증 — 결제 생성자만 승인 가능
         if (transaction.buyerId != buyerId) {
             throw BusinessException(
-                ErrorCode.ACCESS_DENIED,
+                CommonErrorCode.ACCESS_DENIED,
                 "결제 승인 권한이 없습니다: orderId=${command.orderId}",
             )
         }

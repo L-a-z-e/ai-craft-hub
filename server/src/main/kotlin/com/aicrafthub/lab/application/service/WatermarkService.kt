@@ -1,7 +1,7 @@
 package com.aicrafthub.lab.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.lab.application.dto.WatermarkVerifyResult
 import com.aicrafthub.lab.application.dto.WatermarkedContentResult
 import com.aicrafthub.lab.application.port.inbound.WatermarkUseCase
@@ -28,10 +28,10 @@ class WatermarkService(
     ): WatermarkedContentResult {
         val purchase =
             purchaseInfoPort.findById(purchaseId)
-                ?: throw BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+                ?: throw BusinessException(CommonErrorCode.RESOURCE_NOT_FOUND)
 
         if (purchase.buyerId != buyerId) {
-            throw BusinessException(ErrorCode.ACCESS_DENIED)
+            throw BusinessException(CommonErrorCode.ACCESS_DENIED)
         }
 
         val result =

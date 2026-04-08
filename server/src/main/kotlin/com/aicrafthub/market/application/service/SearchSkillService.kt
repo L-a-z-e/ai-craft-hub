@@ -2,7 +2,6 @@ package com.aicrafthub.market.application.service
 
 import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.market.application.dto.AutocompleteResult
 import com.aicrafthub.market.application.dto.MarketSkillDetailResult
 import com.aicrafthub.market.application.dto.SearchSkillCommand
@@ -10,6 +9,7 @@ import com.aicrafthub.market.application.dto.SearchSkillItemResult
 import com.aicrafthub.market.application.dto.SearchSkillResult
 import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
 import com.aicrafthub.market.application.port.outbound.SearchPort
+import com.aicrafthub.market.domain.model.MarketErrorCode
 import com.aicrafthub.market.domain.model.SearchCriteria
 import com.aicrafthub.market.domain.model.SortOption
 import org.springframework.cache.annotation.Cacheable
@@ -47,7 +47,7 @@ class SearchSkillService(
     override fun getDetail(skillId: UUID): MarketSkillDetailResult {
         val detail =
             searchPort.findPublishedById(skillId)
-                ?: throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
+                ?: throw BusinessException(MarketErrorCode.SKILL_NOT_PUBLISHED)
         return MarketSkillDetailResult.from(detail)
     }
 

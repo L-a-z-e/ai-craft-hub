@@ -15,15 +15,16 @@ import java.util.UUID
 class SettlementRepositoryAdapter(
     private val jpaRepository: SettlementJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val settlementMapper: SettlementMapper,
 ) : SettlementRepository {
     override fun save(settlement: SettlementRecord): SettlementRecord {
         val sellerInternalId = resolveUserInternalId(settlement.sellerId) ?: 0L
         val orderInternalId = resolveOrderInternalId(settlement.orderId.value) ?: 0L
-        val entity = settlement.toJpaEntity(sellerInternalId, orderInternalId)
+        val entity = with(settlementMapper) { settlement.toJpaEntity(sellerInternalId, orderInternalId) }
         val saved = jpaRepository.save(entity)
         val sellerPublicId = resolveUserPublicId(saved.sellerId) ?: settlement.sellerId
         val orderPublicId = resolveOrderPublicId(saved.orderId) ?: settlement.orderId.value
-        return saved.toDomain(sellerPublicId, orderPublicId)
+        return with(settlementMapper) { saved.toDomain(sellerPublicId, orderPublicId) }
     }
 
     override fun findBySellerId(
@@ -40,7 +41,7 @@ class SettlementRepositoryAdapter(
             pageResult.content.mapNotNull { entity ->
                 val sellerPublicId = resolveUserPublicId(entity.sellerId) ?: return@mapNotNull null
                 val orderPublicId = resolveOrderPublicId(entity.orderId) ?: return@mapNotNull null
-                entity.toDomain(sellerPublicId, orderPublicId)
+                with(settlementMapper) { entity.toDomain(sellerPublicId, orderPublicId) }
             }
         return SettlementPagedResult(
             items = items,

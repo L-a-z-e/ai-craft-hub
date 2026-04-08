@@ -20,9 +20,10 @@ class UserRepositoryAdapter(
     private val userJpaRepository: UserJpaRepository,
     private val profileJpaRepository: UserProfileJpaRepository,
     private val authStateJpaRepository: UserAuthStateJpaRepository,
+    private val userMapper: UserMapper,
 ) : UserRepository {
     override fun save(user: User): User {
-        val entitySet = user.toEntitySet()
+        val entitySet = with(userMapper) { user.toJpaEntity() }
         val savedUser =
             try {
                 userJpaRepository.save(entitySet.user)
@@ -76,7 +77,7 @@ class UserRepositoryAdapter(
             )
         val savedAuthState = authStateJpaRepository.save(authStateToSave)
 
-        return UserEntitySet(savedUser, savedProfile, savedAuthState).toDomain()
+        return with(userMapper) { UserEntitySet(savedUser, savedProfile, savedAuthState).toDomain() }
     }
 
     override fun findById(id: UserId): User? {
@@ -104,6 +105,6 @@ class UserRepositoryAdapter(
     private fun loadEntitySet(user: UserJpaEntity): User? {
         val profile = profileJpaRepository.findByUserId(user.id) ?: return null
         val authState = authStateJpaRepository.findById(user.id).orElse(null) ?: return null
-        return UserEntitySet(user, profile, authState).toDomain()
+        return with(userMapper) { UserEntitySet(user, profile, authState).toDomain() }
     }
 }

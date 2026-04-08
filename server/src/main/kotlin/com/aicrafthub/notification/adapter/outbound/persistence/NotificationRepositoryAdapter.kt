@@ -17,18 +17,19 @@ import java.util.UUID
 class NotificationRepositoryAdapter(
     private val jpaRepository: NotificationJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val notificationMapper: NotificationMapper,
 ) : NotificationRepository {
     override fun save(notification: Notification): Notification {
         val internalUserId = resolveUserInternalId(notification.userId) ?: 0L
-        val entity = notification.toJpaEntity(internalUserId)
+        val entity = with(notificationMapper) { notification.toJpaEntity(internalUserId) }
         val saved = jpaRepository.save(entity)
-        return saved.toDomain(notification.userId)
+        return with(notificationMapper) { saved.toDomain(notification.userId) }
     }
 
     override fun findById(id: NotificationId): Notification? {
         val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val userPublicId = resolveUserPublicId(entity.userId) ?: return null
-        return entity.toDomain(userPublicId)
+        return with(notificationMapper) { entity.toDomain(userPublicId) }
     }
 
     override fun findByUserId(
@@ -36,7 +37,11 @@ class NotificationRepositoryAdapter(
         pageable: Pageable,
     ): Page<Notification> {
         val internalUserId = resolveUserInternalId(userId) ?: return Page.empty(pageable)
-        return jpaRepository.findByUserId(internalUserId, pageable).map { it.toDomain(userId) }
+        return jpaRepository
+            .findByUserId(
+                internalUserId,
+                pageable,
+            ).map { with(notificationMapper) { it.toDomain(userId) } }
     }
 
     override fun countUnreadByUserId(userId: UUID): Long {

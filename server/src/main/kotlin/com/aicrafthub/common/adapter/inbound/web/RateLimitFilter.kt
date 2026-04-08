@@ -3,7 +3,7 @@ package com.aicrafthub.common.adapter.inbound.web
 import com.aicrafthub.common.adapter.config.RateLimitConfig
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import io.github.bucket4j.Bandwidth
 import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
@@ -136,7 +136,7 @@ class RateLimitFilter(
         request: HttpServletRequest,
         retryAfterSeconds: Long,
     ) {
-        val errorCode = ErrorCode.RATE_LIMIT_EXCEEDED
+        val errorCode = CommonErrorCode.RATE_LIMIT_EXCEEDED
         response.status = errorCode.httpStatus
         response.contentType = MediaType.APPLICATION_JSON_VALUE
         response.characterEncoding = "UTF-8"

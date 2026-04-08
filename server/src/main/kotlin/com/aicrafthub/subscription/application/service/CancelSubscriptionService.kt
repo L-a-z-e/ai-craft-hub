@@ -1,10 +1,10 @@
 package com.aicrafthub.subscription.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.subscription.application.dto.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.CancelSubscriptionUseCase
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionRepository
+import com.aicrafthub.subscription.domain.model.SubscriptionErrorCode
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -20,7 +20,7 @@ class CancelSubscriptionService(
     override fun cancel(userId: UUID): SubscriptionResult {
         val subscription =
             subscriptionRepository.findActiveByUserId(userId)
-                ?: throw BusinessException(ErrorCode.SUBSCRIPTION_NOT_FOUND)
+                ?: throw BusinessException(SubscriptionErrorCode.SUBSCRIPTION_NOT_FOUND)
 
         val cancelled = subscription.cancel()
         val saved = subscriptionRepository.save(cancelled)

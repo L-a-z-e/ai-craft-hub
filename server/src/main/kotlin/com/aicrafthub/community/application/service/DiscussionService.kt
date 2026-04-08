@@ -2,7 +2,6 @@ package com.aicrafthub.community.application.service
 
 import com.aicrafthub.common.domain.event.DiscussionCreatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.community.application.dto.DiscussionDetailResult
 import com.aicrafthub.community.application.dto.DiscussionSummaryResult
 import com.aicrafthub.community.application.port.inbound.DiscussionListResult
@@ -10,6 +9,7 @@ import com.aicrafthub.community.application.port.inbound.DiscussionUseCase
 import com.aicrafthub.community.application.port.outbound.CommunitySkillInfoPort
 import com.aicrafthub.community.application.port.outbound.CommunityUserInfoPort
 import com.aicrafthub.community.application.port.outbound.DiscussionRepository
+import com.aicrafthub.community.domain.model.CommunityErrorCode
 import com.aicrafthub.community.domain.model.Discussion
 import com.aicrafthub.community.domain.model.DiscussionId
 import org.springframework.context.ApplicationEventPublisher
@@ -32,7 +32,7 @@ class DiscussionService(
         content: String,
     ): DiscussionDetailResult {
         if (!skillInfoPort.existsPublished(skillId)) {
-            throw BusinessException(ErrorCode.SKILL_NOT_PUBLISHED)
+            throw BusinessException(CommunityErrorCode.SKILL_NOT_PUBLISHED)
         }
 
         val discussion = Discussion.createQuestion(skillId, authorId, title, content)
@@ -52,10 +52,10 @@ class DiscussionService(
     ): DiscussionDetailResult {
         val parent =
             discussionRepository.findById(DiscussionId(parentId))
-                ?: throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         if (!parent.isQuestion) {
-            throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
         }
 
         val reply = Discussion.createReply(skillId, authorId, DiscussionId(parentId), parent.depth, content)
@@ -106,7 +106,7 @@ class DiscussionService(
     ): DiscussionDetailResult {
         val discussion =
             discussionRepository.findById(DiscussionId(discussionId))
-                ?: throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         val replyList = discussionRepository.findRepliesByParentId(discussion.id)
         val allAuthorIds = (replyList.map { it.authorId } + discussion.authorId).toSet()
@@ -127,10 +127,10 @@ class DiscussionService(
     ): DiscussionDetailResult {
         val discussion =
             discussionRepository.findById(DiscussionId(discussionId))
-                ?: throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         if (discussion.authorId != authorId) {
-            throw BusinessException(ErrorCode.DISCUSSION_PERMISSION_DENIED)
+            throw BusinessException(CommunityErrorCode.DISCUSSION_PERMISSION_DENIED)
         }
 
         val updated = discussion.updateContent(content)
@@ -146,10 +146,10 @@ class DiscussionService(
     ) {
         val discussion =
             discussionRepository.findById(DiscussionId(discussionId))
-                ?: throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         if (discussion.authorId != authorId) {
-            throw BusinessException(ErrorCode.DISCUSSION_PERMISSION_DENIED)
+            throw BusinessException(CommunityErrorCode.DISCUSSION_PERMISSION_DENIED)
         }
 
         discussionRepository.delete(discussion.id)
@@ -161,18 +161,18 @@ class DiscussionService(
     ) {
         val discussion =
             discussionRepository.findById(DiscussionId(discussionId))
-                ?: throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         if (discussion.isQuestion) {
-            throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
+            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
         }
         if (discussion.isAccepted) {
-            throw BusinessException(ErrorCode.ANSWER_ALREADY_ACCEPTED)
+            throw BusinessException(CommunityErrorCode.ANSWER_ALREADY_ACCEPTED)
         }
 
         val skillAuthorId = skillInfoPort.getAuthorId(discussion.skillId)
         if (skillAuthorId != currentUserId) {
-            throw BusinessException(ErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT)
+            throw BusinessException(CommunityErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT)
         }
 
         val accepted = discussion.acceptAnswer()

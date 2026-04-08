@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.payment.application.dto.RefundCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.RefundUseCase
@@ -42,7 +42,7 @@ class RefundService(
         // 소유권 검증 — 결제 생성자만 환불 가능
         if (transaction.buyerId != buyerId) {
             throw BusinessException(
-                ErrorCode.ACCESS_DENIED,
+                CommonErrorCode.ACCESS_DENIED,
                 "환불 권한이 없습니다: orderId=${command.orderId}",
             )
         }

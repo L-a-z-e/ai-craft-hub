@@ -13,42 +13,43 @@ import java.util.UUID
 class SubscriptionRepositoryAdapter(
     private val jpaRepository: SubscriptionJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val subscriptionMapper: SubscriptionMapper,
 ) : SubscriptionRepository {
     override fun save(subscription: Subscription): Subscription {
         val userInternalId = resolveUserInternalId(subscription.userId) ?: 0L
-        val saved = jpaRepository.save(subscription.toJpaEntity(userInternalId))
+        val saved = jpaRepository.save(with(subscriptionMapper) { subscription.toJpaEntity(userInternalId) })
         val userPublicId = resolveUserPublicId(saved.userId) ?: subscription.userId
-        return saved.toDomain(userPublicId)
+        return with(subscriptionMapper) { saved.toDomain(userPublicId) }
     }
 
     override fun findById(id: SubscriptionId): Subscription? {
         val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val userPublicId = resolveUserPublicId(entity.userId) ?: return null
-        return entity.toDomain(userPublicId)
+        return with(subscriptionMapper) { entity.toDomain(userPublicId) }
     }
 
     override fun findByUserId(userId: UUID): Subscription? {
         val internalUserId = resolveUserInternalId(userId) ?: return null
         val entity = jpaRepository.findByUserId(internalUserId) ?: return null
-        return entity.toDomain(userId)
+        return with(subscriptionMapper) { entity.toDomain(userId) }
     }
 
     override fun findActiveByUserId(userId: UUID): Subscription? {
         val internalUserId = resolveUserInternalId(userId) ?: return null
         val entity = jpaRepository.findByUserIdAndStatus(internalUserId, SubscriptionStatus.ACTIVE.name) ?: return null
-        return entity.toDomain(userId)
+        return with(subscriptionMapper) { entity.toDomain(userId) }
     }
 
     override fun findDueForRenewal(before: Instant): List<Subscription> =
         jpaRepository.findDueForRenewal(before).mapNotNull { entity ->
             val userPublicId = resolveUserPublicId(entity.userId) ?: return@mapNotNull null
-            entity.toDomain(userPublicId)
+            with(subscriptionMapper) { entity.toDomain(userPublicId) }
         }
 
     override fun findExpiredCancelled(before: Instant): List<Subscription> =
         jpaRepository.findExpiredCancelled(before).mapNotNull { entity ->
             val userPublicId = resolveUserPublicId(entity.userId) ?: return@mapNotNull null
-            entity.toDomain(userPublicId)
+            with(subscriptionMapper) { entity.toDomain(userPublicId) }
         }
 
     /** users.public_id(UUID) → users.id(Long) 조회 */

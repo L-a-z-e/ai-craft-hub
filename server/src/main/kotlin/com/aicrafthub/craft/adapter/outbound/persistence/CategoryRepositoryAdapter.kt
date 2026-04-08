@@ -14,12 +14,15 @@ import org.springframework.stereotype.Repository
 @Repository
 class CategoryRepositoryAdapter(
     private val jpaRepository: CategoryJpaRepository,
+    private val categoryMapper: CategoryMapper,
 ) : CategoryRepository {
     override fun findAll(): List<Category> {
         val entities = findAllEntities()
         // parentId(Long) → publicId(UUID)를 메모리에서 조회
         val idToPublicId = entities.associate { it.id to CategoryId(it.publicId) }
-        return entities.map { it.toDomain(parentPublicId = it.parentId?.let { pid -> idToPublicId[pid] }) }
+        return entities.map { entity ->
+            with(categoryMapper) { entity.toDomain(parentPublicId = entity.parentId?.let { pid -> idToPublicId[pid] }) }
+        }
     }
 
     override fun findById(id: CategoryId): Category? {
@@ -28,7 +31,7 @@ class CategoryRepositoryAdapter(
             entity.parentId?.let { pid ->
                 jpaRepository.findById(pid).orElse(null)?.let { CategoryId(it.publicId) }
             }
-        return entity.toDomain(parentPublicId = parentCategoryId)
+        return with(categoryMapper) { entity.toDomain(parentPublicId = parentCategoryId) }
     }
 
     override fun findByIds(ids: Set<CategoryId>): List<Category> {
@@ -40,7 +43,16 @@ class CategoryRepositoryAdapter(
             } else {
                 emptyMap()
             }
-        return entities.map { it.toDomain(parentPublicId = it.parentId?.let { pid -> parentEntities[pid] }) }
+        return entities.map { entity ->
+            with(categoryMapper) {
+                entity.toDomain(
+                    parentPublicId =
+                        entity.parentId?.let { pid ->
+                            parentEntities[pid]
+                        },
+                )
+            }
+        }
     }
 
     /**

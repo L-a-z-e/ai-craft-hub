@@ -3,8 +3,10 @@ package com.aicrafthub.auth.adapter.config
 import com.aicrafthub.auth.adapter.inbound.web.JwtAuthenticationFilter
 import com.aicrafthub.auth.adapter.outbound.oauth2.CustomOAuth2UserService
 import com.aicrafthub.auth.adapter.outbound.oauth2.OAuth2AuthenticationSuccessHandler
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.common.domain.model.ErrorCode
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -144,12 +146,12 @@ class SecurityConfig(
 
     private fun authenticationEntryPoint() =
         AuthenticationEntryPoint { request, response, _ ->
-            writeErrorResponse(response, request, ErrorCode.UNAUTHORIZED)
+            writeErrorResponse(response, request, AuthErrorCode.UNAUTHORIZED)
         }
 
     private fun accessDeniedHandler() =
         AccessDeniedHandler { request, response, _ ->
-            writeErrorResponse(response, request, ErrorCode.ACCESS_DENIED)
+            writeErrorResponse(response, request, CommonErrorCode.ACCESS_DENIED)
         }
 
     private fun writeErrorResponse(

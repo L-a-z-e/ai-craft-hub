@@ -2,7 +2,6 @@ package com.aicrafthub.subscription.application.service
 
 import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.subscription.application.dto.SubscribeCommand
 import com.aicrafthub.subscription.application.dto.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.SubscribeUseCase
@@ -11,6 +10,7 @@ import com.aicrafthub.subscription.application.port.outbound.SubscriptionPayment
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionRepository
 import com.aicrafthub.subscription.application.port.outbound.UserTierPort
 import com.aicrafthub.subscription.domain.model.Subscription
+import com.aicrafthub.subscription.domain.model.SubscriptionErrorCode
 import com.aicrafthub.subscription.domain.model.SubscriptionPaymentLog
 import com.aicrafthub.subscription.domain.model.SubscriptionPlan
 import org.slf4j.LoggerFactory
@@ -37,13 +37,13 @@ class SubscribeService(
         // 기존 활성 구독 확인
         val existing = subscriptionRepository.findActiveByUserId(userId)
         if (existing != null) {
-            throw BusinessException(ErrorCode.SUBSCRIPTION_ALREADY_ACTIVE)
+            throw BusinessException(SubscriptionErrorCode.SUBSCRIPTION_ALREADY_ACTIVE)
         }
 
         // 빌링키 발급
         val billingKeyResult = billingPort.issueBillingKey(command.authKey, command.customerKey)
         if (!billingKeyResult.success) {
-            throw BusinessException(ErrorCode.BILLING_KEY_ISSUANCE_FAILED)
+            throw BusinessException(SubscriptionErrorCode.BILLING_KEY_ISSUANCE_FAILED)
         }
 
         // 첫 결제
@@ -58,7 +58,7 @@ class SubscribeService(
 
         // 결제 실패 시 구독 생성하지 않음
         if (!chargeResult.success) {
-            throw BusinessException(ErrorCode.BILLING_CHARGE_FAILED)
+            throw BusinessException(SubscriptionErrorCode.BILLING_CHARGE_FAILED)
         }
 
         // 결제 성공 후 구독 생성

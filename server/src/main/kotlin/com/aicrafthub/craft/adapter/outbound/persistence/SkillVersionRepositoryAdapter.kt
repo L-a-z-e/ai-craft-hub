@@ -15,18 +15,19 @@ import java.util.UUID
 class SkillVersionRepositoryAdapter(
     private val jpaRepository: SkillVersionJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val skillVersionMapper: SkillVersionMapper,
 ) : SkillVersionRepository {
     override fun save(version: SkillVersion): SkillVersion {
         val skillInternalId = resolveSkillInternalId(version.skillId.value) ?: 0L
-        val entity = version.toJpaEntity(skillInternalId)
-        return jpaRepository.save(entity).toDomain(version.skillId)
+        val entity = with(skillVersionMapper) { version.toJpaEntity(skillInternalId) }
+        return with(skillVersionMapper) { jpaRepository.save(entity).toDomain(version.skillId) }
     }
 
     override fun findBySkillId(skillId: SkillId): List<SkillVersion> {
         val internalId = resolveSkillInternalId(skillId.value) ?: return emptyList()
         return jpaRepository
             .findBySkillIdOrderByCreatedAtDesc(internalId)
-            .map { it.toDomain(skillId) }
+            .map { with(skillVersionMapper) { it.toDomain(skillId) } }
     }
 
     override fun existsBySkillIdAndVersion(

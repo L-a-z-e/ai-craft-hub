@@ -26,12 +26,13 @@ class SkillRepositoryAdapter(
     private val tagRepository: SkillTagJdbcRepository,
     private val entityManager: EntityManager,
     private val jdbcTemplate: JdbcTemplate,
+    private val skillMapper: SkillMapper,
 ) : SkillRepository {
     @Transactional
     override fun save(skill: Skill): Skill {
         val authorInternalId = resolveUserInternalId(skill.authorId) ?: 0L
         val categoryInternalId = skill.categoryId?.let { resolveCategoryInternalId(it.value) }
-        val entity = skill.toJpaEntity(authorInternalId, categoryInternalId)
+        val entity = with(skillMapper) { skill.toJpaEntity(authorInternalId, categoryInternalId) }
         val saved = jpaRepository.save(entity)
         entityManager.flush()
         tagRepository.saveTags(saved.id, skill.tags)
@@ -65,13 +66,15 @@ class SkillRepositoryAdapter(
                 )
                 qs
             }
-        return saved.toDomain(
-            authorPublicId = skill.authorId,
-            categoryPublicId = skill.categoryId?.value,
-            tags = tags,
-            stats = stats,
-            qualityScore = savedQualityScore,
-        )
+        return with(skillMapper) {
+            saved.toDomain(
+                authorPublicId = skill.authorId,
+                categoryPublicId = skill.categoryId?.value,
+                tags = tags,
+                stats = stats,
+                qualityScore = savedQualityScore,
+            )
+        }
     }
 
     override fun findById(id: SkillId): Skill? {
@@ -80,8 +83,11 @@ class SkillRepositoryAdapter(
         val authorPublicId = resolveUserPublicId(entity.authorId) ?: return null
         val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
         val stats = statsRepository.findById(entity.id).orElse(null)
-        val qualityScore = qualityScoreRepository.findById(entity.id).orElse(null)?.toQualityScore()
-        return entity.toDomain(authorPublicId, categoryPublicId, tags, stats, qualityScore)
+        val qualityScore =
+            qualityScoreRepository.findById(entity.id).orElse(null)?.let {
+                with(skillMapper) { it.toQualityScore() }
+            }
+        return with(skillMapper) { entity.toDomain(authorPublicId, categoryPublicId, tags, stats, qualityScore) }
     }
 
     override fun findByIdAndAuthorId(
@@ -93,8 +99,11 @@ class SkillRepositoryAdapter(
         val tags = tagRepository.findTagsBySkillId(entity.id)
         val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
         val stats = statsRepository.findById(entity.id).orElse(null)
-        val qualityScore = qualityScoreRepository.findById(entity.id).orElse(null)?.toQualityScore()
-        return entity.toDomain(authorId, categoryPublicId, tags, stats, qualityScore)
+        val qualityScore =
+            qualityScoreRepository.findById(entity.id).orElse(null)?.let {
+                with(skillMapper) { it.toQualityScore() }
+            }
+        return with(skillMapper) { entity.toDomain(authorId, categoryPublicId, tags, stats, qualityScore) }
     }
 
     override fun findByAuthorId(
@@ -129,8 +138,10 @@ class SkillRepositoryAdapter(
             pageResult.content.map { entity ->
                 val tags = tagRepository.findTagsBySkillId(entity.id)
                 val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
-                val qualityScore = qualityScoreMap[entity.id]?.toQualityScore()
-                entity.toDomain(authorId, categoryPublicId, tags, statsMap[entity.id], qualityScore)
+                val qualityScore = qualityScoreMap[entity.id]?.let { with(skillMapper) { it.toQualityScore() } }
+                with(
+                    skillMapper,
+                ) { entity.toDomain(authorId, categoryPublicId, tags, statsMap[entity.id], qualityScore) }
             }
         return PagedResult(
             items = items,

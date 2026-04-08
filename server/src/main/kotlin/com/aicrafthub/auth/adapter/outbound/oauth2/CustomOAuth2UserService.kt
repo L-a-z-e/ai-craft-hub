@@ -2,8 +2,8 @@ package com.aicrafthub.auth.adapter.outbound.oauth2
 
 import com.aicrafthub.auth.application.dto.SocialLoginCommand
 import com.aicrafthub.auth.application.port.inbound.SocialLoginUseCase
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.core.user.OAuth2User
@@ -23,7 +23,7 @@ class CustomOAuth2UserService(
 
         val extractor =
             extractors.find { it.supports(registrationId) }
-                ?: throw BusinessException(ErrorCode.INVALID_PROVIDER, "지원하지 않는 OAuth2 제공자: $registrationId")
+                ?: throw BusinessException(AuthErrorCode.INVALID_PROVIDER, "지원하지 않는 OAuth2 제공자: $registrationId")
 
         val userInfo = extractor.extract(oauth2User.attributes)
 

@@ -15,29 +15,30 @@ import java.util.UUID
 class OrderRepositoryAdapter(
     private val jpaRepository: OrderJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val orderMapper: OrderMapper,
 ) : OrderRepository {
     override fun save(transaction: Transaction): Transaction {
         val buyerInternalId = resolveUserInternalId(transaction.buyerId) ?: 0L
         val skillInternalId = resolveSkillInternalId(transaction.skillId) ?: 0L
-        val entity = transaction.toJpaEntity(buyerInternalId, skillInternalId)
+        val entity = with(orderMapper) { transaction.toJpaEntity(buyerInternalId, skillInternalId) }
         val saved = jpaRepository.save(entity)
         val buyerPublicId = resolveUserPublicId(saved.buyerId) ?: transaction.buyerId
         val skillPublicId = resolveSkillPublicId(saved.skillId) ?: transaction.skillId
-        return saved.toDomain(buyerPublicId, skillPublicId)
+        return with(orderMapper) { saved.toDomain(buyerPublicId, skillPublicId) }
     }
 
     override fun findById(id: TransactionId): Transaction? {
         val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val buyerPublicId = resolveUserPublicId(entity.buyerId) ?: return null
         val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return null
-        return entity.toDomain(buyerPublicId, skillPublicId)
+        return with(orderMapper) { entity.toDomain(buyerPublicId, skillPublicId) }
     }
 
     override fun findByOrderId(orderId: OrderId): Transaction? {
         val entity = jpaRepository.findByPgOrderId(orderId.value) ?: return null
         val buyerPublicId = resolveUserPublicId(entity.buyerId) ?: return null
         val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return null
-        return entity.toDomain(buyerPublicId, skillPublicId)
+        return with(orderMapper) { entity.toDomain(buyerPublicId, skillPublicId) }
     }
 
     /** users.public_id(UUID) → users.id(Long) 조회 */

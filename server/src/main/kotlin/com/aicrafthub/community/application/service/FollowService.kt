@@ -2,13 +2,13 @@ package com.aicrafthub.community.application.service
 
 import com.aicrafthub.common.domain.event.UserFollowedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.community.application.dto.FollowStatusResult
 import com.aicrafthub.community.application.dto.FollowUserResult
 import com.aicrafthub.community.application.port.inbound.FollowPageResult
 import com.aicrafthub.community.application.port.inbound.FollowUseCase
 import com.aicrafthub.community.application.port.outbound.CommunityUserInfoPort
 import com.aicrafthub.community.application.port.outbound.FollowRepository
+import com.aicrafthub.community.domain.model.CommunityErrorCode
 import com.aicrafthub.community.domain.model.Follow
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
@@ -27,13 +27,13 @@ class FollowService(
         followingId: UUID,
     ) {
         if (followerId == followingId) {
-            throw BusinessException(ErrorCode.SELF_FOLLOW_NOT_ALLOWED)
+            throw BusinessException(CommunityErrorCode.SELF_FOLLOW_NOT_ALLOWED)
         }
         if (!userInfoPort.existsById(followingId)) {
-            throw BusinessException(ErrorCode.USER_NOT_FOUND)
+            throw BusinessException(CommunityErrorCode.USER_NOT_FOUND)
         }
         if (followRepository.exists(followerId, followingId)) {
-            throw BusinessException(ErrorCode.ALREADY_FOLLOWING)
+            throw BusinessException(CommunityErrorCode.ALREADY_FOLLOWING)
         }
 
         val follow = Follow.create(followerId, followingId)
@@ -54,7 +54,7 @@ class FollowService(
         followingId: UUID,
     ) {
         if (!followRepository.exists(followerId, followingId)) {
-            throw BusinessException(ErrorCode.NOT_FOLLOWING)
+            throw BusinessException(CommunityErrorCode.NOT_FOLLOWING)
         }
         followRepository.delete(followerId, followingId)
     }

@@ -5,10 +5,10 @@ import com.aicrafthub.auth.adapter.inbound.web.dto.UpdateProfileRequest
 import com.aicrafthub.auth.adapter.inbound.web.dto.UserProfileResponse
 import com.aicrafthub.auth.application.dto.UpdateProfileCommand
 import com.aicrafthub.auth.application.port.inbound.ProfileUseCase
+import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -88,5 +88,5 @@ class UserController(
 
     private fun requireUserId(userId: UUID?): UserId =
         userId?.let { UserId(it) }
-            ?: throw BusinessException(ErrorCode.UNAUTHORIZED)
+            ?: throw BusinessException(AuthErrorCode.UNAUTHORIZED)
 }

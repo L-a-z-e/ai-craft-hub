@@ -3,7 +3,7 @@ package com.aicrafthub.review.adapter.inbound.web
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.ErrorCode
+import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.review.adapter.inbound.web.dto.CreateReviewRequest
 import com.aicrafthub.review.adapter.inbound.web.dto.UpdateReviewRequest
 import com.aicrafthub.review.application.dto.CreateReviewCommand
@@ -118,5 +118,5 @@ class ReviewController(
         return ApiResponse.success()
     }
 
-    private fun requireUserId(userId: UUID?): UUID = userId ?: throw BusinessException(ErrorCode.UNAUTHORIZED)
+    private fun requireUserId(userId: UUID?): UUID = userId ?: throw BusinessException(CommonErrorCode.UNAUTHORIZED)
 }

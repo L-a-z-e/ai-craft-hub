@@ -15,25 +15,26 @@ import java.util.UUID
 class SkillComponentRepositoryAdapter(
     private val jpaRepository: SkillComponentJpaRepository,
     private val jdbcTemplate: JdbcTemplate,
+    private val skillComponentMapper: SkillComponentMapper,
 ) : SkillComponentRepository {
     override fun save(component: SkillComponent): SkillComponent {
         val skillInternalId = resolveSkillInternalId(component.skillId.value) ?: 0L
-        val entity = component.toJpaEntity(skillInternalId)
+        val entity = with(skillComponentMapper) { component.toJpaEntity(skillInternalId) }
         val saved = jpaRepository.save(entity)
-        return saved.toDomain(component.skillId)
+        return with(skillComponentMapper) { saved.toDomain(component.skillId) }
     }
 
     override fun findBySkillId(skillId: SkillId): List<SkillComponent> {
         val internalId = resolveSkillInternalId(skillId.value) ?: return emptyList()
         return jpaRepository
             .findBySkillIdOrderByOrderIndex(internalId)
-            .map { it.toDomain(skillId) }
+            .map { with(skillComponentMapper) { it.toDomain(skillId) } }
     }
 
     override fun findById(id: SkillComponentId): SkillComponent? {
         val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return null
-        return entity.toDomain(skillPublicId)
+        return with(skillComponentMapper) { entity.toDomain(skillPublicId) }
     }
 
     override fun deleteById(id: SkillComponentId) {
