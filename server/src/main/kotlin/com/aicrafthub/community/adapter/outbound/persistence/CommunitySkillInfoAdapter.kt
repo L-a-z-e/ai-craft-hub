@@ -15,15 +15,19 @@ class CommunitySkillInfoAdapter(
     override fun getAuthorId(skillId: UUID): UUID? =
         jdbcTemplate
             .query(
-                "SELECT author_id FROM skills WHERE id = ?",
-                { rs, _ -> rs.getObject("author_id", UUID::class.java) },
+                """
+                SELECT u.public_id FROM skills s
+                JOIN users u ON u.id = s.author_id
+                WHERE s.public_id = ?
+                """.trimIndent(),
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 skillId,
             ).firstOrNull()
 
     override fun existsPublished(skillId: UUID): Boolean {
         val count =
             jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM skills WHERE id = ? AND status = 'PUBLISHED'",
+                "SELECT COUNT(*) FROM skills WHERE public_id = ? AND status = 'PUBLISHED'",
                 Long::class.java,
                 skillId,
             ) ?: 0L
@@ -36,7 +40,9 @@ class CommunitySkillInfoAdapter(
         page: Int,
         size: Int,
     ): FeedResult {
-        val followSubquery = "SELECT following_id FROM follows WHERE follower_id = ?"
+        // follows.follower_id/following_id는 Long FK
+        val followSubquery =
+            "SELECT following_id FROM follows WHERE follower_id = (SELECT id FROM users WHERE public_id = ?)"
 
         val countSql =
             "SELECT COUNT(*) FROM skills WHERE author_id IN ($followSubquery) AND status = 'PUBLISHED'"
@@ -47,7 +53,7 @@ class CommunitySkillInfoAdapter(
 
         val dataSql =
             """
-            SELECT s.id, s.title, s.description, s.author_id, u.nickname AS author_nickname,
+            SELECT s.public_id, s.title, s.description, u.public_id AS author_public_id, u.nickname AS author_nickname,
                    c.name AS category_name, s.avg_rating, s.review_count, s.download_count,
                    s.thumbnail_url, s.created_at,
                    ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) AS tags
@@ -56,7 +62,7 @@ class CommunitySkillInfoAdapter(
             LEFT JOIN categories c ON c.id = s.category_id
             LEFT JOIN skill_tags st ON st.skill_id = s.id
             WHERE s.author_id IN ($followSubquery) AND s.status = 'PUBLISHED'
-            GROUP BY s.id, u.nickname, c.name
+            GROUP BY s.public_id, s.title, s.description, u.public_id, u.nickname, c.name, s.avg_rating, s.review_count, s.download_count, s.thumbnail_url, s.created_at
             ORDER BY s.created_at DESC
             LIMIT ? OFFSET ?
             """.trimIndent()
@@ -66,10 +72,10 @@ class CommunitySkillInfoAdapter(
                 val tagsArray = rs.getArray("tags")
                 val tags = (tagsArray?.array as? Array<String>)?.toList() ?: emptyList()
                 FeedSkillInfo(
-                    id = rs.getObject("id", UUID::class.java),
+                    id = rs.getObject("public_id", UUID::class.java),
                     title = rs.getString("title"),
                     description = rs.getString("description"),
-                    authorId = rs.getObject("author_id", UUID::class.java),
+                    authorId = rs.getObject("author_public_id", UUID::class.java),
                     authorNickname = rs.getString("author_nickname"),
                     categoryName = rs.getString("category_name"),
                     tags = tags,
@@ -79,7 +85,7 @@ class CommunitySkillInfoAdapter(
                     thumbnailUrl = rs.getString("thumbnail_url"),
                     createdAt = rs.getTimestamp("created_at").toInstant(),
                 )
-            }, userId, size, page * size)
+            }, userId, userId, size, page * size)
 
         return FeedResult(items = items, totalElements = totalElements)
     }

@@ -8,6 +8,7 @@ import java.time.Instant
  */
 class Category(
     id: CategoryId,
+    val internalId: Long = 0L,
     val name: String,
     val slug: String,
     val description: String? = null,

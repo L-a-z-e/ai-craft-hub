@@ -7,10 +7,10 @@ import java.util.UUID
 /**
  * 결제 트랜잭션 애그리거트 루트.
  * 불변 객체로 상태 변경 시 새 인스턴스를 반환한다.
- * buyerId, skillId는 UUID 타입으로 다른 모듈 의존을 방지한다.
  */
 class Transaction(
     id: TransactionId,
+    val internalId: Long = 0L,
     val buyerId: UUID,
     val skillId: UUID,
     val orderId: OrderId,
@@ -64,6 +64,7 @@ class Transaction(
     private fun copy(status: PaymentStatus = this.status): Transaction =
         Transaction(
             id = id,
+            internalId = internalId,
             buyerId = buyerId,
             skillId = skillId,
             orderId = orderId,

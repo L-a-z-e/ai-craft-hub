@@ -12,8 +12,8 @@ data class SubscriptionResponse(
     val userId: String,
     @Schema(description = "구독 상태", example = "ACTIVE")
     val status: String,
-    @Schema(description = "구독 플랜", example = "PRO")
-    val plan: String,
+    @Schema(description = "구독 플랜 유형", example = "PRO")
+    val planType: String,
     @Schema(description = "현재 기간 시작")
     val currentPeriodStart: String,
     @Schema(description = "현재 기간 종료")
@@ -29,7 +29,7 @@ data class SubscriptionResponse(
                 id = result.id.toString(),
                 userId = result.userId.toString(),
                 status = result.status.name,
-                plan = result.plan,
+                planType = result.planType,
                 currentPeriodStart = result.currentPeriodStart.toString(),
                 currentPeriodEnd = result.currentPeriodEnd.toString(),
                 cancelledAt = result.cancelledAt?.toString(),
@@ -42,8 +42,8 @@ data class SubscriptionResponse(
 data class SubscriptionPaymentLogResponse(
     @Schema(description = "로그 ID")
     val id: String,
-    @Schema(description = "주문 ID")
-    val orderId: String,
+    @Schema(description = "PG 주문 ID")
+    val pgOrderId: String,
     @Schema(description = "결제 금액")
     val amount: Long,
     @Schema(description = "결제 상태", example = "SUCCESS")
@@ -59,7 +59,7 @@ data class SubscriptionPaymentLogResponse(
         fun from(log: SubscriptionPaymentLog): SubscriptionPaymentLogResponse =
             SubscriptionPaymentLogResponse(
                 id = log.id.toString(),
-                orderId = log.orderId,
+                pgOrderId = log.pgOrderId,
                 amount = log.amount.toLong(),
                 status = log.status.name,
                 paymentKey = log.paymentKey,

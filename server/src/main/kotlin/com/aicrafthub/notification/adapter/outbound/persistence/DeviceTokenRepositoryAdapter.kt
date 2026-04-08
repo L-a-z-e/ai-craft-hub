@@ -2,6 +2,7 @@ package com.aicrafthub.notification.adapter.outbound.persistence
 
 import com.aicrafthub.notification.application.port.outbound.DeviceTokenRepository
 import com.aicrafthub.notification.domain.model.DeviceToken
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
@@ -11,22 +12,25 @@ import java.util.UUID
 @Repository
 class DeviceTokenRepositoryAdapter(
     private val jpaRepository: DeviceTokenJpaRepository,
+    private val jdbcTemplate: JdbcTemplate,
 ) : DeviceTokenRepository {
     override fun save(deviceToken: DeviceToken): DeviceToken {
-        val entity = deviceToken.toJpaEntity()
+        val internalUserId = resolveUserInternalId(deviceToken.userId) ?: 0L
+        val entity = deviceToken.toJpaEntity(internalUserId)
         val saved = jpaRepository.save(entity)
-        return saved.toDomain()
+        return saved.toDomain(deviceToken.userId)
     }
 
-    override fun findByUserId(userId: UUID): List<DeviceToken> =
-        jpaRepository
-            .findByUserId(userId)
-            .map { it.toDomain() }
+    override fun findByUserId(userId: UUID): List<DeviceToken> {
+        val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
+        return jpaRepository.findByUserId(internalUserId).map { it.toDomain(userId) }
+    }
 
-    override fun findByToken(token: String): DeviceToken? =
-        jpaRepository
-            .findByToken(token)
-            ?.toDomain()
+    override fun findByToken(token: String): DeviceToken? {
+        val entity = jpaRepository.findByToken(token) ?: return null
+        val userPublicId = resolveUserPublicId(entity.userId) ?: return null
+        return entity.toDomain(userPublicId)
+    }
 
     override fun deleteByToken(token: String) {
         jpaRepository.deleteByToken(token)
@@ -36,6 +40,25 @@ class DeviceTokenRepositoryAdapter(
         userId: UUID,
         token: String,
     ) {
-        jpaRepository.deleteByUserIdAndToken(userId, token)
+        val internalUserId = resolveUserInternalId(userId) ?: return
+        jpaRepository.deleteByUserIdAndToken(internalUserId, token)
     }
+
+    /** users.public_id(UUID) → users.id(Long) 조회 */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
+
+    /** users.id(Long) → users.public_id(UUID) 조회 */
+    private fun resolveUserPublicId(userInternalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM users WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                userInternalId,
+            ).firstOrNull()
 }

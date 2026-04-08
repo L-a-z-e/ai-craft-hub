@@ -9,6 +9,7 @@ import java.util.UUID
  */
 class SkillReport(
     id: ReportId,
+    val internalId: Long = 0L,
     val reporterId: UUID,
     val skillId: UUID,
     val reason: ReportReason,

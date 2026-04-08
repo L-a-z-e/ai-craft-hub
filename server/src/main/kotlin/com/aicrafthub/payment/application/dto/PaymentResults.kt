@@ -68,11 +68,12 @@ data class PurchaseResult(
  * 정산 기록 결과.
  */
 data class SettlementResult(
-    val id: UUID,
+    val id: Long,
     val sellerId: UUID,
-    val grossAmount: BigDecimal,
+    val sellAmount: BigDecimal,
     val feeAmount: BigDecimal,
     val netAmount: BigDecimal,
+    val currency: String,
     val status: String,
     val settledAt: Instant?,
     val createdAt: Instant,
@@ -85,9 +86,10 @@ data class SettlementResult(
             SettlementResult(
                 id = settlement.id.value,
                 sellerId = settlement.sellerId,
-                grossAmount = settlement.grossAmount.value,
+                sellAmount = settlement.sellAmount.value,
                 feeAmount = settlement.feeAmount.value,
                 netAmount = settlement.netAmount.value,
+                currency = settlement.currency,
                 status = settlement.status.name,
                 settledAt = settlement.settledAt,
                 createdAt = settlement.createdAt,

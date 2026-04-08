@@ -11,19 +11,29 @@ import java.util.UUID
 class LabPurchaseInfoAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : LabPurchaseInfoPort {
+    private val selectSql =
+        """
+        SELECT p.public_id, u.public_id AS buyer_public_id, s.public_id AS skill_public_id,
+               p.watermark_hash, p.purchased_at
+        FROM purchases p
+        JOIN users u ON u.id = p.buyer_id
+        JOIN skills s ON s.id = p.skill_id
+        """.trimIndent()
+
+    private fun mapRow(rs: java.sql.ResultSet): LabPurchaseInfo =
+        LabPurchaseInfo(
+            id = rs.getObject("public_id", UUID::class.java),
+            buyerId = rs.getObject("buyer_public_id", UUID::class.java),
+            skillId = rs.getObject("skill_public_id", UUID::class.java),
+            watermarkHash = rs.getString("watermark_hash"),
+            purchasedAt = rs.getTimestamp("purchased_at").toInstant(),
+        )
+
     override fun findById(purchaseId: UUID): LabPurchaseInfo? =
         jdbcTemplate
             .query(
-                "SELECT id, buyer_id, skill_id, watermark_hash, purchased_at FROM purchases WHERE id = ?",
-                { rs, _ ->
-                    LabPurchaseInfo(
-                        id = rs.getObject("id", UUID::class.java),
-                        buyerId = rs.getObject("buyer_id", UUID::class.java),
-                        skillId = rs.getObject("skill_id", UUID::class.java),
-                        watermarkHash = rs.getString("watermark_hash"),
-                        purchasedAt = rs.getTimestamp("purchased_at").toInstant(),
-                    )
-                },
+                "$selectSql WHERE p.public_id = ?",
+                { rs, _ -> mapRow(rs) },
                 purchaseId,
             ).firstOrNull()
 
@@ -33,16 +43,8 @@ class LabPurchaseInfoAdapter(
     ): LabPurchaseInfo? =
         jdbcTemplate
             .query(
-                "SELECT id, buyer_id, skill_id, watermark_hash, purchased_at FROM purchases WHERE buyer_id = ? AND skill_id = ?",
-                { rs, _ ->
-                    LabPurchaseInfo(
-                        id = rs.getObject("id", UUID::class.java),
-                        buyerId = rs.getObject("buyer_id", UUID::class.java),
-                        skillId = rs.getObject("skill_id", UUID::class.java),
-                        watermarkHash = rs.getString("watermark_hash"),
-                        purchasedAt = rs.getTimestamp("purchased_at").toInstant(),
-                    )
-                },
+                "$selectSql WHERE u.public_id = ? AND s.public_id = ?",
+                { rs, _ -> mapRow(rs) },
                 buyerId,
                 skillId,
             ).firstOrNull()
@@ -52,7 +54,7 @@ class LabPurchaseInfoAdapter(
         watermarkHash: String,
     ) {
         jdbcTemplate.update(
-            "UPDATE purchases SET watermark_hash = ?, updated_at = NOW() WHERE id = ?",
+            "UPDATE purchases SET watermark_hash = ?, updated_at = NOW() WHERE public_id = ?",
             watermarkHash,
             purchaseId,
         )
@@ -61,22 +63,14 @@ class LabPurchaseInfoAdapter(
     override fun findByWatermarkHash(watermarkHash: String): LabPurchaseInfo? =
         jdbcTemplate
             .query(
-                "SELECT id, buyer_id, skill_id, watermark_hash, purchased_at FROM purchases WHERE watermark_hash = ?",
-                { rs, _ ->
-                    LabPurchaseInfo(
-                        id = rs.getObject("id", UUID::class.java),
-                        buyerId = rs.getObject("buyer_id", UUID::class.java),
-                        skillId = rs.getObject("skill_id", UUID::class.java),
-                        watermarkHash = rs.getString("watermark_hash"),
-                        purchasedAt = rs.getTimestamp("purchased_at").toInstant(),
-                    )
-                },
+                "$selectSql WHERE p.watermark_hash = ?",
+                { rs, _ -> mapRow(rs) },
                 watermarkHash,
             ).firstOrNull()
 
     override fun countBySkillId(skillId: UUID): Long =
         jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM purchases WHERE skill_id = ?",
+            "SELECT COUNT(*) FROM purchases p JOIN skills s ON s.id = p.skill_id WHERE s.public_id = ?",
             Long::class.java,
             skillId,
         ) ?: 0L

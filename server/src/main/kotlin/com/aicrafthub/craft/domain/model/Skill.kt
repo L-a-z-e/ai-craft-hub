@@ -8,10 +8,10 @@ import java.util.UUID
 /**
  * 스킬 애그리거트 루트.
  * 불변 객체로 상태 변경 시 새 인스턴스를 반환한다.
- * authorId는 UUID 타입으로 auth 모듈 의존을 방지한다.
  */
 class Skill(
     id: SkillId,
+    val internalId: Long = 0L,
     val authorId: UUID,
     val title: String,
     val description: String,
@@ -111,6 +111,7 @@ class Skill(
     ): Skill =
         Skill(
             id = id,
+            internalId = internalId,
             authorId = authorId,
             title = title,
             description = description,

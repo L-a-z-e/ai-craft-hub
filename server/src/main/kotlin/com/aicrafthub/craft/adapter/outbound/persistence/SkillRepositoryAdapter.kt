@@ -8,40 +8,93 @@ import com.aicrafthub.craft.domain.model.SkillStatus
 import jakarta.persistence.EntityManager
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.util.UUID
 
 /**
  * 스킬 저장소 Adapter. SkillRepository 포트를 구현한다.
+ * V39 이후: skill_stats 테이블을 함께 저장/조회한다.
  */
 @Repository
 class SkillRepositoryAdapter(
     private val jpaRepository: SkillJpaRepository,
+    private val statsRepository: SkillStatsJpaRepository,
+    private val qualityScoreRepository: SkillQualityScoreJpaRepository,
     private val tagRepository: SkillTagJdbcRepository,
     private val entityManager: EntityManager,
+    private val jdbcTemplate: JdbcTemplate,
 ) : SkillRepository {
+    @Transactional
     override fun save(skill: Skill): Skill {
-        val entity = skill.toJpaEntity()
+        val authorInternalId = resolveUserInternalId(skill.authorId) ?: 0L
+        val categoryInternalId = skill.categoryId?.let { resolveCategoryInternalId(it.value) }
+        val entity = skill.toJpaEntity(authorInternalId, categoryInternalId)
         val saved = jpaRepository.save(entity)
         entityManager.flush()
         tagRepository.saveTags(saved.id, skill.tags)
         val tags = tagRepository.findTagsBySkillId(saved.id)
-        return saved.toDomain(tags)
+        // skill_stats 신규 생성 여부 판단 — 기존 stats가 없으면 isNew=true
+        val existingStats = statsRepository.findById(saved.id).orElse(null)
+        val stats =
+            statsRepository.save(
+                SkillStatsJpaEntity(
+                    skillId = saved.id,
+                    avgRating = existingStats?.avgRating ?: BigDecimal.ZERO,
+                    reviewCount = existingStats?.reviewCount ?: 0,
+                    downloadCount = existingStats?.downloadCount ?: 0,
+                    viewCount = existingStats?.viewCount ?: 0,
+                    isNew = existingStats == null,
+                ),
+            )
+        // skill_quality_scores 저장 (도메인 모델에 qualityScore가 있는 경우)
+        val savedQualityScore =
+            skill.qualityScore?.let { qs ->
+                val existingQs = qualityScoreRepository.findById(saved.id).orElse(null)
+                qualityScoreRepository.save(
+                    SkillQualityScoreJpaEntity(
+                        skillId = saved.id,
+                        overallScore = qs.score.toBigDecimal(),
+                        completeness = qs.breakdown["completeness"]?.toBigDecimal(),
+                        structure = qs.breakdown["structure"]?.toBigDecimal(),
+                        clarity = qs.breakdown["clarity"]?.toBigDecimal(),
+                        isNew = existingQs == null,
+                    ),
+                )
+                qs
+            }
+        return saved.toDomain(
+            authorPublicId = skill.authorId,
+            categoryPublicId = skill.categoryId?.value,
+            tags = tags,
+            stats = stats,
+            qualityScore = savedQualityScore,
+        )
     }
 
     override fun findById(id: SkillId): Skill? {
-        val entity = jpaRepository.findById(id.value).orElse(null) ?: return null
+        val entity = jpaRepository.findByPublicId(id.value) ?: return null
         val tags = tagRepository.findTagsBySkillId(entity.id)
-        return entity.toDomain(tags)
+        val authorPublicId = resolveUserPublicId(entity.authorId) ?: return null
+        val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
+        val stats = statsRepository.findById(entity.id).orElse(null)
+        val qualityScore = qualityScoreRepository.findById(entity.id).orElse(null)?.toQualityScore()
+        return entity.toDomain(authorPublicId, categoryPublicId, tags, stats, qualityScore)
     }
 
     override fun findByIdAndAuthorId(
         id: SkillId,
         authorId: UUID,
     ): Skill? {
-        val entity = jpaRepository.findByIdAndAuthorId(id.value, authorId) ?: return null
+        val authorInternalId = resolveUserInternalId(authorId) ?: return null
+        val entity = jpaRepository.findByPublicIdAndAuthorId(id.value, authorInternalId) ?: return null
         val tags = tagRepository.findTagsBySkillId(entity.id)
-        return entity.toDomain(tags)
+        val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
+        val stats = statsRepository.findById(entity.id).orElse(null)
+        val qualityScore = qualityScoreRepository.findById(entity.id).orElse(null)?.toQualityScore()
+        return entity.toDomain(authorId, categoryPublicId, tags, stats, qualityScore)
     }
 
     override fun findByAuthorId(
@@ -50,17 +103,34 @@ class SkillRepositoryAdapter(
         page: Int,
         size: Int,
     ): PagedResult<Skill> {
+        val authorInternalId = resolveUserInternalId(authorId) ?: return PagedResult(emptyList(), 0L, 0)
         val pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))
         val pageResult =
             if (status != null) {
-                jpaRepository.findByAuthorIdAndStatus(authorId, status.name, pageable)
+                jpaRepository.findByAuthorIdAndStatus(authorInternalId, status.name, pageable)
             } else {
-                jpaRepository.findByAuthorId(authorId, pageable)
+                jpaRepository.findByAuthorId(authorInternalId, pageable)
+            }
+        // N+1 방지: 목록 내 skill_id를 모아 IN 쿼리로 일괄 조회
+        val skillIds = pageResult.content.map { it.id }.toSet()
+        val statsMap =
+            if (skillIds.isEmpty()) {
+                emptyMap()
+            } else {
+                statsRepository.findAllById(skillIds).associateBy { it.skillId }
+            }
+        val qualityScoreMap =
+            if (skillIds.isEmpty()) {
+                emptyMap()
+            } else {
+                qualityScoreRepository.findAllById(skillIds).associateBy { it.skillId }
             }
         val items =
             pageResult.content.map { entity ->
                 val tags = tagRepository.findTagsBySkillId(entity.id)
-                entity.toDomain(tags)
+                val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
+                val qualityScore = qualityScoreMap[entity.id]?.toQualityScore()
+                entity.toDomain(authorId, categoryPublicId, tags, statsMap[entity.id], qualityScore)
             }
         return PagedResult(
             items = items,
@@ -70,7 +140,46 @@ class SkillRepositoryAdapter(
     }
 
     override fun delete(id: SkillId) {
-        tagRepository.deleteBySkillId(id.value)
-        jpaRepository.deleteById(id.value)
+        val entity = jpaRepository.findByPublicId(id.value) ?: return
+        tagRepository.deleteBySkillId(entity.id)
+        statsRepository.deleteById(entity.id)
+        qualityScoreRepository.deleteById(entity.id)
+        jpaRepository.deleteById(entity.id)
     }
+
+    /** users.public_id(UUID) → users.id(Long) */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
+
+    /** users.id(Long) → users.public_id(UUID) */
+    private fun resolveUserPublicId(userInternalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM users WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                userInternalId,
+            ).firstOrNull()
+
+    /** categories.public_id(UUID) → categories.id(Long) */
+    private fun resolveCategoryInternalId(publicId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM categories WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                publicId,
+            ).firstOrNull()
+
+    /** categories.id(Long) → categories.public_id(UUID) */
+    private fun resolveCategoryPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM categories WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
 }

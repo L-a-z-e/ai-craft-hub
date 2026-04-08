@@ -4,37 +4,102 @@ import com.aicrafthub.review.application.port.outbound.SkillReviewRepository
 import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
 class SkillReviewRepositoryAdapter(
     private val jpaRepository: SkillReviewJpaRepository,
+    private val jdbcTemplate: JdbcTemplate,
 ) : SkillReviewRepository {
     override fun save(review: SkillReview): SkillReview {
-        val entity = SkillReviewMapper.toJpaEntity(review)
+        val skillInternalId = resolveSkillInternalId(review.skillId) ?: 0L
+        val reviewerInternalId = resolveUserInternalId(review.reviewerId) ?: 0L
+        val entity = SkillReviewMapper.toJpaEntity(review, skillInternalId, reviewerInternalId)
         val saved = jpaRepository.save(entity)
-        return SkillReviewMapper.toDomain(saved)
+        val skillPublicId = resolveSkillPublicId(saved.skillId) ?: review.skillId
+        val reviewerPublicId = resolveUserPublicId(saved.reviewerId) ?: review.reviewerId
+        return SkillReviewMapper.toDomain(saved, skillPublicId, reviewerPublicId)
     }
 
-    override fun findById(id: ReviewId): SkillReview? =
-        jpaRepository.findById(id.value).orElse(null)?.let { SkillReviewMapper.toDomain(it) }
+    override fun findById(id: ReviewId): SkillReview? {
+        val entity = jpaRepository.findByPublicId(id.value) ?: return null
+        val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return null
+        val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return null
+        return SkillReviewMapper.toDomain(entity, skillPublicId, reviewerPublicId)
+    }
 
     override fun findBySkillId(
         skillId: UUID,
         pageable: Pageable,
-    ): Page<SkillReview> = jpaRepository.findBySkillId(skillId, pageable).map { SkillReviewMapper.toDomain(it) }
+    ): Page<SkillReview> {
+        val internalSkillId = resolveSkillInternalId(skillId) ?: return Page.empty(pageable)
+        val entityPage = jpaRepository.findBySkillId(internalSkillId, pageable)
+        val items =
+            entityPage.content.mapNotNull { entity ->
+                val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
+                SkillReviewMapper.toDomain(entity, skillId, reviewerPublicId)
+            }
+        return PageImpl(items, pageable, entityPage.totalElements)
+    }
 
-    override fun findAllBySkillId(skillId: UUID): List<SkillReview> =
-        jpaRepository.findAllBySkillId(skillId).map { SkillReviewMapper.toDomain(it) }
+    override fun findAllBySkillId(skillId: UUID): List<SkillReview> {
+        val internalSkillId = resolveSkillInternalId(skillId) ?: return emptyList()
+        return jpaRepository.findAllBySkillId(internalSkillId).mapNotNull { entity ->
+            val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
+            SkillReviewMapper.toDomain(entity, skillId, reviewerPublicId)
+        }
+    }
 
     override fun existsBySkillIdAndReviewerId(
         skillId: UUID,
         reviewerId: UUID,
-    ): Boolean = jpaRepository.existsBySkillIdAndReviewerId(skillId, reviewerId)
+    ): Boolean {
+        val internalSkillId = resolveSkillInternalId(skillId) ?: return false
+        val internalReviewerId = resolveUserInternalId(reviewerId) ?: return false
+        return jpaRepository.existsBySkillIdAndReviewerId(internalSkillId, internalReviewerId)
+    }
 
     override fun delete(review: SkillReview) {
-        jpaRepository.deleteById(review.id.value)
+        jpaRepository.deleteById(review.internalId)
     }
+
+    /** skills.public_id(UUID) → skills.id(Long) 조회 */
+    private fun resolveSkillInternalId(skillId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM skills WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                skillId,
+            ).firstOrNull()
+
+    /** skills.id(Long) → skills.public_id(UUID) 조회 */
+    private fun resolveSkillPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM skills WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
+
+    /** users.public_id(UUID) → users.id(Long) 조회 */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
+
+    /** users.id(Long) → users.public_id(UUID) 조회 */
+    private fun resolveUserPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM users WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
 }

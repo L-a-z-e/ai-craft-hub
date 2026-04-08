@@ -168,7 +168,7 @@ data class PagedSkillResponse(
 @Schema(description = "스킬 버전 응답")
 data class SkillVersionResponse(
     @field:Schema(description = "버전 ID")
-    val id: UUID,
+    val id: Long,
     @field:Schema(description = "버전 번호")
     val version: String,
     @field:Schema(description = "변경 로그")

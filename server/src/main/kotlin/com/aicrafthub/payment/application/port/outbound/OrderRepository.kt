@@ -5,9 +5,9 @@ import com.aicrafthub.payment.domain.model.Transaction
 import com.aicrafthub.payment.domain.model.TransactionId
 
 /**
- * 결제 트랜잭션 저장소. Adapter(JPA 등)가 구현한다.
+ * 결제 주문(orders 테이블) 저장소. Adapter(JPA 등)가 구현한다.
  */
-interface TransactionRepository {
+interface OrderRepository {
     fun save(transaction: Transaction): Transaction
 
     fun findById(id: TransactionId): Transaction?

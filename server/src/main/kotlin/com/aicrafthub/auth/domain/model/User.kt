@@ -10,6 +10,7 @@ import java.time.Instant
  */
 class User(
     id: UserId,
+    val internalId: Long = 0L,
     val email: Email,
     val nickname: Nickname,
     val provider: Provider,
@@ -24,6 +25,9 @@ class User(
     val tier: UserTier = UserTier.FREE,
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
+    val status: UserStatus = UserStatus.ACTIVE,
+    val deactivatedAt: Instant? = null,
+    val deletionScheduledAt: Instant? = null,
     createdAt: Instant = Instant.now(),
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<UserId>(id, createdAt, updatedAt) {
@@ -88,9 +92,13 @@ class User(
         tier: UserTier = this.tier,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
+        status: UserStatus = this.status,
+        deactivatedAt: Instant? = this.deactivatedAt,
+        deletionScheduledAt: Instant? = this.deletionScheduledAt,
     ): User =
         User(
             id = id,
+            internalId = internalId,
             email = email,
             nickname = nickname,
             provider = provider,
@@ -105,6 +113,9 @@ class User(
             tier = tier,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
+            status = status,
+            deactivatedAt = deactivatedAt,
+            deletionScheduledAt = deletionScheduledAt,
             createdAt = createdAt,
             updatedAt = Instant.now(),
         )

@@ -7,57 +7,89 @@ import com.aicrafthub.auth.domain.model.Provider
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.auth.domain.model.UserRole
+import com.aicrafthub.auth.domain.model.UserStatus
 import com.aicrafthub.auth.domain.model.UserTier
+import java.time.Instant
 
-fun UserJpaEntity.toDomain(): User =
+/**
+ * users + user_profiles + user_auth_state 3개 테이블의 JPA Entity 묶음.
+ */
+data class UserEntitySet(
+    val user: UserJpaEntity,
+    val profile: UserProfileJpaEntity,
+    val authState: UserAuthStateJpaEntity,
+)
+
+fun UserEntitySet.toDomain(): User =
     User(
-        id = UserId(id),
-        email = email?.let { Email(it) } ?: Email.noEmail(provider, providerId),
-        nickname = Nickname(nickname),
+        id = UserId(user.publicId),
+        internalId = user.id,
+        email = user.email?.let { Email(it) } ?: Email.noEmail(user.provider, user.providerId),
+        nickname = Nickname(profile.nickname),
         provider =
             runCatching {
-                Provider.valueOf(
-                    provider,
-                )
-            }.getOrElse { throw IllegalStateException("잘못된 프로바이더: $provider") },
-        providerId = providerId,
-        passwordHash = passwordHash?.let { HashedPassword(it) },
-        profileImageUrl = profileImageUrl,
-        domains = domains,
-        reputationScore = reputationScore,
-        onboardingCompleted = onboardingCompleted,
-        emailVerified = emailVerified,
+                Provider.valueOf(user.provider)
+            }.getOrElse { throw IllegalStateException("잘못된 프로바이더: ${user.provider}") },
+        providerId = user.providerId,
+        passwordHash = user.passwordHash?.let { HashedPassword(it) },
+        profileImageUrl = profile.profileImageUrl,
+        domains = emptyList(),
+        reputationScore = profile.reputationScore,
+        onboardingCompleted = profile.onboardingCompleted,
+        emailVerified = authState.emailVerified,
         role =
             runCatching {
-                UserRole.valueOf(role)
-            }.getOrDefault(UserRole.USER),
+                UserRole.valueOf(user.role)
+            }.getOrElse { throw IllegalStateException("잘못된 역할: ${user.role}") },
         tier =
             runCatching {
-                UserTier.valueOf(tier)
-            }.getOrDefault(UserTier.FREE),
-        loginFailCount = loginFailCount,
-        lockedUntil = lockedUntil,
-        createdAt = createdAt,
-        updatedAt = updatedAt,
+                UserTier.valueOf(user.tier)
+            }.getOrElse { throw IllegalStateException("잘못된 구독: ${user.tier}") },
+        loginFailCount = authState.loginFailCount.toInt(),
+        lockedUntil = authState.lockedUntil,
+        status =
+            runCatching {
+                UserStatus.valueOf(user.status)
+            }.getOrElse { UserStatus.ACTIVE },
+        deactivatedAt = user.deactivatedAt,
+        deletionScheduledAt = user.deletionScheduledAt,
+        createdAt = user.createdAt,
+        updatedAt = user.updatedAt,
     )
 
-fun User.toJpaEntity(): UserJpaEntity =
-    UserJpaEntity(
-        id = id.value,
-        email = email.value,
-        passwordHash = passwordHash?.value,
-        nickname = nickname.value,
-        provider = provider.name,
-        providerId = providerId,
-        profileImageUrl = profileImageUrl,
-        domains = domains,
-        reputationScore = reputationScore,
-        onboardingCompleted = onboardingCompleted,
-        emailVerified = emailVerified,
-        role = role.name,
-        tier = tier.name,
-        loginFailCount = loginFailCount,
-        lockedUntil = lockedUntil,
-        createdAt = createdAt,
-        updatedAt = updatedAt,
+fun User.toEntitySet(): UserEntitySet =
+    UserEntitySet(
+        user =
+            UserJpaEntity(
+                id = internalId,
+                publicId = id.value,
+                email = email.value,
+                passwordHash = passwordHash?.value,
+                provider = provider.name,
+                providerId = providerId,
+                role = role.name,
+                tier = tier.name,
+                status = status.name,
+                deactivatedAt = deactivatedAt,
+                deletionScheduledAt = deletionScheduledAt,
+                createdAt = createdAt,
+                updatedAt = updatedAt,
+            ),
+        profile =
+            UserProfileJpaEntity(
+                userId = internalId,
+                nickname = nickname.value,
+                profileImageUrl = profileImageUrl,
+                reputationScore = reputationScore,
+                onboardingCompleted = onboardingCompleted,
+                updatedAt = updatedAt,
+            ),
+        authState =
+            UserAuthStateJpaEntity(
+                userId = internalId,
+                loginFailCount = loginFailCount.toShort(),
+                lockedUntil = lockedUntil,
+                emailVerified = emailVerified,
+                updatedAt = Instant.now(),
+            ),
     )

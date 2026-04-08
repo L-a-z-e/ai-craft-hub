@@ -19,11 +19,15 @@ data class NotificationResponse(
     @Schema(description = "알림 내용")
     val message: String,
     @Schema(description = "참조 리소스 ID")
-    val referenceId: UUID?,
+    val referenceId: String?,
     @Schema(description = "참조 리소스 유형", example = "TRANSACTION")
     val referenceType: String?,
+    @Schema(description = "액션 URL")
+    val actionUrl: String?,
     @Schema(description = "읽음 여부")
     val isRead: Boolean,
+    @Schema(description = "읽은 일시")
+    val readAt: Instant?,
     @Schema(description = "생성 일시")
     val createdAt: Instant,
 ) {
@@ -36,7 +40,9 @@ data class NotificationResponse(
                 message = result.message,
                 referenceId = result.referenceId,
                 referenceType = result.referenceType,
+                actionUrl = result.actionUrl,
                 isRead = result.isRead,
+                readAt = result.readAt,
                 createdAt = result.createdAt,
             )
     }

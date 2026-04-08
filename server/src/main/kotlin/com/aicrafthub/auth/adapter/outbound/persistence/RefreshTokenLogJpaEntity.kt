@@ -2,18 +2,20 @@ package com.aicrafthub.auth.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
-import java.util.UUID
 
 @Entity
 @Table(name = "refresh_token_logs")
 class RefreshTokenLogJpaEntity(
     @Id
-    val id: UUID = UUID.randomUUID(),
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
     @Column(name = "user_id", nullable = false)
-    val userId: UUID,
+    val userId: Long,
     @Column(name = "token_jti", nullable = false)
     val tokenJti: String,
     @Column(name = "family_id", nullable = false)

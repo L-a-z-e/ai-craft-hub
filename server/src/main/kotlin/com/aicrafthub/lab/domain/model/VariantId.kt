@@ -2,7 +2,7 @@ package com.aicrafthub.lab.domain.model
 
 import java.util.UUID
 
-/** ExperimentVariant 식별자 */
+/** ExperimentVariant 식별자 (public_id UUID 기반, API 외부 노출용) */
 @JvmInline
 value class VariantId(
     val value: UUID,

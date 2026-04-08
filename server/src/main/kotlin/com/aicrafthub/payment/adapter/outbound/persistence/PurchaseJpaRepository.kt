@@ -8,19 +8,21 @@ import java.util.UUID
 /**
  * 구매 내역 JPA 리포지토리.
  */
-interface PurchaseJpaRepository : JpaRepository<PurchaseJpaEntity, UUID> {
+interface PurchaseJpaRepository : JpaRepository<PurchaseJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): PurchaseJpaEntity?
+
     fun existsByBuyerIdAndSkillId(
-        buyerId: UUID,
-        skillId: UUID,
+        buyerId: Long,
+        skillId: Long,
     ): Boolean
 
     fun deleteByBuyerIdAndSkillId(
-        buyerId: UUID,
-        skillId: UUID,
+        buyerId: Long,
+        skillId: Long,
     )
 
     fun findByBuyerIdOrderByPurchasedAtDesc(
-        buyerId: UUID,
+        buyerId: Long,
         pageable: Pageable,
     ): Page<PurchaseJpaEntity>
 }

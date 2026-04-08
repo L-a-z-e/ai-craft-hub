@@ -15,17 +15,18 @@ class DiscussionRepositoryAdapter(
 ) : DiscussionRepository {
     override fun save(discussion: Discussion): Discussion {
         val entity = toEntity(discussion)
-        jpaRepository.save(entity)
-        return discussion
+        val saved = jpaRepository.save(entity)
+        return toDomain(saved)
     }
 
     override fun findById(id: DiscussionId): Discussion? {
-        val entity = jpaRepository.findById(id.value).orElse(null) ?: return null
+        val entity = jpaRepository.findByPublicId(id.value) ?: return null
         return toDomain(entity)
     }
 
     override fun delete(id: DiscussionId) {
-        jpaRepository.deleteById(id.value)
+        val entity = jpaRepository.findByPublicId(id.value) ?: return
+        jpaRepository.deleteById(entity.id)
     }
 
     override fun findQuestionsBySkillId(
@@ -33,11 +34,13 @@ class DiscussionRepositoryAdapter(
         page: Int,
         size: Int,
     ): List<DiscussionWithReplyCount> {
+        val internalSkillId = resolveSkillInternalId(skillId) ?: return emptyList()
         val sql =
             """
-            SELECT d.*,
+            SELECT d.*, u.public_id AS author_public_id,
                    COALESCE(rc.reply_count, 0) AS reply_count
             FROM discussions d
+            JOIN users u ON u.id = d.author_id
             LEFT JOIN (
                 SELECT parent_id, COUNT(*) AS reply_count
                 FROM discussions
@@ -50,76 +53,161 @@ class DiscussionRepositoryAdapter(
             """.trimIndent()
 
         return jdbcTemplate.query(sql, { rs, _ ->
+            val parentInternalId = rs.getLong("parent_id").takeIf { it != 0L }
+            val parentDiscussionId = parentInternalId?.let { resolveDiscussionPublicId(it) }
             DiscussionWithReplyCount(
                 discussion =
                     Discussion(
-                        id = DiscussionId(rs.getObject("id", UUID::class.java)),
-                        skillId = rs.getObject("skill_id", UUID::class.java),
-                        authorId = rs.getObject("author_id", UUID::class.java),
-                        parentId = rs.getObject("parent_id", UUID::class.java)?.let { DiscussionId(it) },
+                        id = DiscussionId(rs.getObject("public_id", UUID::class.java)),
+                        internalId = rs.getLong("id"),
+                        skillId = skillId,
+                        authorId = rs.getObject("author_public_id", UUID::class.java),
+                        parentId = parentDiscussionId,
+                        depth = rs.getShort("depth"),
                         title = rs.getString("title"),
                         content = rs.getString("content"),
                         isAccepted = rs.getBoolean("is_accepted"),
+                        deletedAt = rs.getTimestamp("deleted_at")?.toInstant(),
                         createdAt = rs.getTimestamp("created_at").toInstant(),
                         updatedAt = rs.getTimestamp("updated_at").toInstant(),
                     ),
                 replyCount = rs.getInt("reply_count"),
             )
-        }, skillId, size, page * size)
+        }, internalSkillId, size, page * size)
     }
 
-    override fun countQuestionsBySkillId(skillId: UUID): Long =
-        jdbcTemplate.queryForObject(
+    override fun countQuestionsBySkillId(skillId: UUID): Long {
+        val internalSkillId = resolveSkillInternalId(skillId) ?: return 0L
+        return jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM discussions WHERE skill_id = ? AND parent_id IS NULL",
             Long::class.java,
-            skillId,
+            internalSkillId,
         ) ?: 0L
-
-    override fun findRepliesByParentId(parentId: DiscussionId): List<Discussion> {
-        val entities =
-            jdbcTemplate.query(
-                "SELECT * FROM discussions WHERE parent_id = ? ORDER BY created_at ASC",
-                { rs, _ ->
-                    Discussion(
-                        id = DiscussionId(rs.getObject("id", UUID::class.java)),
-                        skillId = rs.getObject("skill_id", UUID::class.java),
-                        authorId = rs.getObject("author_id", UUID::class.java),
-                        parentId = rs.getObject("parent_id", UUID::class.java)?.let { DiscussionId(it) },
-                        title = rs.getString("title"),
-                        content = rs.getString("content"),
-                        isAccepted = rs.getBoolean("is_accepted"),
-                        createdAt = rs.getTimestamp("created_at").toInstant(),
-                        updatedAt = rs.getTimestamp("updated_at").toInstant(),
-                    )
-                },
-                parentId.value,
-            )
-        return entities
     }
 
-    private fun toEntity(discussion: Discussion): DiscussionJpaEntity =
-        DiscussionJpaEntity(
-            id = discussion.id.value,
-            skillId = discussion.skillId,
-            authorId = discussion.authorId,
-            parentId = discussion.parentId?.value,
+    override fun findRepliesByParentId(parentId: DiscussionId): List<Discussion> {
+        val entity = jpaRepository.findByPublicId(parentId.value) ?: return emptyList()
+        return jdbcTemplate.query(
+            """
+            SELECT d.*, u.public_id AS author_public_id, s.public_id AS skill_public_id
+            FROM discussions d
+            JOIN users u ON u.id = d.author_id
+            JOIN skills s ON s.id = d.skill_id
+            WHERE d.parent_id = ?
+            ORDER BY d.created_at ASC
+            """.trimIndent(),
+            { rs, _ ->
+                Discussion(
+                    id = DiscussionId(rs.getObject("public_id", UUID::class.java)),
+                    internalId = rs.getLong("id"),
+                    skillId = rs.getObject("skill_public_id", UUID::class.java),
+                    authorId = rs.getObject("author_public_id", UUID::class.java),
+                    parentId = parentId,
+                    depth = rs.getShort("depth"),
+                    title = rs.getString("title"),
+                    content = rs.getString("content"),
+                    isAccepted = rs.getBoolean("is_accepted"),
+                    deletedAt = rs.getTimestamp("deleted_at")?.toInstant(),
+                    createdAt = rs.getTimestamp("created_at").toInstant(),
+                    updatedAt = rs.getTimestamp("updated_at").toInstant(),
+                )
+            },
+            entity.id,
+        )
+    }
+
+    private fun toEntity(discussion: Discussion): DiscussionJpaEntity {
+        val skillInternalId = resolveSkillInternalId(discussion.skillId) ?: 0L
+        val authorInternalId = resolveUserInternalId(discussion.authorId) ?: 0L
+        val parentInternalId = discussion.parentId?.let { resolveDiscussionInternalId(it) }
+        return DiscussionJpaEntity(
+            id = discussion.internalId,
+            publicId = discussion.id.value,
+            skillId = skillInternalId,
+            authorId = authorInternalId,
+            parentId = parentInternalId,
+            depth = discussion.depth,
             title = discussion.title,
             content = discussion.content,
             isAccepted = discussion.isAccepted,
+            deletedAt = discussion.deletedAt,
             createdAt = discussion.createdAt,
             updatedAt = discussion.updatedAt,
         )
+    }
 
-    private fun toDomain(entity: DiscussionJpaEntity): Discussion =
-        Discussion(
-            id = DiscussionId(entity.id),
-            skillId = entity.skillId,
-            authorId = entity.authorId,
-            parentId = entity.parentId?.let { DiscussionId(it) },
+    private fun toDomain(entity: DiscussionJpaEntity): Discussion {
+        val skillPublicId = resolveSkillPublicId(entity.skillId) ?: UUID.randomUUID()
+        val authorPublicId = resolveUserPublicId(entity.authorId) ?: UUID.randomUUID()
+        val parentDiscussionId = entity.parentId?.let { resolveDiscussionPublicId(it) }
+        return Discussion(
+            id = DiscussionId(entity.publicId),
+            internalId = entity.id,
+            skillId = skillPublicId,
+            authorId = authorPublicId,
+            parentId = parentDiscussionId,
+            depth = entity.depth,
             title = entity.title,
             content = entity.content,
             isAccepted = entity.isAccepted,
+            deletedAt = entity.deletedAt,
             createdAt = entity.createdAt,
             updatedAt = entity.updatedAt,
         )
+    }
+
+    /** skills.public_id(UUID) → skills.id(Long) 조회 */
+    private fun resolveSkillInternalId(skillId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM skills WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                skillId,
+            ).firstOrNull()
+
+    /** skills.id(Long) → skills.public_id(UUID) 조회 */
+    private fun resolveSkillPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM skills WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
+
+    /** users.public_id(UUID) → users.id(Long) 조회 */
+    private fun resolveUserInternalId(userId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                userId,
+            ).firstOrNull()
+
+    /** users.id(Long) → users.public_id(UUID) 조회 */
+    private fun resolveUserPublicId(internalId: Long): UUID? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM users WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
+
+    /** discussions.public_id(UUID) → discussions.id(Long) 조회 */
+    private fun resolveDiscussionInternalId(discussionId: DiscussionId): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM discussions WHERE public_id = ?",
+                { rs, _ -> rs.getLong("id") },
+                discussionId.value,
+            ).firstOrNull()
+
+    /** discussions.id(Long) → DiscussionId(UUID) 조회 */
+    private fun resolveDiscussionPublicId(internalId: Long): DiscussionId? =
+        jdbcTemplate
+            .query(
+                "SELECT public_id FROM discussions WHERE id = ?",
+                { rs, _ -> rs.getObject("public_id", UUID::class.java) },
+                internalId,
+            ).firstOrNull()
+            ?.let { DiscussionId(it) }
 }

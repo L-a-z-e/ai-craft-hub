@@ -7,6 +7,7 @@ import java.util.UUID
 /** 스킬 조합 체계. 여러 스킬을 하나의 워크플로우로 구성한다. */
 class Harness(
     id: HarnessId,
+    val internalId: Long = 0L,
     val creatorId: UUID,
     val name: String,
     val description: String?,
@@ -22,6 +23,7 @@ class Harness(
     ): Harness =
         Harness(
             id = id,
+            internalId = internalId,
             creatorId = creatorId,
             name = name,
             description = description,
@@ -35,6 +37,7 @@ class Harness(
     fun addSkill(binding: HarnessSkillBinding): Harness =
         Harness(
             id = id,
+            internalId = internalId,
             creatorId = creatorId,
             name = name,
             description = description,
@@ -48,6 +51,7 @@ class Harness(
     fun removeSkill(skillId: UUID): Harness =
         Harness(
             id = id,
+            internalId = internalId,
             creatorId = creatorId,
             name = name,
             description = description,
@@ -61,6 +65,7 @@ class Harness(
     fun publish(): Harness =
         Harness(
             id = id,
+            internalId = internalId,
             creatorId = creatorId,
             name = name,
             description = description,
@@ -74,6 +79,7 @@ class Harness(
     fun archive(): Harness =
         Harness(
             id = id,
+            internalId = internalId,
             creatorId = creatorId,
             name = name,
             description = description,

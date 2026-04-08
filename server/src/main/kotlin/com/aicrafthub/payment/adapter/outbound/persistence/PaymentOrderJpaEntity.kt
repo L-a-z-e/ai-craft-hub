@@ -2,23 +2,26 @@ package com.aicrafthub.payment.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 import java.time.Instant
-import java.util.UUID
 
 /**
- * PG사 결제 기록 JPA 엔티티.
+ * PG사 결제 주문 기록(payment_orders 테이블) JPA 엔티티.
+ * V40 마이그레이션으로 payment_records → payment_orders 로 리네이밍.
  */
 @Entity
-@Table(name = "payment_records")
-class PaymentRecordJpaEntity(
+@Table(name = "payment_orders")
+class PaymentOrderJpaEntity(
     @Id
-    val id: UUID,
-    @Column(name = "transaction_id", nullable = false)
-    val transactionId: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
+    @Column(name = "order_id", nullable = false)
+    val orderId: Long,
     @Column(name = "payment_key", nullable = false, length = 200)
     val paymentKey: String,
     @Column(name = "pg_provider", nullable = false, length = 30)

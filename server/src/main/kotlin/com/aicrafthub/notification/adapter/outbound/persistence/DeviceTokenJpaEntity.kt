@@ -2,10 +2,11 @@ package com.aicrafthub.notification.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
-import java.util.UUID
 
 /**
  * 디바이스 토큰 JPA 엔티티.
@@ -14,9 +15,10 @@ import java.util.UUID
 @Table(name = "device_tokens")
 class DeviceTokenJpaEntity(
     @Id
-    val id: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
     @Column(name = "user_id", nullable = false)
-    val userId: UUID,
+    val userId: Long,
     @Column(nullable = false, length = 500)
     val token: String,
     @Column(nullable = false, length = 10)

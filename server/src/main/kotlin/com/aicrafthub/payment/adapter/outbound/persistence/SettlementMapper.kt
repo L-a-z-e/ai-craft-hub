@@ -5,18 +5,25 @@ import com.aicrafthub.payment.domain.model.SettlementId
 import com.aicrafthub.payment.domain.model.SettlementRecord
 import com.aicrafthub.payment.domain.model.SettlementStatus
 import com.aicrafthub.payment.domain.model.TransactionId
+import java.util.UUID
 
 /**
  * JPA 엔티티를 도메인 모델로 변환한다.
+ * sellerPublicId: users.id(Long) → users.public_id(UUID), Adapter에서 전달
+ * orderPublicId: orders.id(Long) → orders.public_id(UUID), Adapter에서 전달
  */
-fun SettlementJpaEntity.toDomain(): SettlementRecord =
+fun SettlementJpaEntity.toDomain(
+    sellerPublicId: UUID,
+    orderPublicId: UUID,
+): SettlementRecord =
     SettlementRecord(
         id = SettlementId(id),
-        sellerId = sellerId,
-        transactionId = TransactionId(transactionId),
-        grossAmount = Money(grossAmount),
+        sellerId = sellerPublicId,
+        orderId = TransactionId(orderPublicId),
+        sellAmount = Money(sellAmount),
         feeAmount = Money(feeAmount),
         netAmount = Money(netAmount),
+        currency = currency,
         status =
             runCatching {
                 SettlementStatus.valueOf(status)
@@ -28,15 +35,21 @@ fun SettlementJpaEntity.toDomain(): SettlementRecord =
 
 /**
  * 도메인 모델을 JPA 엔티티로 변환한다.
+ * sellerInternalId: users.public_id(UUID) → users.id(Long), Adapter에서 전달
+ * orderInternalId: orders.public_id(UUID) → orders.id(Long), Adapter에서 전달
  */
-fun SettlementRecord.toJpaEntity(): SettlementJpaEntity =
+fun SettlementRecord.toJpaEntity(
+    sellerInternalId: Long,
+    orderInternalId: Long,
+): SettlementJpaEntity =
     SettlementJpaEntity(
         id = id.value,
-        sellerId = sellerId,
-        transactionId = transactionId.value,
-        grossAmount = grossAmount.value,
+        sellerId = sellerInternalId,
+        orderId = orderInternalId,
+        sellAmount = sellAmount.value,
         feeAmount = feeAmount.value,
         netAmount = netAmount.value,
+        currency = currency,
         status = status.name,
         settledAt = settledAt,
         createdAt = createdAt,

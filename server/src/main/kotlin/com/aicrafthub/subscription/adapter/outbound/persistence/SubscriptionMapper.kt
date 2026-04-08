@@ -3,17 +3,25 @@ package com.aicrafthub.subscription.adapter.outbound.persistence
 import com.aicrafthub.subscription.domain.model.Subscription
 import com.aicrafthub.subscription.domain.model.SubscriptionId
 import com.aicrafthub.subscription.domain.model.SubscriptionStatus
+import java.util.UUID
 
-fun SubscriptionJpaEntity.toDomain(): Subscription =
+/**
+ * JPA 엔티티를 도메인 모델로 변환한다.
+ * userPublicId: users.id(Long) → users.public_id(UUID), Adapter에서 전달
+ */
+fun SubscriptionJpaEntity.toDomain(userPublicId: UUID): Subscription =
     Subscription(
-        id = SubscriptionId(id),
-        userId = userId,
+        id = SubscriptionId(publicId),
+        internalId = id,
+        userId = userPublicId,
         billingKey = billingKey,
         status =
             runCatching {
                 SubscriptionStatus.valueOf(status)
             }.getOrElse { throw IllegalStateException("잘못된 구독 상태: $status") },
-        plan = plan,
+        planType = planType,
+        planAmount = planAmount,
+        currency = currency,
         currentPeriodStart = currentPeriodStart,
         currentPeriodEnd = currentPeriodEnd,
         cancelledAt = cancelledAt,
@@ -21,13 +29,20 @@ fun SubscriptionJpaEntity.toDomain(): Subscription =
         updatedAt = updatedAt,
     )
 
-fun Subscription.toJpaEntity(): SubscriptionJpaEntity =
+/**
+ * 도메인 모델을 JPA 엔티티로 변환한다.
+ * userInternalId: users.public_id(UUID) → users.id(Long), Adapter에서 전달
+ */
+fun Subscription.toJpaEntity(userInternalId: Long): SubscriptionJpaEntity =
     SubscriptionJpaEntity(
-        id = id.value,
-        userId = userId,
+        id = internalId,
+        publicId = id.value,
+        userId = userInternalId,
         billingKey = billingKey,
         status = status.name,
-        plan = plan,
+        planType = planType,
+        planAmount = planAmount,
+        currency = currency,
         currentPeriodStart = currentPeriodStart,
         currentPeriodEnd = currentPeriodEnd,
         cancelledAt = cancelledAt,

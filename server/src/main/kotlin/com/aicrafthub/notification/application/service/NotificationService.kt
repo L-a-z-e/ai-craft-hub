@@ -44,6 +44,7 @@ class NotificationService(
                 message = command.message,
                 referenceId = command.referenceId,
                 referenceType = command.referenceType,
+                actionUrl = command.actionUrl,
             )
         val saved = notificationRepository.save(notification)
         val result = NotificationResult.from(saved)

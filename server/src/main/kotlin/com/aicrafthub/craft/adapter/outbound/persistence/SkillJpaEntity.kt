@@ -2,30 +2,36 @@ package com.aicrafthub.craft.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import org.hibernate.annotations.JdbcTypeCode
-import org.hibernate.type.SqlTypes
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
 /**
  * 스킬 JPA 엔티티.
+ * V39 이후: avg_rating, review_count, download_count → skill_stats 테이블
+ *           quality_score → skill_quality_scores 테이블
+ *           price: NUMERIC(10,0) 원화 정수
  */
 @Entity
 @Table(name = "skills")
 class SkillJpaEntity(
     @Id
-    val id: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
+    @Column(name = "public_id", nullable = false, unique = true)
+    val publicId: UUID = UUID.randomUUID(),
     @Column(name = "author_id", nullable = false)
-    val authorId: UUID,
+    val authorId: Long,
     @Column(nullable = false, length = 200)
     val title: String,
     @Column(nullable = false, columnDefinition = "TEXT")
     val description: String,
     @Column(name = "category_id")
-    val categoryId: UUID? = null,
+    val categoryId: Long? = null,
     @Column(nullable = false, length = 20)
     val version: String,
     @Column(nullable = false, length = 20)
@@ -34,16 +40,7 @@ class SkillJpaEntity(
     val license: String,
     @Column(name = "skill_md", columnDefinition = "TEXT")
     val skillMd: String? = null,
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "quality_score", columnDefinition = "jsonb")
-    val qualityScore: String? = null,
-    @Column(name = "avg_rating", nullable = false, columnDefinition = "numeric(3,2)")
-    val avgRating: BigDecimal = BigDecimal.ZERO,
-    @Column(name = "review_count", nullable = false)
-    val reviewCount: Int = 0,
-    @Column(name = "download_count", nullable = false)
-    val downloadCount: Int = 0,
-    @Column(name = "price", columnDefinition = "numeric(12,2)")
+    @Column(name = "price", columnDefinition = "numeric(10,0)")
     val price: BigDecimal? = null,
     @Column(name = "preview_content", columnDefinition = "TEXT")
     val previewContent: String? = null,

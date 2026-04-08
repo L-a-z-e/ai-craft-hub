@@ -35,7 +35,7 @@ class PaymentDomainService {
      */
     fun createSettlement(
         sellerId: UUID,
-        transactionId: TransactionId,
-        grossAmount: Money,
-    ): SettlementRecord = SettlementRecord.create(sellerId, transactionId, grossAmount)
+        orderId: TransactionId,
+        sellAmount: Money,
+    ): SettlementRecord = SettlementRecord.create(sellerId, orderId, sellAmount)
 }

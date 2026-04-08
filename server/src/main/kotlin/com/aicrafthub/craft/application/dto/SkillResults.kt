@@ -86,7 +86,7 @@ data class SkillSummaryResult(
  * 스킬 버전 결과.
  */
 data class SkillVersionResult(
-    val id: UUID,
+    val id: Long,
     val version: String,
     val changelog: String?,
     val createdAt: Instant,

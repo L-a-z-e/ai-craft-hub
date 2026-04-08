@@ -3,7 +3,9 @@ package com.aicrafthub.auth.adapter.outbound.persistence
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
-interface UserJpaRepository : JpaRepository<UserJpaEntity, UUID> {
+interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): UserJpaEntity?
+
     fun findByEmail(email: String): UserJpaEntity?
 
     fun findByProviderAndProviderId(
@@ -12,6 +14,4 @@ interface UserJpaRepository : JpaRepository<UserJpaEntity, UUID> {
     ): UserJpaEntity?
 
     fun existsByEmail(email: String): Boolean
-
-    fun existsByNickname(nickname: String): Boolean
 }

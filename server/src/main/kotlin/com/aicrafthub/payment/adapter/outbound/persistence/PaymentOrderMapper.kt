@@ -4,14 +4,16 @@ import com.aicrafthub.payment.domain.model.PaymentRecord
 import com.aicrafthub.payment.domain.model.PaymentRecordId
 import com.aicrafthub.payment.domain.model.PgProvider
 import com.aicrafthub.payment.domain.model.TransactionId
+import java.util.UUID
 
 /**
  * JPA 엔티티를 도메인 모델로 변환한다.
+ * orderPublicId: orders.id(Long) → orders.public_id(UUID), Adapter에서 전달
  */
-fun PaymentRecordJpaEntity.toDomain(): PaymentRecord =
+fun PaymentOrderJpaEntity.toDomain(orderPublicId: UUID): PaymentRecord =
     PaymentRecord(
         id = PaymentRecordId(id),
-        transactionId = TransactionId(transactionId),
+        orderId = TransactionId(orderPublicId),
         paymentKey = paymentKey,
         pgProvider =
             runCatching {
@@ -26,11 +28,12 @@ fun PaymentRecordJpaEntity.toDomain(): PaymentRecord =
 
 /**
  * 도메인 모델을 JPA 엔티티로 변환한다.
+ * orderInternalId: orders.public_id(UUID) → orders.id(Long), Adapter에서 전달
  */
-fun PaymentRecord.toJpaEntity(): PaymentRecordJpaEntity =
-    PaymentRecordJpaEntity(
+fun PaymentRecord.toJpaEntity(orderInternalId: Long): PaymentOrderJpaEntity =
+    PaymentOrderJpaEntity(
         id = id.value,
-        transactionId = transactionId.value,
+        orderId = orderInternalId,
         paymentKey = paymentKey,
         pgProvider = pgProvider.name,
         method = method,

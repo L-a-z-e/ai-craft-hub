@@ -58,7 +58,7 @@ class DiscussionService(
             throw BusinessException(ErrorCode.DISCUSSION_NOT_FOUND)
         }
 
-        val reply = Discussion.createReply(skillId, authorId, DiscussionId(parentId), content)
+        val reply = Discussion.createReply(skillId, authorId, DiscussionId(parentId), parent.depth, content)
         val saved = discussionRepository.save(reply)
 
         publishEvent(saved)

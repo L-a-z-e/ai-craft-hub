@@ -69,7 +69,7 @@ class SubscribeService(
         paymentLogRepository.save(
             SubscriptionPaymentLog.success(
                 subscriptionId = saved.id,
-                orderId = orderId,
+                pgOrderId = orderId,
                 amount = SubscriptionPlan.MONTHLY_PRICE,
                 paymentKey = chargeResult.paymentKey,
             ),
@@ -83,7 +83,7 @@ class SubscribeService(
             SubscriptionActivatedEvent(
                 userId = userId,
                 subscriptionId = saved.id.value,
-                plan = saved.plan,
+                plan = saved.planType,
                 periodEnd = saved.currentPeriodEnd,
             ),
         )

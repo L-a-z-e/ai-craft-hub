@@ -5,16 +5,18 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
-interface SkillReviewJpaRepository : JpaRepository<SkillReviewJpaEntity, UUID> {
+interface SkillReviewJpaRepository : JpaRepository<SkillReviewJpaEntity, Long> {
+    fun findByPublicId(publicId: UUID): SkillReviewJpaEntity?
+
     fun findBySkillId(
-        skillId: UUID,
+        skillId: Long,
         pageable: Pageable,
     ): Page<SkillReviewJpaEntity>
 
-    fun findAllBySkillId(skillId: UUID): List<SkillReviewJpaEntity>
+    fun findAllBySkillId(skillId: Long): List<SkillReviewJpaEntity>
 
     fun existsBySkillIdAndReviewerId(
-        skillId: UUID,
-        reviewerId: UUID,
+        skillId: Long,
+        reviewerId: Long,
     ): Boolean
 }

@@ -5,9 +5,9 @@ import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.payment.application.dto.CreatePaymentCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.CreatePaymentUseCase
+import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
-import com.aicrafthub.payment.application.port.outbound.TransactionRepository
 import com.aicrafthub.payment.domain.exception.AlreadyPurchasedException
 import com.aicrafthub.payment.domain.exception.SelfPurchaseNotAllowedException
 import com.aicrafthub.payment.domain.model.Money
@@ -25,7 +25,7 @@ import java.util.UUID
 @Service
 @Transactional
 class CreatePaymentService(
-    private val transactionRepository: TransactionRepository,
+    private val orderRepository: OrderRepository,
     private val purchaseRepository: PurchaseRepository,
     private val skillInfoPort: SkillInfoPort,
     private val paymentDomainService: PaymentDomainService,
@@ -66,7 +66,7 @@ class CreatePaymentService(
                 skillId = command.skillId,
                 amount = Money.of(command.amount),
             )
-        val savedTransaction = transactionRepository.save(transaction)
+        val savedTransaction = orderRepository.save(transaction)
 
         return TransactionResult.from(savedTransaction)
     }

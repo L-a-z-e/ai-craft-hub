@@ -5,10 +5,10 @@ import com.aicrafthub.common.domain.model.ErrorCode
 import com.aicrafthub.payment.application.dto.RefundCommand
 import com.aicrafthub.payment.application.dto.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.RefundUseCase
+import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
-import com.aicrafthub.payment.application.port.outbound.PaymentRecordRepository
+import com.aicrafthub.payment.application.port.outbound.PaymentOrderRepository
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
-import com.aicrafthub.payment.application.port.outbound.TransactionRepository
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.RefundNotAllowedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
@@ -25,8 +25,8 @@ import java.util.UUID
 @Service
 @Transactional
 class RefundService(
-    private val transactionRepository: TransactionRepository,
-    private val paymentRecordRepository: PaymentRecordRepository,
+    private val orderRepository: OrderRepository,
+    private val paymentOrderRepository: PaymentOrderRepository,
     private val purchaseRepository: PurchaseRepository,
     private val pgPort: PGPort,
 ) : RefundUseCase {
@@ -34,9 +34,9 @@ class RefundService(
         command: RefundCommand,
         buyerId: UUID,
     ): TransactionResult {
-        // 트랜잭션 조회
+        // 주문 조회
         val transaction =
-            transactionRepository.findByOrderId(OrderId(command.orderId))
+            orderRepository.findByOrderId(OrderId(command.orderId))
                 ?: throw TransactionNotFoundException(command.orderId)
 
         // 소유권 검증 — 결제 생성자만 환불 가능
@@ -52,9 +52,9 @@ class RefundService(
             throw RefundNotAllowedException(transaction.id.value.toString())
         }
 
-        // 결제 기록에서 paymentKey 조회
+        // 결제 주문 기록에서 paymentKey 조회
         val paymentRecord =
-            paymentRecordRepository.findByTransactionId(transaction.id)
+            paymentOrderRepository.findByOrderId(transaction.id)
                 ?: throw TransactionNotFoundException(transaction.id.value.toString())
 
         // PG사 결제 취소 요청
@@ -71,9 +71,9 @@ class RefundService(
             )
         }
 
-        // 트랜잭션 환불 처리
+        // 주문 환불 처리
         val refundedTransaction = transaction.refund()
-        transactionRepository.save(refundedTransaction)
+        orderRepository.save(refundedTransaction)
 
         // 구매 접근 권한 삭제 (M-5)
         purchaseRepository.deleteByBuyerIdAndSkillId(

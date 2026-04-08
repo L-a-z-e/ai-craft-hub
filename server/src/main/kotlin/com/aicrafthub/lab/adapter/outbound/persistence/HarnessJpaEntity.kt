@@ -2,6 +2,8 @@ package com.aicrafthub.lab.adapter.outbound.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
@@ -11,9 +13,12 @@ import java.util.UUID
 @Table(name = "harnesses")
 class HarnessJpaEntity(
     @Id
-    val id: UUID,
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long = 0L,
+    @Column(name = "public_id", nullable = false, unique = true)
+    val publicId: UUID = UUID.randomUUID(),
     @Column(name = "creator_id", nullable = false)
-    val creatorId: UUID,
+    val creatorId: Long,
     @Column(nullable = false, length = 100)
     val name: String,
     @Column(columnDefinition = "TEXT")

@@ -3,14 +3,17 @@ package com.aicrafthub.notification.adapter.outbound.persistence
 import com.aicrafthub.notification.domain.model.Notification
 import com.aicrafthub.notification.domain.model.NotificationId
 import com.aicrafthub.notification.domain.model.NotificationType
+import java.util.UUID
 
 /**
  * JPA 엔티티를 도메인 모델로 변환한다.
+ * userPublicId는 Adapter에서 users.id(Long) → users.public_id(UUID) 조회 후 전달한다.
  */
-fun NotificationJpaEntity.toDomain(): Notification =
+fun NotificationJpaEntity.toDomain(userPublicId: UUID): Notification =
     Notification(
-        id = NotificationId(id),
-        userId = userId,
+        id = NotificationId(publicId),
+        internalId = id,
+        userId = userPublicId,
         type =
             runCatching {
                 NotificationType.valueOf(type)
@@ -19,24 +22,28 @@ fun NotificationJpaEntity.toDomain(): Notification =
         message = message,
         referenceId = referenceId,
         referenceType = referenceType,
-        isRead = isRead,
+        actionUrl = actionUrl,
+        readAt = readAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )
 
 /**
  * 도메인 모델을 JPA 엔티티로 변환한다.
+ * userInternalId는 Adapter에서 users.public_id(UUID) → users.id(Long) 조회 후 전달한다.
  */
-fun Notification.toJpaEntity(): NotificationJpaEntity =
+fun Notification.toJpaEntity(userInternalId: Long): NotificationJpaEntity =
     NotificationJpaEntity(
-        id = id.value,
-        userId = userId,
+        id = internalId,
+        publicId = id.value,
+        userId = userInternalId,
         type = type.name,
         title = title,
         message = message,
         referenceId = referenceId,
         referenceType = referenceType,
-        isRead = isRead,
+        actionUrl = actionUrl,
+        readAt = readAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )

@@ -84,15 +84,17 @@ data class PurchaseResponse(
 @Schema(description = "정산 기록 응답")
 data class SettlementResponse(
     @field:Schema(description = "정산 ID")
-    val id: UUID,
+    val id: Long,
     @field:Schema(description = "판매자 ID")
     val sellerId: UUID,
-    @field:Schema(description = "총 결제 금액")
-    val grossAmount: BigDecimal,
+    @field:Schema(description = "판매 금액")
+    val sellAmount: BigDecimal,
     @field:Schema(description = "수수료")
     val feeAmount: BigDecimal,
-    @field:Schema(description = "정산 금액 (총액 - 수수료)")
+    @field:Schema(description = "정산 금액 (판매액 - 수수료)")
     val netAmount: BigDecimal,
+    @field:Schema(description = "통화 코드", example = "KRW")
+    val currency: String,
     @field:Schema(description = "정산 상태 (PENDING, COMPLETED)")
     val status: String,
     @field:Schema(description = "정산 완료일시")
@@ -108,9 +110,10 @@ data class SettlementResponse(
             SettlementResponse(
                 id = result.id,
                 sellerId = result.sellerId,
-                grossAmount = result.grossAmount,
+                sellAmount = result.sellAmount,
                 feeAmount = result.feeAmount,
                 netAmount = result.netAmount,
+                currency = result.currency,
                 status = result.status,
                 settledAt = result.settledAt,
                 createdAt = result.createdAt,
