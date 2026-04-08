@@ -35,9 +35,13 @@ abstract class IntegrationTestBase {
         @DynamicPropertySource
         @JvmStatic
         fun configureProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { postgres.jdbcUrl }
-            registry.add("spring.datasource.username") { postgres.username }
-            registry.add("spring.datasource.password") { postgres.password }
+            // DataSourceConfig의 primary/replica 구조에 맞게 동일 컨테이너 URL을 양쪽에 주입
+            registry.add("spring.datasource.primary.url") { postgres.jdbcUrl }
+            registry.add("spring.datasource.primary.username") { postgres.username }
+            registry.add("spring.datasource.primary.password") { postgres.password }
+            registry.add("spring.datasource.replica.url") { postgres.jdbcUrl }
+            registry.add("spring.datasource.replica.username") { postgres.username }
+            registry.add("spring.datasource.replica.password") { postgres.password }
             registry.add("spring.data.redis.host") { redis.host }
             registry.add("spring.data.redis.port") { redis.getMappedPort(6379) }
             registry.add("spring.flyway.enabled") { true }

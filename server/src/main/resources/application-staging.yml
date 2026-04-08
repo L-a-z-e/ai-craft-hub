@@ -7,12 +7,22 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://${RDS_ENDPOINT}:5432/${RDS_DB_NAME}
-    username: ${RDS_USERNAME}
-    password: ${RDS_PASSWORD}
-    hikari:
-      maximum-pool-size: 10
-      minimum-idle: 5
+    primary:
+      url: jdbc:postgresql://${RDS_PRIMARY_ENDPOINT}:5432/${RDS_DB_NAME}
+      username: ${RDS_USERNAME}
+      password: ${RDS_PASSWORD}
+      hikari:
+        pool-name: primary-pool
+        maximum-pool-size: 10
+        minimum-idle: 5
+    replica:
+      url: jdbc:postgresql://${RDS_REPLICA_ENDPOINT}:5432/${RDS_DB_NAME}
+      username: ${RDS_USERNAME}
+      password: ${RDS_PASSWORD}
+      hikari:
+        pool-name: replica-pool
+        maximum-pool-size: 10
+        minimum-idle: 5
   data:
     redis:
       host: ${ELASTICACHE_ENDPOINT}

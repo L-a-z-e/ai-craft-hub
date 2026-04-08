@@ -15,16 +15,16 @@ import java.util.UUID
 /**
  * SSE 실시간 알림 스트림 컨트롤러.
  */
-@Tag(name = "SSE", description = "실시간 알림 스트림 API")
+@Tag(name = "Notifications", description = "알림 관리 API")
 @RestController
-@RequestMapping("/api/v1/sse")
+@RequestMapping("/api/v1/notifications/stream")
 class SseController(
     private val sseEmitterManager: SseEmitterManager,
 ) {
     @Operation(summary = "알림 스트림 연결", description = "SSE를 통해 실시간 알림 스트림에 연결한다.")
     @SecurityRequirement(name = "bearerAuth")
-    @GetMapping("/notifications", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    @GetMapping(produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun connect(
-        @AuthenticationPrincipal userId: String,
-    ): SseEmitter = sseEmitterManager.connect(UUID.fromString(userId))
+        @AuthenticationPrincipal userId: UUID,
+    ): SseEmitter = sseEmitterManager.connect(userId)
 }

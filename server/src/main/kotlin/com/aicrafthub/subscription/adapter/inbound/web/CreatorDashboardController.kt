@@ -27,28 +27,28 @@ class CreatorDashboardController(
     @Operation(summary = "대시보드 요약", description = "총 수익, 판매 건수, 다운로드 수를 조회한다")
     @GetMapping("/summary")
     fun getSummary(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<DashboardSummaryResponse> {
-        val summary = getCreatorAnalyticsUseCase.getDashboardSummary(UUID.fromString(userId))
+        val summary = getCreatorAnalyticsUseCase.getDashboardSummary(userId)
         return ApiResponse.success(DashboardSummaryResponse.from(summary))
     }
 
     @Operation(summary = "수익 추이", description = "일별 수익/판매 추이를 조회한다")
     @GetMapping("/revenue")
     fun getRevenueTrend(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @RequestParam(defaultValue = "30") @Min(1) @Max(365) days: Int,
     ): ApiResponse<List<RevenueTrendResponse>> {
-        val trend = getCreatorAnalyticsUseCase.getRevenueTrend(UUID.fromString(userId), days)
+        val trend = getCreatorAnalyticsUseCase.getRevenueTrend(userId, days)
         return ApiResponse.success(trend.map { RevenueTrendResponse.from(it) })
     }
 
     @Operation(summary = "스킬 성과", description = "PUBLISHED 스킬의 조회/구매/전환율/평점을 조회한다")
     @GetMapping("/skills/performance")
     fun getSkillPerformance(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<List<SkillPerformanceResponse>> {
-        val performance = getCreatorAnalyticsUseCase.getSkillPerformance(UUID.fromString(userId))
+        val performance = getCreatorAnalyticsUseCase.getSkillPerformance(userId)
         return ApiResponse.success(performance.map { SkillPerformanceResponse.from(it) })
     }
 }

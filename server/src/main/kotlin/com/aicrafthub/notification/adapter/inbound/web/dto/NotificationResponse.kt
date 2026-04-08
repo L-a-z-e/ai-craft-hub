@@ -56,20 +56,3 @@ data class UnreadCountResponse(
     @Schema(description = "미읽음 수", example = "3")
     val count: Long,
 )
-
-/**
- * 알림 페이지 응답.
- */
-@Schema(description = "알림 페이지 응답")
-data class NotificationPageResponse(
-    @Schema(description = "알림 목록")
-    val items: List<NotificationResponse>,
-    @Schema(description = "페이지 번호")
-    val page: Int,
-    @Schema(description = "페이지 크기")
-    val size: Int,
-    @Schema(description = "전체 요소 수")
-    val totalElements: Long,
-    @Schema(description = "전체 페이지 수")
-    val totalPages: Int,
-)

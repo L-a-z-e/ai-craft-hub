@@ -10,6 +10,7 @@ import com.aicrafthub.auth.domain.exception.UserNotFoundException
 import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.UserStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -67,7 +68,13 @@ class ProfileService(
         return toUserProfile(saved)
     }
 
-    private fun findUserOrThrow(userId: UserId): User = userRepository.findById(userId) ?: throw UserNotFoundException()
+    private fun findUserOrThrow(userId: UserId): User {
+        val user = userRepository.findById(userId) ?: throw UserNotFoundException()
+        if (user.status == UserStatus.DELETED || user.status == UserStatus.WITHDRAWN) {
+            throw UserNotFoundException()
+        }
+        return user
+    }
 
     private fun toUserProfile(user: User): UserProfile =
         UserProfile(

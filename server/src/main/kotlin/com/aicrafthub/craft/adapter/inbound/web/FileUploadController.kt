@@ -31,7 +31,7 @@ class FileUploadController(
     @SwaggerApiResponse(responseCode = "200", description = "URL 생성 성공")
     @PostMapping("/upload-url")
     fun generateUploadUrl(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: GenerateUploadUrlRequest,
     ): ApiResponse<UploadUrlResponse> {
         val result =
@@ -42,7 +42,7 @@ class FileUploadController(
                         contentType = request.contentType,
                         fileSize = request.fileSize,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(UploadUrlResponse.from(result))
     }

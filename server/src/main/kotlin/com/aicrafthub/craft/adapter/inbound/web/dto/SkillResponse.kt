@@ -7,7 +7,6 @@ import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.dto.SkillSummaryResult
 import com.aicrafthub.craft.application.dto.SkillVersionResult
 import com.aicrafthub.craft.application.dto.UploadUrlResult
-import com.aicrafthub.craft.application.port.inbound.PagedSkillResult
 import com.aicrafthub.craft.domain.model.Category
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
@@ -136,31 +135,6 @@ data class SkillSummaryResponse(
                 thumbnailUrl = result.thumbnailUrl,
                 createdAt = result.createdAt,
                 updatedAt = result.updatedAt,
-            )
-    }
-}
-
-@Schema(description = "페이지네이션된 스킬 목록 응답")
-data class PagedSkillResponse(
-    @field:Schema(description = "스킬 목록")
-    val items: List<SkillSummaryResponse>,
-    @field:Schema(description = "현재 페이지")
-    val page: Int,
-    @field:Schema(description = "페이지 크기")
-    val size: Int,
-    @field:Schema(description = "전체 요소 수")
-    val totalElements: Long,
-    @field:Schema(description = "전체 페이지 수")
-    val totalPages: Int,
-) {
-    companion object {
-        fun from(result: PagedSkillResult): PagedSkillResponse =
-            PagedSkillResponse(
-                items = result.items.map { SkillSummaryResponse.from(it) },
-                page = result.page,
-                size = result.size,
-                totalElements = result.totalElements,
-                totalPages = result.totalPages,
             )
     }
 }

@@ -5,4 +5,6 @@ import java.util.UUID
 
 interface DiscussionJpaRepository : JpaRepository<DiscussionJpaEntity, Long> {
     fun findByPublicId(publicId: UUID): DiscussionJpaEntity?
+
+    fun findByPublicIdAndDeletedAtIsNull(publicId: UUID): DiscussionJpaEntity?
 }

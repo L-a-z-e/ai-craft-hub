@@ -50,7 +50,7 @@ class SkillComponentController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createComponent(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @Valid @RequestBody request: CreateComponentRequest,
     ): ApiResponse<SkillComponentResponse> {
@@ -63,7 +63,7 @@ class SkillComponentController(
                         content = request.content,
                         orderIndex = request.orderIndex,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillComponentResponse.from(result))
     }
@@ -73,7 +73,7 @@ class SkillComponentController(
     @SwaggerApiResponse(responseCode = "200", description = "수정 성공")
     @PutMapping("/{componentId}")
     fun updateComponent(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @PathVariable componentId: UUID,
         @Valid @RequestBody request: UpdateComponentRequest,
@@ -86,7 +86,7 @@ class SkillComponentController(
                         content = request.content,
                         orderIndex = request.orderIndex,
                     ),
-                authorId = UUID.fromString(userId),
+                authorId = userId,
             )
         return ApiResponse.success(SkillComponentResponse.from(result))
     }
@@ -97,11 +97,11 @@ class SkillComponentController(
     @DeleteMapping("/{componentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteComponent(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
         @PathVariable componentId: UUID,
     ): ApiResponse<Nothing> {
-        manageComponentUseCase.deleteComponent(componentId, UUID.fromString(userId))
+        manageComponentUseCase.deleteComponent(componentId, userId)
         return ApiResponse.success()
     }
 }

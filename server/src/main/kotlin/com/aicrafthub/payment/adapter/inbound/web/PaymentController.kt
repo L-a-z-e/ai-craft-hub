@@ -1,10 +1,11 @@
 package com.aicrafthub.payment.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
+import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.payment.adapter.inbound.web.dto.AccessCheckResponse
 import com.aicrafthub.payment.adapter.inbound.web.dto.ConfirmPaymentRequest
 import com.aicrafthub.payment.adapter.inbound.web.dto.CreatePaymentRequest
-import com.aicrafthub.payment.adapter.inbound.web.dto.PagedPurchaseResponse
+import com.aicrafthub.payment.adapter.inbound.web.dto.PurchaseResponse
 import com.aicrafthub.payment.adapter.inbound.web.dto.RefundRequest
 import com.aicrafthub.payment.adapter.inbound.web.dto.TransactionResponse
 import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
@@ -33,11 +34,11 @@ import java.util.UUID
 import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 
 /**
- * 결제 생성, 확인, 환불, 구매 내역 조회 API.
+ * 주문(결제) 생성, 확인, 환불, 구매 내역 조회 API.
  */
-@Tag(name = "Payments", description = "결제 관리 API")
+@Tag(name = "Orders", description = "주문 관리 API")
 @RestController
-@RequestMapping("/api/v1/payments")
+@RequestMapping("/api/v1/orders")
 class PaymentController(
     private val createPaymentUseCase: CreatePaymentUseCase,
     private val confirmPaymentUseCase: ConfirmPaymentUseCase,
@@ -51,7 +52,7 @@ class PaymentController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createPayment(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: CreatePaymentRequest,
     ): ApiResponse<TransactionResponse> {
         val skillAuthorId =
@@ -65,7 +66,7 @@ class PaymentController(
                         amount = request.amount,
                         skillAuthorId = skillAuthorId,
                     ),
-                buyerId = UUID.fromString(userId),
+                buyerId = userId,
             )
         return ApiResponse.success(TransactionResponse.from(result))
     }
@@ -75,7 +76,7 @@ class PaymentController(
     @SwaggerApiResponse(responseCode = "200", description = "결제 확인 성공")
     @PostMapping("/confirm")
     fun confirmPayment(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: ConfirmPaymentRequest,
     ): ApiResponse<TransactionResponse> {
         val result =
@@ -86,7 +87,7 @@ class PaymentController(
                         paymentKey = request.paymentKey,
                         amount = request.amount,
                     ),
-                buyerId = UUID.fromString(userId),
+                buyerId = userId,
             )
         return ApiResponse.success(TransactionResponse.from(result))
     }
@@ -96,7 +97,7 @@ class PaymentController(
     @SwaggerApiResponse(responseCode = "200", description = "환불 성공")
     @PostMapping("/refund")
     fun refund(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: RefundRequest,
     ): ApiResponse<TransactionResponse> {
         val result =
@@ -106,7 +107,7 @@ class PaymentController(
                         orderId = request.orderId,
                         reason = request.reason,
                     ),
-                buyerId = UUID.fromString(userId),
+                buyerId = userId,
             )
         return ApiResponse.success(TransactionResponse.from(result))
     }
@@ -116,12 +117,20 @@ class PaymentController(
     @SwaggerApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/purchases")
     fun getPurchases(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): ApiResponse<PagedPurchaseResponse> {
-        val result = getPurchasesUseCase.getByBuyerId(UUID.fromString(userId), page, size)
-        return ApiResponse.success(PagedPurchaseResponse.from(result, page, size))
+    ): ApiResponse<PageResponse<PurchaseResponse>> {
+        val result = getPurchasesUseCase.getByBuyerId(userId, page, size)
+        return ApiResponse.success(
+            PageResponse(
+                items = result.items.map { PurchaseResponse.from(it) },
+                page = page,
+                size = size,
+                totalElements = result.totalElements,
+                totalPages = result.totalPages,
+            ),
+        )
     }
 
     @Operation(summary = "접근 권한 확인", description = "구매자가 해당 스킬에 접근 권한이 있는지 확인한다.")
@@ -129,10 +138,10 @@ class PaymentController(
     @SwaggerApiResponse(responseCode = "200", description = "확인 성공")
     @GetMapping("/purchases/{skillId}/access")
     fun checkAccess(
-        @AuthenticationPrincipal userId: String,
+        @AuthenticationPrincipal userId: UUID,
         @PathVariable skillId: UUID,
     ): ApiResponse<AccessCheckResponse> {
-        val hasAccess = getPurchasesUseCase.hasAccess(UUID.fromString(userId), skillId)
+        val hasAccess = getPurchasesUseCase.hasAccess(userId, skillId)
         return ApiResponse.success(AccessCheckResponse(hasAccess = hasAccess))
     }
 }

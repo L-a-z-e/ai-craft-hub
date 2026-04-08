@@ -148,11 +148,15 @@ class DiscussionService(
             discussionRepository.findById(DiscussionId(discussionId))
                 ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
+        if (discussion.isDeleted) {
+            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
+        }
+
         if (discussion.authorId != authorId) {
             throw BusinessException(CommunityErrorCode.DISCUSSION_PERMISSION_DENIED)
         }
 
-        discussionRepository.delete(discussion.id)
+        discussionRepository.save(discussion.softDelete())
     }
 
     override fun acceptAnswer(

@@ -1,8 +1,6 @@
 package com.aicrafthub.review.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.review.adapter.inbound.web.dto.CreateReportRequest
 import com.aicrafthub.review.application.dto.CreateReportCommand
 import com.aicrafthub.review.application.dto.ReportResult
@@ -10,6 +8,7 @@ import com.aicrafthub.review.application.port.inbound.CreateReportUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.PostMapping
@@ -32,13 +31,12 @@ class ReportController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createReport(
-        @RequestBody request: CreateReportRequest,
-        @AuthenticationPrincipal userId: UUID?,
+        @Valid @RequestBody request: CreateReportRequest,
+        @AuthenticationPrincipal userId: UUID,
     ): ApiResponse<ReportResult> {
-        val id = userId ?: throw BusinessException(CommonErrorCode.UNAUTHORIZED)
         val command =
             CreateReportCommand(
-                reporterId = id,
+                reporterId = userId,
                 skillId = request.skillId,
                 reason = request.reason,
                 description = request.description,

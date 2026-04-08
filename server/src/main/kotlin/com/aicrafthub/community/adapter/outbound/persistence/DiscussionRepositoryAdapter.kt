@@ -20,12 +20,12 @@ class DiscussionRepositoryAdapter(
     }
 
     override fun findById(id: DiscussionId): Discussion? {
-        val entity = jpaRepository.findByPublicId(id.value) ?: return null
+        val entity = jpaRepository.findByPublicIdAndDeletedAtIsNull(id.value) ?: return null
         return toDomain(entity)
     }
 
     override fun delete(id: DiscussionId) {
-        val entity = jpaRepository.findByPublicId(id.value) ?: return
+        val entity = jpaRepository.findByPublicIdAndDeletedAtIsNull(id.value) ?: return
         jpaRepository.deleteById(entity.id)
     }
 
@@ -44,10 +44,10 @@ class DiscussionRepositoryAdapter(
             LEFT JOIN (
                 SELECT parent_id, COUNT(*) AS reply_count
                 FROM discussions
-                WHERE parent_id IS NOT NULL
+                WHERE parent_id IS NOT NULL AND deleted_at IS NULL
                 GROUP BY parent_id
             ) rc ON rc.parent_id = d.id
-            WHERE d.skill_id = ? AND d.parent_id IS NULL
+            WHERE d.skill_id = ? AND d.parent_id IS NULL AND d.deleted_at IS NULL
             ORDER BY d.created_at DESC
             LIMIT ? OFFSET ?
             """.trimIndent()
@@ -79,7 +79,7 @@ class DiscussionRepositoryAdapter(
     override fun countQuestionsBySkillId(skillId: UUID): Long {
         val internalSkillId = resolveSkillInternalId(skillId) ?: return 0L
         return jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM discussions WHERE skill_id = ? AND parent_id IS NULL",
+            "SELECT COUNT(*) FROM discussions WHERE skill_id = ? AND parent_id IS NULL AND deleted_at IS NULL",
             Long::class.java,
             internalSkillId,
         ) ?: 0L
@@ -93,7 +93,7 @@ class DiscussionRepositoryAdapter(
             FROM discussions d
             JOIN users u ON u.id = d.author_id
             JOIN skills s ON s.id = d.skill_id
-            WHERE d.parent_id = ?
+            WHERE d.parent_id = ? AND d.deleted_at IS NULL
             ORDER BY d.created_at ASC
             """.trimIndent(),
             { rs, _ ->

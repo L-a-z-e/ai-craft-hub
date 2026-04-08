@@ -1,7 +1,9 @@
 package com.aicrafthub.auth.domain.service
 
 import com.aicrafthub.auth.domain.exception.AccountLockedException
+import com.aicrafthub.auth.domain.exception.UserNotFoundException
 import com.aicrafthub.auth.domain.model.User
+import com.aicrafthub.auth.domain.model.UserStatus
 import java.time.Instant
 
 /**
@@ -9,6 +11,19 @@ import java.time.Instant
  * 순수 도메인 로직만 포함하며 프레임워크 의존성이 없다.
  */
 class UserDomainService {
+    /**
+     * 로그인 가능한 계정 상태인지 확인한다.
+     * DELETED, WITHDRAWN 상태는 접근 불가(NotFound 처리), 잠금 상태는 AccountLocked 처리.
+     */
+    fun validateLoginable(user: User) {
+        if (user.status == UserStatus.DELETED || user.status == UserStatus.WITHDRAWN) {
+            throw UserNotFoundException()
+        }
+        if (user.isLocked()) {
+            throw AccountLockedException(user.lockedUntil!!)
+        }
+    }
+
     /**
      * 로그인 시도 전 잠금 상태를 확인한다.
      * @throws AccountLockedException 계정이 잠긴 경우
