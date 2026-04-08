@@ -30,7 +30,7 @@ export default function NotificationsPage() {
   async function handleMarkAsRead(id: string) {
     try {
       await notificationApi.markAsRead(id)
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n))
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, readAt: new Date().toISOString() } : n))
     } catch {
       // 에러 무시
     }
@@ -39,7 +39,8 @@ export default function NotificationsPage() {
   async function handleMarkAllAsRead() {
     try {
       await notificationApi.markAllAsRead()
-      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
+      const now = new Date().toISOString()
+      setNotifications(prev => prev.map(n => ({ ...n, readAt: now })))
     } catch {
       // 에러 무시
     }
@@ -85,9 +86,9 @@ export default function NotificationsPage() {
           {notifications.map(notification => (
             <button
               key={notification.id}
-              onClick={() => !notification.isRead && handleMarkAsRead(notification.id)}
+              onClick={() => notification.readAt === null && handleMarkAsRead(notification.id)}
               className={`w-full text-left px-4 py-3 rounded-lg transition flex items-start gap-3 ${
-                !notification.isRead
+                notification.readAt === null
                   ? 'bg-primary/5 hover:bg-primary/10'
                   : 'bg-surface-container-low hover:bg-surface-container'
               }`}
@@ -96,7 +97,7 @@ export default function NotificationsPage() {
                 {getTypeLabel(notification.type)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className={`text-sm ${!notification.isRead ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
+                <p className={`text-sm ${notification.readAt === null ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
                   {notification.title}
                 </p>
                 <p className="text-xs text-outline mt-0.5">{notification.message}</p>
@@ -104,7 +105,7 @@ export default function NotificationsPage() {
                   {new Date(notification.createdAt).toLocaleString('ko-KR')}
                 </p>
               </div>
-              {!notification.isRead && (
+              {notification.readAt === null && (
                 <span className="w-2 h-2 bg-primary rounded-full shrink-0 mt-2" />
               )}
             </button>

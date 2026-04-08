@@ -80,7 +80,7 @@ export function NotificationPanel({
   }
 
   function handleClick(notification: Notification) {
-    if (!notification.isRead) {
+    if (notification.readAt === null) {
       onMarkAsRead(notification.id)
     }
     onClose()
@@ -119,18 +119,18 @@ export function NotificationPanel({
               key={notification.id}
               onClick={() => handleClick(notification)}
               className={`w-full px-4 py-3 text-left hover:bg-surface-container-high transition flex gap-3 ${
-                !notification.isRead ? 'bg-primary/5' : ''
+                notification.readAt === null ? 'bg-primary/5' : ''
               }`}
             >
               <span className="text-base shrink-0 mt-0.5">{getTypeIcon(notification.type)}</span>
               <div className="min-w-0 flex-1">
-                <p className={`text-sm truncate ${!notification.isRead ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
+                <p className={`text-sm truncate ${notification.readAt === null ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>
                   {notification.title}
                 </p>
                 <p className="text-xs text-outline truncate mt-0.5">{notification.message}</p>
                 <p className="text-[10px] text-outline mt-1">{formatTime(notification.createdAt)}</p>
               </div>
-              {!notification.isRead && (
+              {notification.readAt === null && (
                 <span className="w-2 h-2 bg-primary rounded-full shrink-0 mt-2" />
               )}
             </button>
