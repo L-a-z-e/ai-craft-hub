@@ -16,5 +16,7 @@ data class PaymentConfirmedEvent(
     val skillId: UUID,
     val skillTitle: String,
     val amount: BigDecimal,
+    /** ISO 4217 통화 코드. 기본값 KRW로 하위 호환 유지. */
+    val currency: String = "KRW",
     override val occurredAt: Instant = Instant.now(),
 ) : DomainEvent

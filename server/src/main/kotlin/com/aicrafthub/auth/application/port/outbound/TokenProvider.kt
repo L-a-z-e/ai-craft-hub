@@ -28,6 +28,5 @@ data class TokenClaims(
     val userId: UserId,
     val jti: String,
     val familyId: String? = null,
-    val role: String? = null,
-    val tier: String? = null,
+    val roles: List<String> = emptyList(),
 )

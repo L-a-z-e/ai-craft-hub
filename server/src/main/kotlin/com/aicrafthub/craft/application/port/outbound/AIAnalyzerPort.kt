@@ -30,4 +30,5 @@ data class AnalyzeQualityResult(
     val score: Double,
     val breakdown: Map<String, Double>,
     val suggestions: List<String>,
+    val reasoning: String = "",
 )

@@ -8,17 +8,17 @@ import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.auth.domain.model.UserRole
 import com.aicrafthub.auth.domain.model.UserStatus
-import com.aicrafthub.auth.domain.model.UserTier
 import org.springframework.stereotype.Component
 import java.time.Instant
 
 /**
- * users + user_profiles + user_auth_state 3개 테이블의 JPA Entity 묶음.
+ * users + user_profiles + user_auth_state + user_roles 4개 테이블의 JPA Entity 묶음.
  */
 data class UserEntitySet(
     val user: UserJpaEntity,
     val profile: UserProfileJpaEntity,
     val authState: UserAuthStateJpaEntity,
+    val roleNames: Set<String> = emptySet(),
 )
 
 @Component
@@ -40,14 +40,12 @@ class UserMapper {
             reputationScore = profile.reputationScore,
             onboardingCompleted = profile.onboardingCompleted,
             emailVerified = authState.emailVerified,
-            role =
-                runCatching {
-                    UserRole.valueOf(user.role)
-                }.getOrElse { throw IllegalStateException("잘못된 역할: ${user.role}") },
-            tier =
-                runCatching {
-                    UserTier.valueOf(user.tier)
-                }.getOrElse { throw IllegalStateException("잘못된 구독: ${user.tier}") },
+            roles =
+                roleNames
+                    .mapNotNull { name ->
+                        runCatching { UserRole.valueOf(name) }.getOrNull()
+                    }.toSet()
+                    .ifEmpty { setOf(UserRole.USER) },
             loginFailCount = authState.loginFailCount.toInt(),
             lockedUntil = authState.lockedUntil,
             status =
@@ -70,8 +68,6 @@ class UserMapper {
                     passwordHash = passwordHash?.value,
                     provider = provider.name,
                     providerId = providerId,
-                    role = role.name,
-                    tier = tier.name,
                     status = status.name,
                     deactivatedAt = deactivatedAt,
                     deletionScheduledAt = deletionScheduledAt,
@@ -95,5 +91,6 @@ class UserMapper {
                     emailVerified = emailVerified,
                     updatedAt = Instant.now(),
                 ),
+            roleNames = roles.map { it.name }.toSet(),
         )
 }

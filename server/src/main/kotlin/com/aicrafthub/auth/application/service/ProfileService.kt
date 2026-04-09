@@ -11,6 +11,8 @@ import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.auth.domain.model.UserStatus
+import com.aicrafthub.auth.domain.model.UserTier
+import com.aicrafthub.common.application.port.SubscriptionTierPort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = true)
 class ProfileService(
     private val userRepository: UserRepository,
+    private val subscriptionTierPort: SubscriptionTierPort,
 ) : ProfileUseCase {
     override fun getProfile(userId: UserId): UserProfile {
         val user = findUserOrThrow(userId)
@@ -26,14 +29,15 @@ class ProfileService(
 
     override fun getPublicProfile(userId: UserId): PublicUserProfile {
         val user = findUserOrThrow(userId)
+        val tier = resolveTier(user)
         return PublicUserProfile(
             id = user.id,
             nickname = user.nickname.value,
             profileImageUrl = user.profileImageUrl,
             domains = user.domains,
             reputationScore = user.reputationScore,
-            role = user.role,
-            tier = user.tier,
+            roles = user.roles,
+            tier = tier,
         )
     }
 
@@ -76,8 +80,14 @@ class ProfileService(
         return user
     }
 
-    private fun toUserProfile(user: User): UserProfile =
-        UserProfile(
+    private fun resolveTier(user: User): UserTier =
+        runCatching {
+            UserTier.valueOf(subscriptionTierPort.getTierName(user.id.value))
+        }.getOrDefault(UserTier.FREE)
+
+    private fun toUserProfile(user: User): UserProfile {
+        val tier = resolveTier(user)
+        return UserProfile(
             id = user.id,
             email = user.email.value,
             nickname = user.nickname.value,
@@ -87,8 +97,9 @@ class ProfileService(
             reputationScore = user.reputationScore,
             onboardingCompleted = user.onboardingCompleted,
             emailVerified = user.emailVerified,
-            role = user.role,
-            tier = user.tier,
+            roles = user.roles,
+            tier = tier,
             createdAt = user.createdAt,
         )
+    }
 }

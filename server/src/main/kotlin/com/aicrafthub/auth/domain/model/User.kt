@@ -5,7 +5,7 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * 사용자 애그리거트 루���.
+ * 사용자 애그리거트 루트.
  * 불변 객체로 상태 변경 시 새 인스턴스를 반환한다.
  */
 class User(
@@ -21,8 +21,7 @@ class User(
     val reputationScore: Int = 0,
     val onboardingCompleted: Boolean = false,
     val emailVerified: Boolean = false,
-    val role: UserRole = UserRole.USER,
-    val tier: UserTier = UserTier.FREE,
+    val roles: Set<UserRole> = setOf(UserRole.USER),
     val loginFailCount: Int = 0,
     val lockedUntil: Instant? = null,
     val status: UserStatus = UserStatus.ACTIVE,
@@ -32,6 +31,12 @@ class User(
     updatedAt: Instant = Instant.now(),
 ) : BaseEntity<UserId>(id, createdAt, updatedAt) {
     fun isLocked(): Boolean = lockedUntil != null && Instant.now().isBefore(lockedUntil)
+
+    fun hasRole(role: UserRole): Boolean = role in roles
+
+    fun addRole(role: UserRole): User = copy(roles = roles + role)
+
+    fun removeRole(role: UserRole): User = copy(roles = roles - role)
 
     fun incrementLoginFailCount(): User =
         copy(
@@ -71,12 +76,6 @@ class User(
 
     fun completeOnboarding(): User = copy(onboardingCompleted = true)
 
-    fun upgradeToCreator(): User = copy(role = UserRole.CREATOR)
-
-    fun upgradeToPro(): User = copy(tier = UserTier.PRO)
-
-    fun downgradeToFree(): User = copy(tier = UserTier.FREE)
-
     /**
      * 회원 탈퇴 처리. status를 DELETED로 변경하고 삭제 예정 일시를 설정한다.
      */
@@ -105,8 +104,7 @@ class User(
         reputationScore: Int = this.reputationScore,
         onboardingCompleted: Boolean = this.onboardingCompleted,
         emailVerified: Boolean = this.emailVerified,
-        role: UserRole = this.role,
-        tier: UserTier = this.tier,
+        roles: Set<UserRole> = this.roles,
         loginFailCount: Int = this.loginFailCount,
         lockedUntil: Instant? = this.lockedUntil,
         status: UserStatus = this.status,
@@ -126,8 +124,7 @@ class User(
             reputationScore = reputationScore,
             onboardingCompleted = onboardingCompleted,
             emailVerified = emailVerified,
-            role = role,
-            tier = tier,
+            roles = roles,
             loginFailCount = loginFailCount,
             lockedUntil = lockedUntil,
             status = status,
@@ -153,6 +150,7 @@ class User(
                 nickname = nickname,
                 provider = Provider.EMAIL,
                 passwordHash = passwordHash,
+                roles = setOf(UserRole.USER),
             )
 
         fun createSocialUser(
@@ -163,7 +161,7 @@ class User(
             profileImageUrl: String? = null,
         ): User {
             require(provider != Provider.EMAIL) {
-                "소셜 사용자 생성에 EMAIL 프로��이더를 사용할 수 없습니다"
+                "소셜 사용자 생성에 EMAIL 프로바이더를 사용할 수 없습니다"
             }
             return User(
                 id = UserId.generate(),
@@ -172,6 +170,7 @@ class User(
                 provider = provider,
                 providerId = providerId,
                 profileImageUrl = profileImageUrl,
+                roles = setOf(UserRole.USER),
             )
         }
     }

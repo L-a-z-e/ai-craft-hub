@@ -21,6 +21,7 @@ def mock_analyze_quality():
             best_practices=0.8,
         ),
         suggestions=["구조를 개선하세요"],
+        reasoning="구조: 컴포넌트 분리가 명확함. 명확성: 지시가 구체적임.",
     )
     with patch("app.api.ai.analyze_quality", new_callable=AsyncMock, return_value=result) as mock:
         yield mock

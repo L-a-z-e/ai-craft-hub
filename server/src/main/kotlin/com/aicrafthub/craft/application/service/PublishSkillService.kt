@@ -43,8 +43,7 @@ class PublishSkillService(
 ) : PublishSkillUseCase {
     @Caching(
         evict = [
-            CacheEvict(cacheNames = [CacheConfig.CATEGORIES], allEntries = true),
-            CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true),
+            CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], key = "#command.skillId"),
             CacheEvict(cacheNames = [CacheConfig.SIMILAR_SKILLS], allEntries = true),
         ],
     )

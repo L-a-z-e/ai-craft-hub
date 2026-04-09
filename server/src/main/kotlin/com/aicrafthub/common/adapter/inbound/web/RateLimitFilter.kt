@@ -4,6 +4,8 @@ import com.aicrafthub.common.adapter.config.RateLimitConfig
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
 import com.aicrafthub.common.domain.model.CommonErrorCode
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import io.github.bucket4j.Bandwidth
 import io.github.bucket4j.Bucket
 import jakarta.servlet.FilterChain
@@ -18,7 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 
 /**
  * IP/userId 기반 Rate Limiting 필터.
@@ -48,8 +50,12 @@ class RateLimitFilter(
     private val jsonMapper: JsonMapper,
 ) : OncePerRequestFilter() {
     private val log = LoggerFactory.getLogger(javaClass)
-    private val buckets = ConcurrentHashMap<String, Bucket>()
-    private val maxBucketSize = 10_000
+    private val buckets: Cache<String, Bucket> =
+        Caffeine
+            .newBuilder()
+            .maximumSize(10_000)
+            .expireAfterAccess(10, TimeUnit.MINUTES)
+            .build()
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean {
         val path = request.requestURI
@@ -64,12 +70,7 @@ class RateLimitFilter(
         val category = resolveCategory(request)
         val key = resolveKey(request, category)
         val rule = resolveRule(category)
-        // 메모리 보호: 최대 크기 초과 시 전체 초기화
-        if (buckets.size > maxBucketSize) {
-            log.warn("action=rate_limit_bucket_eviction, size={}", buckets.size)
-            buckets.clear()
-        }
-        val bucket = buckets.computeIfAbsent(key) { createBucket(rule) }
+        val bucket = buckets.get(key) { createBucket(rule) }
         val probe = bucket.tryConsumeAndReturnRemaining(1)
 
         if (probe.isConsumed) {

@@ -50,6 +50,7 @@ class AIAnalyzerAdapter(
             score = data.score,
             breakdown = data.breakdown,
             suggestions = data.suggestions,
+            reasoning = data.reasoning ?: "",
         )
     }
 
@@ -74,6 +75,7 @@ class AIAnalyzerAdapter(
                     "best_practices" to 0.0,
                 ),
             suggestions = emptyList(),
+            reasoning = "",
         )
 }
 
@@ -87,4 +89,5 @@ private data class AiAnalyzeData(
     val score: Double,
     val breakdown: Map<String, Double>,
     val suggestions: List<String>,
+    val reasoning: String? = null,
 )

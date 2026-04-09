@@ -43,7 +43,7 @@ class ReviewService(
     GetReviewsUseCase,
     UpdateReviewUseCase,
     DeleteReviewUseCase {
-    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], key = "#command.skillId")
     override fun execute(command: CreateReviewCommand): ReviewResult {
         // 1. PUBLISHED 확인
         if (!skillOwnershipPort.isPublished(command.skillId)) {
@@ -95,7 +95,7 @@ class ReviewService(
         return reviews.map { ReviewResult.from(it, nicknames[it.reviewerId]) }
     }
 
-    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], key = "#command.skillId")
     override fun execute(command: UpdateReviewCommand): ReviewResult {
         val review =
             reviewRepository.findById(ReviewId(command.reviewId))
@@ -110,7 +110,7 @@ class ReviewService(
         return ReviewResult.from(saved, nickname)
     }
 
-    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], allEntries = true)
+    @CacheEvict(cacheNames = [CacheConfig.SKILL_DETAIL], key = "#skillId")
     override fun execute(
         skillId: UUID,
         reviewId: UUID,
