@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: classpath:skill-templates.yml
   application:
     name: ai-craft-hub
   datasource:

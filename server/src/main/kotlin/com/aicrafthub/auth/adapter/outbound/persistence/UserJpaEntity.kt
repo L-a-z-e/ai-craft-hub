@@ -25,10 +25,6 @@ class UserJpaEntity(
     val provider: String,
     @Column(name = "provider_id")
     val providerId: String?,
-    @Column(nullable = false, length = 10)
-    val role: String = "USER",
-    @Column(nullable = false, length = 10)
-    val tier: String = "FREE",
     @Column(nullable = false, length = 15)
     val status: String = "ACTIVE",
     @Column(name = "deactivated_at")

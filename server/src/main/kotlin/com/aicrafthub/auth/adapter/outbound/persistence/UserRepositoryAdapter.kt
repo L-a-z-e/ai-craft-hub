@@ -10,18 +10,22 @@ import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
 /**
  * UserRepository Adapter.
- * users + user_profiles + user_auth_state 3개 테이블에 복합 저장/조회한다.
+ * users + user_profiles + user_auth_state + user_roles 테이블에 복합 저장/조회한다.
  */
 @Repository
 class UserRepositoryAdapter(
     private val userJpaRepository: UserJpaRepository,
     private val profileJpaRepository: UserProfileJpaRepository,
     private val authStateJpaRepository: UserAuthStateJpaRepository,
+    private val userRoleJpaRepository: UserRoleJpaRepository,
+    private val roleJpaRepository: RoleJpaRepository,
     private val userMapper: UserMapper,
 ) : UserRepository {
+    @Transactional
     override fun save(user: User): User {
         val entitySet = with(userMapper) { user.toJpaEntity() }
         val savedUser =
@@ -77,7 +81,10 @@ class UserRepositoryAdapter(
             )
         val savedAuthState = authStateJpaRepository.save(authStateToSave)
 
-        return with(userMapper) { UserEntitySet(savedUser, savedProfile, savedAuthState).toDomain() }
+        // user_roles: 기존 역할을 모두 삭제 후 재삽입 (역할 변경 처리)
+        val roleNames = saveUserRoles(savedUser.id, entitySet.roleNames)
+
+        return with(userMapper) { UserEntitySet(savedUser, savedProfile, savedAuthState, roleNames).toDomain() }
     }
 
     override fun findById(id: UserId): User? {
@@ -105,6 +112,33 @@ class UserRepositoryAdapter(
     private fun loadEntitySet(user: UserJpaEntity): User? {
         val profile = profileJpaRepository.findByUserId(user.id) ?: return null
         val authState = authStateJpaRepository.findById(user.id).orElse(null) ?: return null
-        return with(userMapper) { UserEntitySet(user, profile, authState).toDomain() }
+        val roleNames = loadRoleNames(user.id)
+        return with(userMapper) { UserEntitySet(user, profile, authState, roleNames).toDomain() }
+    }
+
+    private fun loadRoleNames(userId: Long): Set<String> {
+        val userRoles = userRoleJpaRepository.findByIdUserId(userId)
+        if (userRoles.isEmpty()) return emptySet()
+        val roleIds = userRoles.map { it.id.roleId }
+        return roleJpaRepository.findAllById(roleIds).map { it.name }.toSet()
+    }
+
+    private fun saveUserRoles(
+        userId: Long,
+        roleNames: Set<String>,
+    ): Set<String> {
+        // 기존 역할 삭제
+        userRoleJpaRepository.deleteByUserId(userId)
+
+        // roles 테이블에서 name으로 id 조회 후 user_roles에 삽입
+        val roleEntities = roleJpaRepository.findAllByNameIn(roleNames).associateBy { it.name }
+        val newUserRoles =
+            roleNames.mapNotNull { name ->
+                val role = roleEntities[name] ?: return@mapNotNull null
+                UserRoleJpaEntity(id = UserRoleId(userId = userId, roleId = role.id))
+            }
+        userRoleJpaRepository.saveAll(newUserRoles)
+
+        return roleNames
     }
 }

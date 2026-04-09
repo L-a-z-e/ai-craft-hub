@@ -8,7 +8,6 @@ import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
 import com.aicrafthub.auth.domain.model.UserRole
 import com.aicrafthub.auth.domain.model.UserStatus
-import com.aicrafthub.auth.domain.model.UserTier
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -41,8 +40,7 @@ class UserMapperTest {
                 reputationScore = 150,
                 onboardingCompleted = true,
                 emailVerified = true,
-                role = UserRole.CREATOR,
-                tier = UserTier.PRO,
+                roles = setOf(UserRole.USER, UserRole.CREATOR),
                 loginFailCount = 2,
                 lockedUntil = lockUntil,
                 status = UserStatus.ACTIVE,
@@ -71,8 +69,7 @@ class UserMapperTest {
         assertEquals(original.reputationScore, result.reputationScore)
         assertEquals(original.onboardingCompleted, result.onboardingCompleted)
         assertEquals(original.emailVerified, result.emailVerified)
-        assertEquals(original.role, result.role)
-        assertEquals(original.tier, result.tier)
+        assertEquals(original.roles, result.roles)
         assertEquals(original.loginFailCount, result.loginFailCount)
         assertEquals(original.lockedUntil, result.lockedUntil)
         assertEquals(original.status, result.status)
@@ -101,8 +98,7 @@ class UserMapperTest {
                 reputationScore = 0,
                 onboardingCompleted = false,
                 emailVerified = false,
-                role = UserRole.USER,
-                tier = UserTier.FREE,
+                roles = setOf(UserRole.USER),
                 loginFailCount = 0,
                 lockedUntil = null,
                 status = UserStatus.ACTIVE,
@@ -119,8 +115,7 @@ class UserMapperTest {
         assertEquals(original.provider, result.provider)
         assertEquals(original.providerId, result.providerId)
         assertEquals(original.passwordHash, result.passwordHash)
-        assertEquals(original.role, result.role)
-        assertEquals(original.tier, result.tier)
+        assertEquals(original.roles, result.roles)
         assertEquals(original.status, result.status)
     }
 }

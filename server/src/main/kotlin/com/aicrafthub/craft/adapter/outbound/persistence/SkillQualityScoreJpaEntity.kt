@@ -29,6 +29,12 @@ class SkillQualityScoreJpaEntity(
     val structure: BigDecimal? = null,
     @Column(columnDefinition = "numeric(5,2)")
     val clarity: BigDecimal? = null,
+    @Column(columnDefinition = "numeric(5,2)")
+    val reusability: BigDecimal? = null,
+    @Column(name = "best_practices", columnDefinition = "numeric(5,2)")
+    val bestPractices: BigDecimal? = null,
+    @Column(length = 5000)
+    val reasoning: String? = null,
     @Column(name = "analyzed_at")
     val analyzedAt: Instant? = null,
     @Column(name = "model_version", length = 50)

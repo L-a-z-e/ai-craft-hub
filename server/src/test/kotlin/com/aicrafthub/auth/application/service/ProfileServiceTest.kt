@@ -10,6 +10,7 @@ import com.aicrafthub.auth.domain.model.Nickname
 import com.aicrafthub.auth.domain.model.Provider
 import com.aicrafthub.auth.domain.model.User
 import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.common.application.port.SubscriptionTierPort
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,12 +22,14 @@ import org.junit.jupiter.api.assertThrows
 @DisplayName("ProfileService")
 class ProfileServiceTest {
     private val userRepository = mockk<UserRepository>()
+    private val subscriptionTierPort = mockk<SubscriptionTierPort>()
     private lateinit var service: ProfileService
     private val testUserId = UserId.generate()
 
     @BeforeEach
     fun setUp() {
-        service = ProfileService(userRepository)
+        service = ProfileService(userRepository, subscriptionTierPort)
+        every { subscriptionTierPort.getTierName(any()) } returns "FREE"
     }
 
     @Test

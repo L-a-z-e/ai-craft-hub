@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration
  * 도메인 서비스 Bean 등록 + ConfigurationProperties 활성화.
  */
 @Configuration
-@EnableConfigurationProperties(S3Properties::class)
+@EnableConfigurationProperties(S3Properties::class, SkillTemplateProperties::class)
 class CraftDomainConfig {
     @Bean
     fun skillDomainService(): SkillDomainService = SkillDomainService()

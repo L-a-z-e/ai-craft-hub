@@ -31,7 +31,15 @@ class SkillMapperTest {
         val qualityScore =
             QualityScore(
                 score = 0.85,
-                breakdown = mapOf("completeness" to 0.90, "structure" to 0.80, "clarity" to 0.85),
+                breakdown =
+                    mapOf(
+                        "completeness" to 0.90,
+                        "structure" to 0.80,
+                        "clarity" to 0.85,
+                        "reusability" to 0.80,
+                        "best_practices" to 0.90,
+                    ),
+                reasoning = "AI 분석 근거 테스트",
             )
 
         val original =

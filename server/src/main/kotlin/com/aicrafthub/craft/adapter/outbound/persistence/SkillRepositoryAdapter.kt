@@ -61,6 +61,9 @@ class SkillRepositoryAdapter(
                         completeness = qs.breakdown["completeness"]?.toBigDecimal(),
                         structure = qs.breakdown["structure"]?.toBigDecimal(),
                         clarity = qs.breakdown["clarity"]?.toBigDecimal(),
+                        reusability = qs.breakdown["reusability"]?.toBigDecimal(),
+                        bestPractices = qs.breakdown["best_practices"]?.toBigDecimal(),
+                        reasoning = qs.reasoning.ifBlank { null },
                         isNew = existingQs == null,
                     ),
                 )

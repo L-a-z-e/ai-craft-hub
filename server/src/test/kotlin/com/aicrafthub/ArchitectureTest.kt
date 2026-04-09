@@ -366,6 +366,36 @@ class ArchitectureTest {
                 .check(classes)
         }
 
+        // R2-1: RBAC 도입 이후 subscription 모듈이 common.application.port를 통해 auth와 통신한다.
+        // subscription → auth 직접 의존은 금지. common 경유만 허용.
+        @Test
+        fun `should_notAccessAuthDomain_when_inSubscriptionAdapter`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.subscription.adapter..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.auth..")
+                .allowEmptyShould(true)
+                .because("Subscription adapter must not directly depend on Auth module — use common port")
+                .check(classes)
+        }
+
+        // R2-1: auth.application.port.outbound는 common.application.port.SubscriptionTierPort를 사용한다.
+        // auth 모듈이 subscription 모듈에 직접 의존하지 않는다.
+        @Test
+        fun `should_notAccessSubscriptionDomain_when_inAuthModule`() {
+            noClasses()
+                .that()
+                .resideInAPackage("com.aicrafthub.auth..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.aicrafthub.subscription..")
+                .allowEmptyShould(true)
+                .because("Auth module must not directly depend on Subscription module — use common port")
+                .check(classes)
+        }
+
         @Test
         fun `should_notAccessDomainModules_when_inCommonModule`() {
             noClasses()

@@ -23,7 +23,7 @@ data class UserProfile(
     val reputationScore: Int,
     val onboardingCompleted: Boolean,
     val emailVerified: Boolean,
-    val role: UserRole,
+    val roles: Set<UserRole>,
     val tier: UserTier,
     val createdAt: Instant,
 )
@@ -34,6 +34,6 @@ data class PublicUserProfile(
     val profileImageUrl: String?,
     val domains: List<String>,
     val reputationScore: Int,
-    val role: UserRole,
+    val roles: Set<UserRole>,
     val tier: UserTier,
 )

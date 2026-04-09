@@ -70,8 +70,12 @@ class SkillMapper {
                 completeness?.let { put("completeness", it.toDouble()) }
                 structure?.let { put("structure", it.toDouble()) }
                 clarity?.let { put("clarity", it.toDouble()) }
+                reusability?.let { put("reusability", it.toDouble()) }
+                bestPractices?.let { put("best_practices", it.toDouble()) }
             }
-        return runCatching { QualityScore(score = overallScore, breakdown = breakdown) }.getOrNull()
+        return runCatching {
+            QualityScore(score = overallScore, breakdown = breakdown, reasoning = reasoning ?: "")
+        }.getOrNull()
     }
 
     /**
