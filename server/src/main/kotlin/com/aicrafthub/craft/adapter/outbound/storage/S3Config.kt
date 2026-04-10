@@ -1,6 +1,6 @@
 package com.aicrafthub.craft.adapter.outbound.storage
 
-import com.aicrafthub.craft.application.port.outbound.FileUploadProperties
+import com.aicrafthub.craft.application.port.outbound.fileupload.FileUploadProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials

@@ -1,6 +1,6 @@
-package com.aicrafthub.craft.application.port.inbound
+package com.aicrafthub.craft.application.port.inbound.fileupload
 
-import com.aicrafthub.craft.application.dto.component.GenerateUploadUrlCommand
+import com.aicrafthub.craft.application.dto.fileupload.GenerateUploadUrlCommand
 import com.aicrafthub.craft.application.dto.UploadUrlResult
 import java.util.UUID
 

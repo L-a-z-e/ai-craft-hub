@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.application.port.outbound
+package com.aicrafthub.craft.application.port.outbound.fileupload
 
 /**
  * 파일 저장소 포트. S3 등 외부 스토리지 Adapter가 구현한다.
