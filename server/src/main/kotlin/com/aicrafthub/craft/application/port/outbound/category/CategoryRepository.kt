@@ -1,6 +1,6 @@
-package com.aicrafthub.craft.application.port.outbound
+package com.aicrafthub.craft.application.port.outbound.category
 
-import com.aicrafthub.craft.domain.model.Category
+import com.aicrafthub.craft.domain.model.category.Category
 import com.aicrafthub.craft.domain.model.shared.CategoryId
 
 /**

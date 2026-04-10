@@ -7,15 +7,15 @@ import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
 import com.aicrafthub.craft.application.port.inbound.ListMySkillsUseCase
 import com.aicrafthub.craft.application.port.inbound.PagedSkillResult
-import com.aicrafthub.craft.application.port.outbound.CategoryRepository
+import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
 import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.Category
 import com.aicrafthub.craft.domain.model.Skill
+import com.aicrafthub.craft.domain.model.category.Category
 import com.aicrafthub.craft.domain.model.shared.CategoryId
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillStatus

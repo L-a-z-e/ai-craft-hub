@@ -1,8 +1,8 @@
-package com.aicrafthub.craft.adapter.inbound.web
+package com.aicrafthub.craft.adapter.inbound.web.category
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.CategoryResponse
-import com.aicrafthub.craft.application.port.outbound.CategoryRepository
+import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.GetMapping

@@ -1,6 +1,7 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
-import com.aicrafthub.craft.domain.model.Category
+import com.aicrafthub.craft.adapter.outbound.persistence.category.CategoryMapper
+import com.aicrafthub.craft.domain.model.category.Category
 import com.aicrafthub.craft.domain.model.shared.CategoryId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName

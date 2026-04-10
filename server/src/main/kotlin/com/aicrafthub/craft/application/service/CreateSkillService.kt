@@ -3,7 +3,7 @@ package com.aicrafthub.craft.application.service
 import com.aicrafthub.craft.application.dto.CreateSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
-import com.aicrafthub.craft.application.port.outbound.CategoryRepository
+import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
 import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillTemplatePort

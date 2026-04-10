@@ -7,7 +7,7 @@ import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.dto.SkillSummaryResult
 import com.aicrafthub.craft.application.dto.SkillVersionResult
 import com.aicrafthub.craft.application.dto.UploadUrlResult
-import com.aicrafthub.craft.domain.model.Category
+import com.aicrafthub.craft.domain.model.category.Category
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
 import java.time.Instant
