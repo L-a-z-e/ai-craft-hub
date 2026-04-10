@@ -1,9 +1,9 @@
-package com.aicrafthub.market.application.service
+package com.aicrafthub.market.application.service.similar
 
 import com.aicrafthub.common.adapter.config.CacheConfig
-import com.aicrafthub.market.application.dto.SimilarSkillItemResult
-import com.aicrafthub.market.application.port.inbound.GetSimilarSkillsUseCase
-import com.aicrafthub.market.application.port.outbound.SimilarSkillPort
+import com.aicrafthub.market.application.dto.similar.SimilarSkillItemResult
+import com.aicrafthub.market.application.port.inbound.similar.GetSimilarSkillsUseCase
+import com.aicrafthub.market.application.port.outbound.similar.SimilarSkillPort
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

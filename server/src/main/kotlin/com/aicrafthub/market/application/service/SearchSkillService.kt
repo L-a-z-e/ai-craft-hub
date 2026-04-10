@@ -9,7 +9,7 @@ import com.aicrafthub.market.application.dto.SearchSkillItemResult
 import com.aicrafthub.market.application.dto.SearchSkillResult
 import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
 import com.aicrafthub.market.application.port.outbound.SearchPort
-import com.aicrafthub.market.domain.model.MarketErrorCode
+import com.aicrafthub.market.domain.model.shared.MarketErrorCode
 import com.aicrafthub.market.domain.model.SearchCriteria
 import com.aicrafthub.market.domain.model.SortOption
 import org.springframework.cache.annotation.Cacheable

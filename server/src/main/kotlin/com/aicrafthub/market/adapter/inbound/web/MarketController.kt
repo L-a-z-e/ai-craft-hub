@@ -6,8 +6,8 @@ import com.aicrafthub.market.application.dto.AutocompleteResult
 import com.aicrafthub.market.application.dto.MarketSkillDetailResult
 import com.aicrafthub.market.application.dto.SearchSkillCommand
 import com.aicrafthub.market.application.dto.SearchSkillItemResult
-import com.aicrafthub.market.application.dto.SimilarSkillItemResult
-import com.aicrafthub.market.application.port.inbound.GetSimilarSkillsUseCase
+import com.aicrafthub.market.application.dto.similar.SimilarSkillItemResult
+import com.aicrafthub.market.application.port.inbound.similar.GetSimilarSkillsUseCase
 import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter

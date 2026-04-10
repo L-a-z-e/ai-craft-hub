@@ -1,4 +1,4 @@
-package com.aicrafthub.market.application.port.outbound
+package com.aicrafthub.market.application.port.outbound.similar
 
 import java.util.UUID
 

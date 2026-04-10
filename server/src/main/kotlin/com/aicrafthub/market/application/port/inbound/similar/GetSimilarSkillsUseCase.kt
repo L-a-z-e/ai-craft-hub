@@ -1,6 +1,6 @@
-package com.aicrafthub.market.application.port.inbound
+package com.aicrafthub.market.application.port.inbound.similar
 
-import com.aicrafthub.market.application.dto.SimilarSkillItemResult
+import com.aicrafthub.market.application.dto.similar.SimilarSkillItemResult
 import java.util.UUID
 
 /**
