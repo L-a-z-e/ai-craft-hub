@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.adapter.inbound.web.component
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.craft.adapter.inbound.web.dto.SkillComponentResponse
+import com.aicrafthub.craft.adapter.inbound.web.skill.SkillComponentResponse
 import com.aicrafthub.craft.application.dto.component.CreateComponentCommand
 import com.aicrafthub.craft.application.dto.component.ReorderComponentsCommand
 import com.aicrafthub.craft.application.dto.component.UpdateComponentCommand

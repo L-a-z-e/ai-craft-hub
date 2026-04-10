@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.application.service.fileupload
 
 import com.aicrafthub.craft.application.dto.fileupload.GenerateUploadUrlCommand
-import com.aicrafthub.craft.application.dto.UploadUrlResult
+import com.aicrafthub.craft.application.dto.skill.UploadUrlResult
 import com.aicrafthub.craft.application.port.inbound.fileupload.GenerateUploadUrlUseCase
 import com.aicrafthub.craft.application.port.outbound.fileupload.FileStoragePort
 import com.aicrafthub.craft.application.port.outbound.fileupload.FileUploadProperties

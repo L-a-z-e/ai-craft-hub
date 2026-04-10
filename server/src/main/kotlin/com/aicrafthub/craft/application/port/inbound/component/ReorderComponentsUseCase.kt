@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.application.port.inbound.component
 
 import com.aicrafthub.craft.application.dto.component.ReorderComponentsCommand
-import com.aicrafthub.craft.application.dto.SkillComponentResult
+import com.aicrafthub.craft.application.dto.skill.SkillComponentResult
 
 /**
  * 스킬 컴포넌트 순서 변경.

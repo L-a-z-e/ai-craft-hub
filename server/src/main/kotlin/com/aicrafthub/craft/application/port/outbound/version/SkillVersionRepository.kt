@@ -1,8 +1,8 @@
 package com.aicrafthub.craft.application.port.outbound.version
 
-import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 
 /**
  * 스킬 버전 저장소. Adapter가 구현한다.

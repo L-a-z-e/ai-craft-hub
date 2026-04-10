@@ -1,12 +1,14 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
-import com.aicrafthub.craft.domain.model.Skill
+import com.aicrafthub.craft.adapter.outbound.persistence.skill.SkillMapper
+import com.aicrafthub.craft.adapter.outbound.persistence.skill.SkillStatsJpaEntity
 import com.aicrafthub.craft.domain.model.shared.CategoryId
 import com.aicrafthub.craft.domain.model.shared.QualityScore
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillLicense
 import com.aicrafthub.craft.domain.model.shared.SkillStatus
+import com.aicrafthub.craft.domain.model.skill.Skill
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

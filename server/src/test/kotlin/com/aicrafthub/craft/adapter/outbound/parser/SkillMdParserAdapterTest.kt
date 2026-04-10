@@ -1,11 +1,11 @@
 package com.aicrafthub.craft.adapter.outbound.parser
 
 import com.aicrafthub.craft.domain.exception.SkillMdParseException
-import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillLicense
+import com.aicrafthub.craft.domain.model.skill.Skill
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName

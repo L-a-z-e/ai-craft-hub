@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.adapter.inbound.web.fileupload
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.craft.adapter.inbound.web.dto.UploadUrlResponse
+import com.aicrafthub.craft.adapter.inbound.web.skill.UploadUrlResponse
 import com.aicrafthub.craft.application.dto.fileupload.GenerateUploadUrlCommand
 import com.aicrafthub.craft.application.port.inbound.fileupload.GenerateUploadUrlUseCase
 import io.swagger.v3.oas.annotations.Operation

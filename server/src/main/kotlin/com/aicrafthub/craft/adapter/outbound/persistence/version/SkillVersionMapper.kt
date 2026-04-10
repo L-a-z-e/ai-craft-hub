@@ -1,9 +1,9 @@
 package com.aicrafthub.craft.adapter.outbound.persistence.version
 
-import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillVersionId
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import org.springframework.stereotype.Component
 
 /**

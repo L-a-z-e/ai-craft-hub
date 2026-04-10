@@ -30,4 +30,3 @@ data class ReorderComponentsCommand(
     val authorId: UUID,
     val componentIds: List<UUID>,
 )
-

@@ -2,17 +2,17 @@ package com.aicrafthub.craft.application.service.version
 
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.craft.application.dto.CreateVersionCommand
-import com.aicrafthub.craft.application.dto.SkillVersionResult
+import com.aicrafthub.craft.application.dto.skill.CreateVersionCommand
+import com.aicrafthub.craft.application.dto.skill.SkillVersionResult
 import com.aicrafthub.craft.application.port.inbound.version.CreateVersionUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillRepository
+import com.aicrafthub.craft.application.port.outbound.skill.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.version.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
 import com.aicrafthub.craft.domain.exception.VersionConflictException
-import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.BumpType
 import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

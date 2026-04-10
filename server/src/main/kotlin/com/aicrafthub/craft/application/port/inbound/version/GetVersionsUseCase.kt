@@ -1,6 +1,6 @@
 package com.aicrafthub.craft.application.port.inbound.version
 
-import com.aicrafthub.craft.application.dto.SkillVersionResult
+import com.aicrafthub.craft.application.dto.skill.SkillVersionResult
 import java.util.UUID
 
 /**
