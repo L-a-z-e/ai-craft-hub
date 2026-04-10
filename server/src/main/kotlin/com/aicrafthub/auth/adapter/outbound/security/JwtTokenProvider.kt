@@ -4,8 +4,8 @@ import com.aicrafthub.auth.adapter.config.JwtProperties
 import com.aicrafthub.auth.application.port.outbound.TokenClaims
 import com.aicrafthub.auth.application.port.outbound.TokenInfo
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
-import com.aicrafthub.auth.domain.model.User
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.user.User
+import com.aicrafthub.auth.domain.model.user.UserId
 import io.jsonwebtoken.Jwts
 import jakarta.annotation.PostConstruct
 import org.slf4j.LoggerFactory

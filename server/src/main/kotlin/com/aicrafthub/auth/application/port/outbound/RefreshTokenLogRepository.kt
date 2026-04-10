@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.port.outbound
 
 import com.aicrafthub.auth.domain.model.TokenAction
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.user.UserId
 
 /**
  * Refresh Token 감사 로그 저장소.

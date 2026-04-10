@@ -1,11 +1,11 @@
 package com.aicrafthub.auth.integration
 
-import com.aicrafthub.auth.application.port.outbound.UserRepository
-import com.aicrafthub.auth.domain.model.Email
-import com.aicrafthub.auth.domain.model.HashedPassword
-import com.aicrafthub.auth.domain.model.Nickname
+import com.aicrafthub.auth.application.port.outbound.user.UserRepository
 import com.aicrafthub.auth.domain.model.Provider
-import com.aicrafthub.auth.domain.model.User
+import com.aicrafthub.auth.domain.model.user.Email
+import com.aicrafthub.auth.domain.model.user.HashedPassword
+import com.aicrafthub.auth.domain.model.user.Nickname
+import com.aicrafthub.auth.domain.model.user.User
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull

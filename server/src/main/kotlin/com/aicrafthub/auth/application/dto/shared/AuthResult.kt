@@ -1,8 +1,8 @@
-package com.aicrafthub.auth.application.dto
+package com.aicrafthub.auth.application.dto.shared
 
 import com.aicrafthub.auth.domain.model.Provider
-import com.aicrafthub.auth.domain.model.User
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.user.User
+import com.aicrafthub.auth.domain.model.user.UserId
 
 data class AuthResult(
     val accessToken: String,

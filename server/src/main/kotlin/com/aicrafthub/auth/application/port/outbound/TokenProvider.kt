@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.port.outbound
 
-import com.aicrafthub.auth.domain.model.User
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.user.User
+import com.aicrafthub.auth.domain.model.user.UserId
 import java.time.Duration
 
 interface TokenProvider {

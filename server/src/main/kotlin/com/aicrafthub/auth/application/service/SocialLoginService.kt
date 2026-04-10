@@ -3,10 +3,10 @@ package com.aicrafthub.auth.application.service
 import com.aicrafthub.auth.application.dto.shared.AuthResult
 import com.aicrafthub.auth.application.dto.shared.SocialLoginCommand
 import com.aicrafthub.auth.application.port.inbound.SocialLoginUseCase
-import com.aicrafthub.auth.application.port.outbound.UserRepository
-import com.aicrafthub.auth.domain.model.Email
-import com.aicrafthub.auth.domain.model.Nickname
-import com.aicrafthub.auth.domain.model.User
+import com.aicrafthub.auth.application.port.outbound.user.UserRepository
+import com.aicrafthub.auth.domain.model.user.Email
+import com.aicrafthub.auth.domain.model.user.Nickname
+import com.aicrafthub.auth.domain.model.user.User
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 

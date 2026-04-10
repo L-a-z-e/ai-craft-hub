@@ -7,10 +7,11 @@ import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
-import com.aicrafthub.auth.application.port.outbound.UserRepository
+import com.aicrafthub.auth.application.port.outbound.user.UserRepository
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
 import com.aicrafthub.auth.domain.model.TokenAction
 import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
+import com.aicrafthub.auth.domain.model.user.UserId
 import com.aicrafthub.common.domain.model.BusinessException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -62,7 +63,7 @@ class RefreshTokenService(
      */
     private fun handlePotentialTheft(
         jti: String,
-        userId: com.aicrafthub.auth.domain.model.UserId,
+        userId: UserId,
     ) {
         // USED 기록이 있으면 → 이미 rotation된 토큰이 재사용됨 = 도난
         // ISSUED만 있거나 기록 없으면 → TTL 만료에 의한 정상 소멸

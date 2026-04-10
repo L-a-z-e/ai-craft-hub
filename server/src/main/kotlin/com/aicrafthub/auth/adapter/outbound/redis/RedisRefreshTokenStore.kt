@@ -2,7 +2,7 @@ package com.aicrafthub.auth.adapter.outbound.redis
 
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.StoredRefreshToken
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.user.UserId
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper

@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.domain.model
+package com.aicrafthub.auth.domain.model.shared
 
 import com.aicrafthub.common.domain.model.ErrorCode
 
