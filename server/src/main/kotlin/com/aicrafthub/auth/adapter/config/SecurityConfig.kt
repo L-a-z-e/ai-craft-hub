@@ -1,10 +1,10 @@
 package com.aicrafthub.auth.adapter.config
 
-import com.aicrafthub.auth.adapter.inbound.web.JwtAuthenticationFilter
-import com.aicrafthub.auth.adapter.inbound.web.MobileApiKeyFilter
-import com.aicrafthub.auth.adapter.outbound.oauth2.CustomOAuth2UserService
-import com.aicrafthub.auth.adapter.outbound.oauth2.OAuth2AuthenticationSuccessHandler
-import com.aicrafthub.auth.domain.model.AuthErrorCode
+import com.aicrafthub.auth.adapter.inbound.web.session.JwtAuthenticationFilter
+import com.aicrafthub.auth.adapter.inbound.web.session.MobileApiKeyFilter
+import com.aicrafthub.auth.adapter.outbound.external.oauth2.CustomOAuth2UserService
+import com.aicrafthub.auth.adapter.outbound.external.oauth2.OAuth2AuthenticationSuccessHandler
+import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
 import com.aicrafthub.common.domain.model.CommonErrorCode

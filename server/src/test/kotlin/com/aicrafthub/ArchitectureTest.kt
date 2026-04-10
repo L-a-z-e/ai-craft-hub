@@ -6,6 +6,8 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 
 @DisplayName("Architecture Rules")
 class ArchitectureTest {
@@ -414,6 +416,53 @@ class ArchitectureTest {
                     "com.aicrafthub.community..",
                     "com.aicrafthub.lab..",
                 ).because("Common module must not depend on any domain module")
+                .check(classes)
+        }
+    }
+
+    @Nested
+    @DisplayName("Sub-concept boundary rules (auth)")
+    inner class SubConceptBoundary {
+        // Rule A: auth domain model sub-concept 간 직접 의존 금지 (shared 예외)
+        // user/oauth/session 은 서로 직접 참조 불가. 공유 타입은 shared/ 경유
+        @ParameterizedTest(name = "{0} must not depend on {1}")
+        @CsvSource(
+            "..auth.domain.model.user..,..auth.domain.model.oauth..",
+            "..auth.domain.model.user..,..auth.domain.model.session..",
+            "..auth.domain.model.oauth..,..auth.domain.model.user..",
+            "..auth.domain.model.oauth..,..auth.domain.model.session..",
+            "..auth.domain.model.session..,..auth.domain.model.user..",
+            "..auth.domain.model.session..,..auth.domain.model.oauth..",
+        )
+        fun `should_notDependOnEachOther_when_inDifferentSubConcepts_ofDomainModel`(
+            fromPackage: String,
+            toPackage: String,
+        ) {
+            noClasses()
+                .that()
+                .resideInAPackage(fromPackage)
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage(toPackage)
+                .allowEmptyShould(true)
+                .because("Sub-concepts must go through shared/ — direct cross-concept import is forbidden")
+                .check(classes)
+        }
+
+        // Rule B: shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..auth.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..auth.domain.model.user..",
+                    "..auth.domain.model.oauth..",
+                    "..auth.domain.model.session..",
+                ).allowEmptyShould(true)
+                .because("shared/ is the bottom of dependency — must not depend on other sub-concepts")
                 .check(classes)
         }
     }

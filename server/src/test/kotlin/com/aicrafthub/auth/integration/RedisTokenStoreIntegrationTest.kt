@@ -1,8 +1,8 @@
 package com.aicrafthub.auth.integration
 
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
-import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.session.TokenBlacklist
+import com.aicrafthub.auth.domain.model.user.UserId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

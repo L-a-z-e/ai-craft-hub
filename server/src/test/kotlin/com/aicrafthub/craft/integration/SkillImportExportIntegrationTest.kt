@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.integration
 
-import com.aicrafthub.auth.application.dto.RegisterCommand
-import com.aicrafthub.auth.application.port.inbound.RegisterUseCase
+import com.aicrafthub.auth.application.dto.shared.RegisterCommand
+import com.aicrafthub.auth.application.port.inbound.user.RegisterUseCase
 import com.aicrafthub.auth.integration.IntegrationTestBase
 import com.aicrafthub.craft.application.dto.CreateComponentCommand
 import com.aicrafthub.craft.application.dto.CreateSkillCommand
