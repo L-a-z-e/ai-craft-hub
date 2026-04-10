@@ -9,12 +9,12 @@ import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillMdParserPort
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
-import com.aicrafthub.craft.domain.model.ComponentType
 import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillLicense
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.ComponentType
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillLicense
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

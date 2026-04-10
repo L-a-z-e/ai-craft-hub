@@ -6,8 +6,8 @@ import com.aicrafthub.craft.application.port.outbound.EmbeddingPort
 import com.aicrafthub.craft.application.port.outbound.SkillComponentData
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.event.SkillPublishedEvent
-import com.aicrafthub.craft.domain.model.QualityScore
-import com.aicrafthub.craft.domain.model.SkillId
+import com.aicrafthub.craft.domain.model.shared.QualityScore
+import com.aicrafthub.craft.domain.model.shared.SkillId
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service

@@ -1,8 +1,8 @@
 package com.aicrafthub.craft.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.craft.domain.model.CraftErrorCode
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.CraftErrorCode
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 
 class InvalidSkillStateException(
     current: SkillStatus,

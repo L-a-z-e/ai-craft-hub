@@ -1,6 +1,13 @@
 package com.aicrafthub.craft.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.craft.domain.model.shared.BumpType
+import com.aicrafthub.craft.domain.model.shared.CategoryId
+import com.aicrafthub.craft.domain.model.shared.QualityScore
+import com.aicrafthub.craft.domain.model.shared.SemanticVersion
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillLicense
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID

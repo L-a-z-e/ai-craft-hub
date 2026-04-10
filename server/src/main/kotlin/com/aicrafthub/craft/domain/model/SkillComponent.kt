@@ -1,6 +1,9 @@
 package com.aicrafthub.craft.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.craft.domain.model.shared.ComponentType
+import com.aicrafthub.craft.domain.model.shared.SkillComponentId
+import com.aicrafthub.craft.domain.model.shared.SkillId
 import java.time.Instant
 
 /**

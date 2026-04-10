@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
 import com.aicrafthub.craft.domain.model.Category
-import com.aicrafthub.craft.domain.model.CategoryId
+import com.aicrafthub.craft.domain.model.shared.CategoryId
 import org.springframework.stereotype.Component
 
 /**

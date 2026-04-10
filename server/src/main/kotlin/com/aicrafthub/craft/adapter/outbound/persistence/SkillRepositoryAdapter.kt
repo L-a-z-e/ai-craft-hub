@@ -3,8 +3,8 @@ package com.aicrafthub.craft.adapter.outbound.persistence
 import com.aicrafthub.craft.application.port.outbound.PagedResult
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import jakarta.persistence.EntityManager
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort

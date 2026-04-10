@@ -1,8 +1,8 @@
 package com.aicrafthub.craft.application.port.outbound
 
 import com.aicrafthub.craft.domain.model.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillComponentId
-import com.aicrafthub.craft.domain.model.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillComponentId
+import com.aicrafthub.craft.domain.model.shared.SkillId
 
 /**
  * 스킬 컴포넌트 저장소. Adapter가 구현한다.

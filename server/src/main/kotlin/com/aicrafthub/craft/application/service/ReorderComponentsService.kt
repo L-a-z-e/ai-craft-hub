@@ -8,7 +8,7 @@ import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 

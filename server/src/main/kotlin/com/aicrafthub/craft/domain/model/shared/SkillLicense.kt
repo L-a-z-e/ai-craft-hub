@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.shared
 
 /**
  * 스킬 라이선스 유형.

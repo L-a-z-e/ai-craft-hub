@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.shared
 
 /**
  * 스킬 품질 점수. AI 품질 분석 결과를 나타낸다.

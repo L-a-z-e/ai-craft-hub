@@ -12,10 +12,10 @@ import com.aicrafthub.craft.domain.event.EventComponentData
 import com.aicrafthub.craft.domain.event.SkillPublishedEvent
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.BumpType
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillStatus
 import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.shared.BumpType
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import com.aicrafthub.craft.domain.service.QualityValidationService
 import com.aicrafthub.craft.domain.service.SkillDomainService
 import org.springframework.cache.annotation.CacheEvict

@@ -1,5 +1,7 @@
 package com.aicrafthub.craft.domain.model
 
+import com.aicrafthub.craft.domain.model.shared.BumpType
+import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName

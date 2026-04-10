@@ -1,9 +1,9 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
-import com.aicrafthub.craft.domain.model.ComponentType
 import com.aicrafthub.craft.domain.model.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillComponentId
-import com.aicrafthub.craft.domain.model.SkillId
+import com.aicrafthub.craft.domain.model.shared.ComponentType
+import com.aicrafthub.craft.domain.model.shared.SkillComponentId
+import com.aicrafthub.craft.domain.model.shared.SkillId
 import org.springframework.stereotype.Component
 
 /**

@@ -8,8 +8,8 @@ import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import com.aicrafthub.craft.domain.service.SkillDomainService
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.cache.annotation.Caching

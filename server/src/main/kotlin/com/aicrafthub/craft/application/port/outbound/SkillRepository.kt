@@ -1,8 +1,8 @@
 package com.aicrafthub.craft.application.port.outbound
 
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import java.util.UUID
 
 /**

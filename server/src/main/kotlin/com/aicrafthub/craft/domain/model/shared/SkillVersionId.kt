@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.shared
 
 /**
  * 스킬 버전 식별자. DB 내부 BIGSERIAL PK 기반.

@@ -3,7 +3,7 @@ package com.aicrafthub.craft.adapter.outbound.persistence
 import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.craft.application.port.outbound.CategoryRepository
 import com.aicrafthub.craft.domain.model.Category
-import com.aicrafthub.craft.domain.model.CategoryId
+import com.aicrafthub.craft.domain.model.shared.CategoryId
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Repository
 

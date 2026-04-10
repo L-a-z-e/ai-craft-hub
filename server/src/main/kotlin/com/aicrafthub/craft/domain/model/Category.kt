@@ -1,6 +1,7 @@
 package com.aicrafthub.craft.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.craft.domain.model.shared.CategoryId
 import java.time.Instant
 
 /**

@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.application.port.outbound
 
 import com.aicrafthub.craft.domain.model.Category
-import com.aicrafthub.craft.domain.model.CategoryId
+import com.aicrafthub.craft.domain.model.shared.CategoryId
 
 /**
  * 카테고리 저장소. Adapter가 구현한다.

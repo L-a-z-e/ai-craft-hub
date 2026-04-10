@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.shared
 
 /**
  * 스킬 상태. 상태 전이 규칙을 포함한다.

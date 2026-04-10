@@ -10,9 +10,9 @@ import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
 import com.aicrafthub.craft.domain.exception.VersionConflictException
-import com.aicrafthub.craft.domain.model.BumpType
-import com.aicrafthub.craft.domain.model.SkillId
 import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.shared.BumpType
+import com.aicrafthub.craft.domain.model.shared.SkillId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

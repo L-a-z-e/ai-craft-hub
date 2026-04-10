@@ -1,12 +1,12 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
-import com.aicrafthub.craft.domain.model.CategoryId
-import com.aicrafthub.craft.domain.model.QualityScore
-import com.aicrafthub.craft.domain.model.SemanticVersion
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillId
-import com.aicrafthub.craft.domain.model.SkillLicense
-import com.aicrafthub.craft.domain.model.SkillStatus
+import com.aicrafthub.craft.domain.model.shared.CategoryId
+import com.aicrafthub.craft.domain.model.shared.QualityScore
+import com.aicrafthub.craft.domain.model.shared.SemanticVersion
+import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillLicense
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import org.springframework.stereotype.Component
 import java.util.UUID
 

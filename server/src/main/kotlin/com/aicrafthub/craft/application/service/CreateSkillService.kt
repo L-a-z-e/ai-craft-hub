@@ -8,11 +8,11 @@ import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillTemplatePort
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
-import com.aicrafthub.craft.domain.model.CategoryId
-import com.aicrafthub.craft.domain.model.ComponentType
 import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillLicense
+import com.aicrafthub.craft.domain.model.shared.CategoryId
+import com.aicrafthub.craft.domain.model.shared.ComponentType
+import com.aicrafthub.craft.domain.model.shared.SkillLicense
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
