@@ -2,7 +2,7 @@ package com.aicrafthub.craft.application.port.outbound
 
 import com.aicrafthub.craft.application.dto.SkillMdParseResult
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 
 /**
  * SKILL.md 파서 포트. 파싱/생성 Adapter가 구현한다.

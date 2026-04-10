@@ -3,7 +3,7 @@ package com.aicrafthub.craft.adapter.inbound.web
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.GenerateUploadUrlRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.UploadUrlResponse
-import com.aicrafthub.craft.application.dto.GenerateUploadUrlCommand
+import com.aicrafthub.craft.application.dto.component.GenerateUploadUrlCommand
 import com.aicrafthub.craft.application.port.inbound.GenerateUploadUrlUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement

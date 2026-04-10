@@ -1,7 +1,7 @@
-package com.aicrafthub.craft.adapter.outbound.persistence
+package com.aicrafthub.craft.adapter.outbound.persistence.component
 
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.SkillComponentId
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import org.springframework.jdbc.core.JdbcTemplate

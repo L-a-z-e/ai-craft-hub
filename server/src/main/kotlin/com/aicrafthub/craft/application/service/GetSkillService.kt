@@ -8,7 +8,7 @@ import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
 import com.aicrafthub.craft.application.port.inbound.ListMySkillsUseCase
 import com.aicrafthub.craft.application.port.inbound.PagedSkillResult
 import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException

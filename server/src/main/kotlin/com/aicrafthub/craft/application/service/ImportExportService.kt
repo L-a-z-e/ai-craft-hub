@@ -5,12 +5,12 @@ import com.aicrafthub.craft.application.dto.ImportSkillMdCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.ExportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.ImportSkillMdUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillMdParserPort
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillLicense

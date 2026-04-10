@@ -3,7 +3,7 @@ package com.aicrafthub.craft.domain.service
 import com.aicrafthub.craft.domain.exception.InvalidSkillStateException
 import com.aicrafthub.craft.domain.exception.PublishRequirementException
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillStatus

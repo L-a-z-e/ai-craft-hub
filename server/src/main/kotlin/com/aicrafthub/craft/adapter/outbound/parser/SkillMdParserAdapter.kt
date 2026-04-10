@@ -6,7 +6,7 @@ import com.aicrafthub.craft.application.dto.SkillMdParseResult
 import com.aicrafthub.craft.application.port.outbound.SkillMdParserPort
 import com.aicrafthub.craft.domain.exception.SkillMdParseException
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import org.springframework.stereotype.Component
 import org.yaml.snakeyaml.Yaml
 

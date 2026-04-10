@@ -4,12 +4,12 @@ import com.aicrafthub.craft.application.dto.CreateSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
 import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillTemplatePort
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.CategoryId
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillLicense

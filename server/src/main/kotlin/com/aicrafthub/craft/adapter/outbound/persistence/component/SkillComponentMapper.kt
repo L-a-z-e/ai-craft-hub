@@ -1,6 +1,6 @@
-package com.aicrafthub.craft.adapter.outbound.persistence
+package com.aicrafthub.craft.adapter.outbound.persistence.component
 
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillComponentId
 import com.aicrafthub.craft.domain.model.shared.SkillId

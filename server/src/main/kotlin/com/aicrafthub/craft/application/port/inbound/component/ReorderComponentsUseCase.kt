@@ -1,6 +1,6 @@
-package com.aicrafthub.craft.application.port.inbound
+package com.aicrafthub.craft.application.port.inbound.component
 
-import com.aicrafthub.craft.application.dto.ReorderComponentsCommand
+import com.aicrafthub.craft.application.dto.component.ReorderComponentsCommand
 import com.aicrafthub.craft.application.dto.SkillComponentResult
 
 /**

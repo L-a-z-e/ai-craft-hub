@@ -5,7 +5,7 @@ import com.aicrafthub.craft.application.dto.UpdateSkillCommand
 import com.aicrafthub.craft.application.dto.UpdateSkillMdCommand
 import com.aicrafthub.craft.application.port.inbound.UpdateSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.UpdateSkillUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException

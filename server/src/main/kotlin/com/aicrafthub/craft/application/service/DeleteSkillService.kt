@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.application.service
 
 import com.aicrafthub.craft.application.port.inbound.DeleteSkillUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.InvalidSkillStateException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException

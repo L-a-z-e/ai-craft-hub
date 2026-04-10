@@ -1,8 +1,8 @@
-package com.aicrafthub.craft.application.port.inbound
+package com.aicrafthub.craft.application.port.inbound.component
 
-import com.aicrafthub.craft.application.dto.CreateComponentCommand
+import com.aicrafthub.craft.application.dto.component.CreateComponentCommand
 import com.aicrafthub.craft.application.dto.SkillComponentResult
-import com.aicrafthub.craft.application.dto.UpdateComponentCommand
+import com.aicrafthub.craft.application.dto.component.UpdateComponentCommand
 import java.util.UUID
 
 /**

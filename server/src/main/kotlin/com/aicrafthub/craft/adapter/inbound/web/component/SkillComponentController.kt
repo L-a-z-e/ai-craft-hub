@@ -1,15 +1,12 @@
-package com.aicrafthub.craft.adapter.inbound.web
+package com.aicrafthub.craft.adapter.inbound.web.component
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.craft.adapter.inbound.web.dto.CreateComponentRequest
-import com.aicrafthub.craft.adapter.inbound.web.dto.ReorderComponentsRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.SkillComponentResponse
-import com.aicrafthub.craft.adapter.inbound.web.dto.UpdateComponentRequest
-import com.aicrafthub.craft.application.dto.CreateComponentCommand
-import com.aicrafthub.craft.application.dto.ReorderComponentsCommand
-import com.aicrafthub.craft.application.dto.UpdateComponentCommand
-import com.aicrafthub.craft.application.port.inbound.ManageComponentUseCase
-import com.aicrafthub.craft.application.port.inbound.ReorderComponentsUseCase
+import com.aicrafthub.craft.application.dto.component.CreateComponentCommand
+import com.aicrafthub.craft.application.dto.component.ReorderComponentsCommand
+import com.aicrafthub.craft.application.dto.component.UpdateComponentCommand
+import com.aicrafthub.craft.application.port.inbound.component.ManageComponentUseCase
+import com.aicrafthub.craft.application.port.inbound.component.ReorderComponentsUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

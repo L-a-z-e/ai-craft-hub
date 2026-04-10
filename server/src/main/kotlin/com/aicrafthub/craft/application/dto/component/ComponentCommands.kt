@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.application.dto
+package com.aicrafthub.craft.application.dto.component
 
 import java.util.UUID
 

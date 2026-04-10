@@ -3,14 +3,14 @@ package com.aicrafthub.craft.integration
 import com.aicrafthub.auth.application.dto.shared.RegisterCommand
 import com.aicrafthub.auth.application.port.inbound.user.RegisterUseCase
 import com.aicrafthub.auth.integration.IntegrationTestBase
-import com.aicrafthub.craft.application.dto.CreateComponentCommand
+import com.aicrafthub.craft.application.dto.component.CreateComponentCommand
 import com.aicrafthub.craft.application.dto.CreateSkillCommand
 import com.aicrafthub.craft.application.dto.ImportSkillMdCommand
 import com.aicrafthub.craft.application.dto.PublishSkillCommand
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.ExportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.ImportSkillMdUseCase
-import com.aicrafthub.craft.application.port.inbound.ManageComponentUseCase
+import com.aicrafthub.craft.application.port.inbound.component.ManageComponentUseCase
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.component
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import com.aicrafthub.craft.domain.model.shared.ComponentType

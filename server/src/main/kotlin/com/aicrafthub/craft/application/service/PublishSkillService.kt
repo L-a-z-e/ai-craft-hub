@@ -5,7 +5,7 @@ import com.aicrafthub.common.domain.event.SkillIndexEvent
 import com.aicrafthub.craft.application.dto.PublishSkillCommand
 import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
 import com.aicrafthub.craft.domain.event.EventComponentData

@@ -1,15 +1,15 @@
-package com.aicrafthub.craft.application.service
+package com.aicrafthub.craft.application.service.component
 
-import com.aicrafthub.craft.application.dto.CreateComponentCommand
+import com.aicrafthub.craft.application.dto.component.CreateComponentCommand
 import com.aicrafthub.craft.application.dto.SkillComponentResult
-import com.aicrafthub.craft.application.dto.UpdateComponentCommand
-import com.aicrafthub.craft.application.port.inbound.ManageComponentUseCase
-import com.aicrafthub.craft.application.port.outbound.SkillComponentRepository
+import com.aicrafthub.craft.application.dto.component.UpdateComponentCommand
+import com.aicrafthub.craft.application.port.inbound.component.ManageComponentUseCase
+import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillComponentId
 import com.aicrafthub.craft.domain.model.shared.SkillId
