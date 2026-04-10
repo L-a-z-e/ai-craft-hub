@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.domain.model.user
 
-import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.oauth.Provider
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

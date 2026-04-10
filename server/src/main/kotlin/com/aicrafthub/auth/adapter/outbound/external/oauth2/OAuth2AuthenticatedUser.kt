@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.outbound.oauth2
+package com.aicrafthub.auth.adapter.outbound.external.oauth2
 
 import com.aicrafthub.auth.application.dto.shared.AuthResult
 import org.springframework.security.core.GrantedAuthority

@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.domain.model.user
 
-import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.oauth.Provider
 import com.aicrafthub.common.domain.model.BaseEntity
 import java.time.Duration
 import java.time.Instant

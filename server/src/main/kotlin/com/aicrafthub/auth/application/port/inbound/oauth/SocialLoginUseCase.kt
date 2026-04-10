@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.application.port.inbound
+package com.aicrafthub.auth.application.port.inbound.oauth
 
 import com.aicrafthub.auth.application.dto.shared.AuthResult
 import com.aicrafthub.auth.application.dto.shared.SocialLoginCommand

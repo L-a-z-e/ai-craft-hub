@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.port.outbound.user
 
-import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.oauth.Provider
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.Nickname
 import com.aicrafthub.auth.domain.model.user.User

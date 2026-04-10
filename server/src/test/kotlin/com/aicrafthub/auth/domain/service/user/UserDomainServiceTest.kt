@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.domain.service.user
 
 import com.aicrafthub.auth.domain.exception.AccountLockedException
-import com.aicrafthub.auth.domain.model.Provider
+import com.aicrafthub.auth.domain.model.oauth.Provider
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.HashedPassword
 import com.aicrafthub.auth.domain.model.user.Nickname
