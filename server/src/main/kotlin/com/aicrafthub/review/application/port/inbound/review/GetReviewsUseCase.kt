@@ -1,6 +1,6 @@
-package com.aicrafthub.review.application.port.inbound
+package com.aicrafthub.review.application.port.inbound.review
 
-import com.aicrafthub.review.application.dto.ReviewResult
+import com.aicrafthub.review.application.dto.review.ReviewResult
 import org.springframework.data.domain.Page
 import java.util.UUID
 

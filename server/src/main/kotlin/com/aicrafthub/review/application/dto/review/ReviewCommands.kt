@@ -1,4 +1,4 @@
-package com.aicrafthub.review.application.dto
+package com.aicrafthub.review.application.dto.review
 
 import java.util.UUID
 

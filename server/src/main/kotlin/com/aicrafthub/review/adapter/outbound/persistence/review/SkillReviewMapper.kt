@@ -1,8 +1,8 @@
-package com.aicrafthub.review.adapter.outbound.persistence
+package com.aicrafthub.review.adapter.outbound.persistence.review
 
-import com.aicrafthub.review.domain.model.Rating
-import com.aicrafthub.review.domain.model.ReviewId
-import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.domain.model.review.Rating
+import com.aicrafthub.review.domain.model.review.ReviewId
+import com.aicrafthub.review.domain.model.review.SkillReview
 import org.springframework.stereotype.Component
 import java.util.UUID
 

@@ -1,7 +1,7 @@
-package com.aicrafthub.review.application.port.outbound
+package com.aicrafthub.review.application.port.outbound.review
 
-import com.aicrafthub.review.domain.model.ReviewId
-import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.domain.model.review.ReviewId
+import com.aicrafthub.review.domain.model.review.SkillReview
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import java.util.UUID

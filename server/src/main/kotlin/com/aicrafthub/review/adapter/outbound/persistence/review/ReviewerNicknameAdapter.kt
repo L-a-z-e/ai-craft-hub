@@ -1,6 +1,6 @@
-package com.aicrafthub.review.adapter.outbound.persistence
+package com.aicrafthub.review.adapter.outbound.persistence.review
 
-import com.aicrafthub.review.application.port.outbound.ReviewerNicknamePort
+import com.aicrafthub.review.application.port.outbound.review.ReviewerNicknamePort
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

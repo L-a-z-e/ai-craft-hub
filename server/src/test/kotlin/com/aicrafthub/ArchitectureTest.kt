@@ -496,6 +496,53 @@ class ArchitectureTest {
     }
 
     @Nested
+    @DisplayName("Sub-concept boundary rules (review)")
+    inner class ReviewSubConceptBoundary {
+        // Rule A: review domain model sub-concept 간 직접 의존 금지 (shared 예외)
+        // review/report/usage 는 서로 직접 참조 불가. 공유 타입은 shared/ 경유
+        @ParameterizedTest(name = "{0} must not depend on {1}")
+        @CsvSource(
+            "..review.domain.model.review..,..review.domain.model.report..",
+            "..review.domain.model.review..,..review.domain.model.usage..",
+            "..review.domain.model.report..,..review.domain.model.review..",
+            "..review.domain.model.report..,..review.domain.model.usage..",
+            "..review.domain.model.usage..,..review.domain.model.review..",
+            "..review.domain.model.usage..,..review.domain.model.report..",
+        )
+        fun `should_notDependOnEachOther_when_inDifferentSubConcepts_ofReviewModule`(
+            fromPackage: String,
+            toPackage: String,
+        ) {
+            noClasses()
+                .that()
+                .resideInAPackage(fromPackage)
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage(toPackage)
+                .allowEmptyShould(true)
+                .because("Review sub-concepts must go through shared/")
+                .check(classes)
+        }
+
+        // Rule B: review domain.model.shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inReviewSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..review.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..review.domain.model.review..",
+                    "..review.domain.model.report..",
+                    "..review.domain.model.usage..",
+                ).allowEmptyShould(true)
+                .because("review shared/ is the bottom of dependency — must not depend on other sub-concepts")
+                .check(classes)
+        }
+    }
+
+    @Nested
     @DisplayName("Sub-concept boundary rules (auth)")
     inner class SubConceptBoundary {
         // Rule A: auth domain model sub-concept 간 직접 의존 금지 (shared 예외)

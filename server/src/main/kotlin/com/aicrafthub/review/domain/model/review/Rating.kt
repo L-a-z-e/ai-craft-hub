@@ -1,4 +1,4 @@
-package com.aicrafthub.review.domain.model
+package com.aicrafthub.review.domain.model.review
 
 /** 평점 Value Object (1~5) */
 @JvmInline

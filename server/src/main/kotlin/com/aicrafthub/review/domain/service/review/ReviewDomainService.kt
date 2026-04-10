@@ -1,4 +1,4 @@
-package com.aicrafthub.review.domain.service
+package com.aicrafthub.review.domain.service.review
 
 import com.aicrafthub.review.domain.exception.SelfReviewException
 import java.util.UUID

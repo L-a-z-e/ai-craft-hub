@@ -1,4 +1,4 @@
-package com.aicrafthub.review.domain.model
+package com.aicrafthub.review.domain.model.review
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import java.time.Instant

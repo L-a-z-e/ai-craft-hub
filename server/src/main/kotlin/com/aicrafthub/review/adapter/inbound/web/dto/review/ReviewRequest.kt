@@ -1,4 +1,4 @@
-package com.aicrafthub.review.adapter.inbound.web.dto
+package com.aicrafthub.review.adapter.inbound.web.dto.review
 
 import io.swagger.v3.oas.annotations.media.Schema
 

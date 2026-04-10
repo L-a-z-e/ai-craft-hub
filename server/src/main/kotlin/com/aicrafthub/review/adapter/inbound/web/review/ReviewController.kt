@@ -1,16 +1,16 @@
-package com.aicrafthub.review.adapter.inbound.web
+package com.aicrafthub.review.adapter.inbound.web.review
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.review.adapter.inbound.web.dto.CreateReviewRequest
-import com.aicrafthub.review.adapter.inbound.web.dto.UpdateReviewRequest
-import com.aicrafthub.review.application.dto.CreateReviewCommand
-import com.aicrafthub.review.application.dto.ReviewResult
-import com.aicrafthub.review.application.dto.UpdateReviewCommand
-import com.aicrafthub.review.application.port.inbound.CreateReviewUseCase
-import com.aicrafthub.review.application.port.inbound.DeleteReviewUseCase
-import com.aicrafthub.review.application.port.inbound.GetReviewsUseCase
-import com.aicrafthub.review.application.port.inbound.UpdateReviewUseCase
+import com.aicrafthub.review.adapter.inbound.web.dto.review.CreateReviewRequest
+import com.aicrafthub.review.adapter.inbound.web.dto.review.UpdateReviewRequest
+import com.aicrafthub.review.application.dto.review.CreateReviewCommand
+import com.aicrafthub.review.application.dto.review.ReviewResult
+import com.aicrafthub.review.application.dto.review.UpdateReviewCommand
+import com.aicrafthub.review.application.port.inbound.review.CreateReviewUseCase
+import com.aicrafthub.review.application.port.inbound.review.DeleteReviewUseCase
+import com.aicrafthub.review.application.port.inbound.review.GetReviewsUseCase
+import com.aicrafthub.review.application.port.inbound.review.UpdateReviewUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

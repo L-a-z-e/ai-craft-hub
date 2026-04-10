@@ -1,8 +1,9 @@
 package com.aicrafthub.review.adapter.outbound.persistence
 
-import com.aicrafthub.review.domain.model.Rating
-import com.aicrafthub.review.domain.model.ReviewId
-import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.adapter.outbound.persistence.review.SkillReviewMapper
+import com.aicrafthub.review.domain.model.review.Rating
+import com.aicrafthub.review.domain.model.review.ReviewId
+import com.aicrafthub.review.domain.model.review.SkillReview
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

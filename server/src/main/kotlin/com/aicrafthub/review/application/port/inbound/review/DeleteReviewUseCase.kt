@@ -1,4 +1,4 @@
-package com.aicrafthub.review.application.port.inbound
+package com.aicrafthub.review.application.port.inbound.review
 
 import java.util.UUID
 

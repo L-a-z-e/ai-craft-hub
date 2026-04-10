@@ -1,6 +1,6 @@
-package com.aicrafthub.review.application.dto
+package com.aicrafthub.review.application.dto.review
 
-import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.domain.model.review.SkillReview
 import java.time.Instant
 import java.util.UUID
 
