@@ -1,13 +1,13 @@
-package com.aicrafthub.review.application.service
+package com.aicrafthub.review.application.service.report
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.review.application.dto.CreateReportCommand
-import com.aicrafthub.review.application.dto.ReportResult
-import com.aicrafthub.review.application.port.inbound.CreateReportUseCase
+import com.aicrafthub.review.application.dto.report.CreateReportCommand
+import com.aicrafthub.review.application.dto.report.ReportResult
+import com.aicrafthub.review.application.port.inbound.report.CreateReportUseCase
 import com.aicrafthub.review.application.port.outbound.SkillOwnershipPort
-import com.aicrafthub.review.application.port.outbound.SkillReportRepository
-import com.aicrafthub.review.domain.model.ReportReason
-import com.aicrafthub.review.domain.model.SkillReport
+import com.aicrafthub.review.application.port.outbound.report.SkillReportRepository
+import com.aicrafthub.review.domain.model.report.ReportReason
+import com.aicrafthub.review.domain.model.report.SkillReport
 import com.aicrafthub.review.domain.model.shared.ReviewErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

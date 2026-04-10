@@ -1,4 +1,4 @@
-package com.aicrafthub.review.domain.model
+package com.aicrafthub.review.domain.model.report
 
 /** 신고 사유 */
 enum class ReportReason {

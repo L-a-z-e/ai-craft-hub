@@ -1,4 +1,4 @@
-package com.aicrafthub.review.adapter.inbound.web.dto
+package com.aicrafthub.review.adapter.inbound.web.dto.report
 
 import io.swagger.v3.oas.annotations.media.Schema
 import java.util.UUID

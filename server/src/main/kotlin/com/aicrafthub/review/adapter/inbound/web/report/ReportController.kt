@@ -1,10 +1,10 @@
-package com.aicrafthub.review.adapter.inbound.web
+package com.aicrafthub.review.adapter.inbound.web.report
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.review.adapter.inbound.web.dto.CreateReportRequest
-import com.aicrafthub.review.application.dto.CreateReportCommand
-import com.aicrafthub.review.application.dto.ReportResult
-import com.aicrafthub.review.application.port.inbound.CreateReportUseCase
+import com.aicrafthub.review.adapter.inbound.web.dto.report.CreateReportRequest
+import com.aicrafthub.review.application.dto.report.CreateReportCommand
+import com.aicrafthub.review.application.dto.report.ReportResult
+import com.aicrafthub.review.application.port.inbound.report.CreateReportUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

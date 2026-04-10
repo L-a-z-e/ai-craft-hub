@@ -1,10 +1,10 @@
-package com.aicrafthub.review.adapter.outbound.persistence
+package com.aicrafthub.review.adapter.outbound.persistence.report
 
-import com.aicrafthub.review.application.port.outbound.SkillReportRepository
-import com.aicrafthub.review.domain.model.ReportId
-import com.aicrafthub.review.domain.model.ReportReason
-import com.aicrafthub.review.domain.model.ReportStatus
-import com.aicrafthub.review.domain.model.SkillReport
+import com.aicrafthub.review.application.port.outbound.report.SkillReportRepository
+import com.aicrafthub.review.domain.model.report.ReportId
+import com.aicrafthub.review.domain.model.report.ReportReason
+import com.aicrafthub.review.domain.model.report.ReportStatus
+import com.aicrafthub.review.domain.model.report.SkillReport
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
