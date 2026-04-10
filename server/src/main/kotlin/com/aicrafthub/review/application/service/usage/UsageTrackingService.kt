@@ -1,9 +1,9 @@
-package com.aicrafthub.review.application.service
+package com.aicrafthub.review.application.service.usage
 
-import com.aicrafthub.review.application.port.inbound.RecordUsageUseCase
-import com.aicrafthub.review.application.port.outbound.SkillUsageLogRepository
-import com.aicrafthub.review.domain.model.SkillUsageLog
-import com.aicrafthub.review.domain.model.UsageAction
+import com.aicrafthub.review.application.port.inbound.usage.RecordUsageUseCase
+import com.aicrafthub.review.application.port.outbound.usage.SkillUsageLogRepository
+import com.aicrafthub.review.domain.model.usage.SkillUsageLog
+import com.aicrafthub.review.domain.model.usage.UsageAction
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

@@ -1,8 +1,8 @@
-package com.aicrafthub.review.adapter.outbound.persistence
+package com.aicrafthub.review.adapter.outbound.persistence.usage
 
-import com.aicrafthub.review.application.port.outbound.SkillUsageLogRepository
-import com.aicrafthub.review.domain.model.SkillUsageLog
-import com.aicrafthub.review.domain.model.UsageAction
+import com.aicrafthub.review.application.port.outbound.usage.SkillUsageLogRepository
+import com.aicrafthub.review.domain.model.usage.SkillUsageLog
+import com.aicrafthub.review.domain.model.usage.UsageAction
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue

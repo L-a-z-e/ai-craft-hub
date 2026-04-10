@@ -1,4 +1,4 @@
-package com.aicrafthub.review.domain.model
+package com.aicrafthub.review.domain.model.usage
 
 import java.time.Instant
 import java.util.UUID
