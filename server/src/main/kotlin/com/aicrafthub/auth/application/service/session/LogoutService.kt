@@ -1,13 +1,13 @@
-package com.aicrafthub.auth.application.service
+package com.aicrafthub.auth.application.service.session
 
 import com.aicrafthub.auth.application.dto.shared.LogoutCommand
-import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
-import com.aicrafthub.auth.application.port.outbound.TokenProvider
-import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.application.port.inbound.session.LogoutUseCase
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogEntry
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogRepository
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.session.TokenBlacklist
+import com.aicrafthub.auth.application.port.outbound.session.TokenProvider
+import com.aicrafthub.auth.domain.model.session.TokenAction
 import org.springframework.stereotype.Service
 
 @Service

@@ -1,15 +1,15 @@
 package com.aicrafthub.auth.adapter.inbound.web.user
 
-import com.aicrafthub.auth.adapter.inbound.web.MobileApiKeyFilter
-import com.aicrafthub.auth.adapter.inbound.web.dto.LogoutRequest
-import com.aicrafthub.auth.adapter.inbound.web.dto.RefreshTokenRequest
+import com.aicrafthub.auth.adapter.inbound.web.session.MobileApiKeyFilter
+import com.aicrafthub.auth.adapter.inbound.web.session.dto.LogoutRequest
+import com.aicrafthub.auth.adapter.inbound.web.session.dto.RefreshTokenRequest
 import com.aicrafthub.auth.adapter.inbound.web.user.dto.AuthUserResponse
 import com.aicrafthub.auth.adapter.inbound.web.user.dto.LoginRequest
 import com.aicrafthub.auth.application.dto.shared.LoginCommand
 import com.aicrafthub.auth.application.dto.shared.LogoutCommand
 import com.aicrafthub.auth.application.dto.shared.RefreshCommand
-import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
-import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
+import com.aicrafthub.auth.application.port.inbound.session.LogoutUseCase
+import com.aicrafthub.auth.application.port.inbound.session.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.inbound.user.EmailLoginUseCase
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import io.swagger.v3.oas.annotations.Operation

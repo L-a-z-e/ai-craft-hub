@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.adapter.outbound.external.oauth2
 
-import com.aicrafthub.auth.domain.model.oauth.Provider
+import com.aicrafthub.auth.domain.model.shared.Provider
 import org.springframework.stereotype.Component
 
 @Component

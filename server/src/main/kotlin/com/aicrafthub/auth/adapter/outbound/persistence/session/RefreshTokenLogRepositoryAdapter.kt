@@ -1,8 +1,8 @@
-package com.aicrafthub.auth.adapter.outbound.persistence
+package com.aicrafthub.auth.adapter.outbound.persistence.session
 
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
-import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogEntry
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogRepository
+import com.aicrafthub.auth.domain.model.session.TokenAction
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 

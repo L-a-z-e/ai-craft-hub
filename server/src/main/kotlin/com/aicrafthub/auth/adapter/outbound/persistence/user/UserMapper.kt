@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.adapter.outbound.persistence.user
 
-import com.aicrafthub.auth.domain.model.oauth.Provider
+import com.aicrafthub.auth.domain.model.shared.Provider
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.HashedPassword
 import com.aicrafthub.auth.domain.model.user.Nickname

@@ -1,7 +1,7 @@
-package com.aicrafthub.auth.adapter.inbound.web
+package com.aicrafthub.auth.adapter.inbound.web.session
 
-import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
-import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import com.aicrafthub.auth.application.port.outbound.session.TokenBlacklist
+import com.aicrafthub.auth.application.port.outbound.session.TokenProvider
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse

@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.application.port.outbound
+package com.aicrafthub.auth.application.port.outbound.session
 
 import com.aicrafthub.auth.domain.model.user.UserId
 import java.time.Duration

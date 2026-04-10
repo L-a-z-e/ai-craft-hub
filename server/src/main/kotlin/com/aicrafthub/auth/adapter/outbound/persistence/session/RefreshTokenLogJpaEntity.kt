@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.outbound.persistence
+package com.aicrafthub.auth.adapter.outbound.persistence.session
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

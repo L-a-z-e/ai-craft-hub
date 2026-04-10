@@ -1,15 +1,15 @@
-package com.aicrafthub.auth.application.service
+package com.aicrafthub.auth.application.service.session
 
 import com.aicrafthub.auth.application.dto.shared.AuthResult
 import com.aicrafthub.auth.application.dto.shared.RefreshCommand
-import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import com.aicrafthub.auth.application.port.inbound.session.RefreshTokenUseCase
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogEntry
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogRepository
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.session.TokenProvider
 import com.aicrafthub.auth.application.port.outbound.user.UserRepository
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
-import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.domain.model.session.TokenAction
 import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
 import com.aicrafthub.auth.domain.model.user.UserId
 import com.aicrafthub.common.domain.model.BusinessException

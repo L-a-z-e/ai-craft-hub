@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.domain.model.oauth
+package com.aicrafthub.auth.domain.model.shared
 
 /**
  * 인증 제공자.

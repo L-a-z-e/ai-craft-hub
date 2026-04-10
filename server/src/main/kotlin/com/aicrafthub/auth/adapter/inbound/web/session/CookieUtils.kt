@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.inbound.web
+package com.aicrafthub.auth.adapter.inbound.web.session
 
 import com.aicrafthub.auth.adapter.config.CookieProperties
 import jakarta.servlet.http.HttpServletRequest

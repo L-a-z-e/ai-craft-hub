@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.integration
 
 import com.aicrafthub.auth.application.port.outbound.user.UserRepository
-import com.aicrafthub.auth.domain.model.oauth.Provider
+import com.aicrafthub.auth.domain.model.shared.Provider
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.HashedPassword
 import com.aicrafthub.auth.domain.model.user.Nickname

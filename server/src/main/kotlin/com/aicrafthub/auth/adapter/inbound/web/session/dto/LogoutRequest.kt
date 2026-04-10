@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.inbound.web.dto
+package com.aicrafthub.auth.adapter.inbound.web.session.dto
 
 import io.swagger.v3.oas.annotations.media.Schema
 

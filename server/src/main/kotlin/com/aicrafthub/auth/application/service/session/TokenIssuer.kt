@@ -1,11 +1,11 @@
-package com.aicrafthub.auth.application.service
+package com.aicrafthub.auth.application.service.session
 
 import com.aicrafthub.auth.application.dto.shared.AuthResult
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.TokenProvider
-import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogEntry
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenLogRepository
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.session.TokenProvider
+import com.aicrafthub.auth.domain.model.session.TokenAction
 import com.aicrafthub.auth.domain.model.user.User
 import org.springframework.stereotype.Component
 

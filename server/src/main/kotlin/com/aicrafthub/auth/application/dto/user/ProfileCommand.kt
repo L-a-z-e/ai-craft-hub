@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.dto.user
 
-import com.aicrafthub.auth.domain.model.oauth.Provider
+import com.aicrafthub.auth.domain.model.shared.Provider
 import com.aicrafthub.auth.domain.model.user.UserId
 import com.aicrafthub.auth.domain.model.user.UserRole
 import com.aicrafthub.auth.domain.model.user.UserTier

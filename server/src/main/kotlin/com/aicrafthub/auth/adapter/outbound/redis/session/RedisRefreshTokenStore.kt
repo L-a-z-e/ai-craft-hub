@@ -1,7 +1,7 @@
-package com.aicrafthub.auth.adapter.outbound.redis
+package com.aicrafthub.auth.adapter.outbound.redis.session
 
-import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
-import com.aicrafthub.auth.application.port.outbound.StoredRefreshToken
+import com.aicrafthub.auth.application.port.outbound.session.RefreshTokenStore
+import com.aicrafthub.auth.application.port.outbound.session.StoredRefreshToken
 import com.aicrafthub.auth.domain.model.user.UserId
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component

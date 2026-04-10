@@ -1,6 +1,6 @@
-package com.aicrafthub.auth.application.port.outbound
+package com.aicrafthub.auth.application.port.outbound.session
 
-import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.domain.model.session.TokenAction
 import com.aicrafthub.auth.domain.model.user.UserId
 
 /**

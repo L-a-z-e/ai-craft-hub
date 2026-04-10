@@ -1,9 +1,9 @@
-package com.aicrafthub.auth.adapter.outbound.security
+package com.aicrafthub.auth.adapter.outbound.security.session
 
 import com.aicrafthub.auth.adapter.config.JwtProperties
-import com.aicrafthub.auth.application.port.outbound.TokenClaims
-import com.aicrafthub.auth.application.port.outbound.TokenInfo
-import com.aicrafthub.auth.application.port.outbound.TokenProvider
+import com.aicrafthub.auth.application.port.outbound.session.TokenClaims
+import com.aicrafthub.auth.application.port.outbound.session.TokenInfo
+import com.aicrafthub.auth.application.port.outbound.session.TokenProvider
 import com.aicrafthub.auth.domain.model.user.User
 import com.aicrafthub.auth.domain.model.user.UserId
 import io.jsonwebtoken.Jwts

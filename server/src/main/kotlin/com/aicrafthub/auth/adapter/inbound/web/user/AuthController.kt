@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.adapter.inbound.web.user
 
 import com.aicrafthub.auth.adapter.config.JwtProperties
-import com.aicrafthub.auth.adapter.inbound.web.CookieUtils
+import com.aicrafthub.auth.adapter.inbound.web.session.CookieUtils
 import com.aicrafthub.auth.adapter.inbound.web.user.dto.AuthUserResponse
 import com.aicrafthub.auth.adapter.inbound.web.user.dto.ChangePasswordRequest
 import com.aicrafthub.auth.adapter.inbound.web.user.dto.LoginRequest
@@ -12,8 +12,8 @@ import com.aicrafthub.auth.application.dto.shared.LoginCommand
 import com.aicrafthub.auth.application.dto.shared.LogoutCommand
 import com.aicrafthub.auth.application.dto.shared.RefreshCommand
 import com.aicrafthub.auth.application.dto.shared.RegisterCommand
-import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
-import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
+import com.aicrafthub.auth.application.port.inbound.session.LogoutUseCase
+import com.aicrafthub.auth.application.port.inbound.session.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.inbound.user.ChangePasswordUseCase
 import com.aicrafthub.auth.application.port.inbound.user.EmailLoginUseCase
 import com.aicrafthub.auth.application.port.inbound.user.RegisterUseCase

@@ -1,6 +1,6 @@
-package com.aicrafthub.auth.adapter.outbound.redis
+package com.aicrafthub.auth.adapter.outbound.redis.session
 
-import com.aicrafthub.auth.application.port.outbound.TokenBlacklist
+import com.aicrafthub.auth.application.port.outbound.session.TokenBlacklist
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component
 import java.time.Duration

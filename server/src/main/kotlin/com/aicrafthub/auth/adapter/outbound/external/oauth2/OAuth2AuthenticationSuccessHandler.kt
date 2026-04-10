@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.adapter.outbound.external.oauth2
 
 import com.aicrafthub.auth.adapter.config.JwtProperties
-import com.aicrafthub.auth.adapter.inbound.web.CookieUtils
+import com.aicrafthub.auth.adapter.inbound.web.session.CookieUtils
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value

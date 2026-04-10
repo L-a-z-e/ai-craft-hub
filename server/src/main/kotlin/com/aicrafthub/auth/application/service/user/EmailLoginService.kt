@@ -5,7 +5,7 @@ import com.aicrafthub.auth.application.dto.shared.LoginCommand
 import com.aicrafthub.auth.application.port.inbound.user.EmailLoginUseCase
 import com.aicrafthub.auth.application.port.outbound.user.PasswordEncoder
 import com.aicrafthub.auth.application.port.outbound.user.UserRepository
-import com.aicrafthub.auth.application.service.TokenIssuer
+import com.aicrafthub.auth.application.service.session.TokenIssuer
 import com.aicrafthub.auth.domain.exception.InvalidPasswordException
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.Password

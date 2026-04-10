@@ -4,7 +4,7 @@ import com.aicrafthub.auth.application.dto.user.UpdateProfileCommand
 import com.aicrafthub.auth.application.port.outbound.user.UserRepository
 import com.aicrafthub.auth.domain.exception.DuplicateNicknameException
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
-import com.aicrafthub.auth.domain.model.oauth.Provider
+import com.aicrafthub.auth.domain.model.shared.Provider
 import com.aicrafthub.auth.domain.model.user.Email
 import com.aicrafthub.auth.domain.model.user.HashedPassword
 import com.aicrafthub.auth.domain.model.user.Nickname

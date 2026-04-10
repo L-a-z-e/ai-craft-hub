@@ -1,4 +1,4 @@
-package com.aicrafthub.auth.adapter.inbound.web
+package com.aicrafthub.auth.adapter.inbound.web.session
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.ErrorResponse
