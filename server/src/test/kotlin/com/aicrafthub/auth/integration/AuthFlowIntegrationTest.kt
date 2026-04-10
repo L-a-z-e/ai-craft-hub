@@ -1,7 +1,8 @@
 package com.aicrafthub.auth.integration
 
-import com.aicrafthub.auth.application.dto.LoginCommand
-import com.aicrafthub.auth.application.dto.RegisterCommand
+import com.aicrafthub.auth.application.dto.shared.LoginCommand
+import com.aicrafthub.auth.application.dto.shared.LogoutCommand
+import com.aicrafthub.auth.application.dto.shared.RegisterCommand
 import com.aicrafthub.auth.application.port.inbound.EmailLoginUseCase
 import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
 import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
@@ -57,7 +58,7 @@ class AuthFlowIntegrationTest : IntegrationTestBase() {
 
         // 4. 로그아웃
         logoutUseCase.logout(
-            com.aicrafthub.auth.application.dto.LogoutCommand(
+            LogoutCommand(
                 accessToken = loginResult.accessToken,
                 refreshToken = loginResult.refreshToken,
             ),

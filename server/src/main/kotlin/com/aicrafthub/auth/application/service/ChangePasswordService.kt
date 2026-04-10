@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.service
 
-import com.aicrafthub.auth.application.dto.ChangePasswordCommand
+import com.aicrafthub.auth.application.dto.shared.ChangePasswordCommand
 import com.aicrafthub.auth.application.port.inbound.ChangePasswordUseCase
 import com.aicrafthub.auth.application.port.outbound.PasswordEncoder
 import com.aicrafthub.auth.application.port.outbound.UserRepository

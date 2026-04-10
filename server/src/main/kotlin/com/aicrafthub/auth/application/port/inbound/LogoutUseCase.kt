@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.port.inbound
 
-import com.aicrafthub.auth.application.dto.LogoutCommand
+import com.aicrafthub.auth.application.dto.shared.LogoutCommand
 
 /**
  * 로그아웃 처리.

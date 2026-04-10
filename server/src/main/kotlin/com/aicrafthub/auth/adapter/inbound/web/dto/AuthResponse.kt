@@ -1,8 +1,8 @@
 package com.aicrafthub.auth.adapter.inbound.web.dto
 
-import com.aicrafthub.auth.application.dto.AuthResult
 import com.aicrafthub.auth.application.dto.PublicUserProfile
 import com.aicrafthub.auth.application.dto.UserProfile
+import com.aicrafthub.auth.application.dto.shared.AuthResult
 import com.fasterxml.jackson.annotation.JsonInclude
 import io.swagger.v3.oas.annotations.media.Schema
 

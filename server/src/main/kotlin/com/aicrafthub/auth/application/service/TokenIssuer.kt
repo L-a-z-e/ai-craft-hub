@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.service
 
-import com.aicrafthub.auth.application.dto.AuthResult
+import com.aicrafthub.auth.application.dto.shared.AuthResult
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore

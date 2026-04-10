@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.service
 
-import com.aicrafthub.auth.application.dto.LogoutCommand
+import com.aicrafthub.auth.application.dto.shared.LogoutCommand
 import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository

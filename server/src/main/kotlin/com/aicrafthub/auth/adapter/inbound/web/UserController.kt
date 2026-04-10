@@ -6,8 +6,8 @@ import com.aicrafthub.auth.adapter.inbound.web.dto.UserProfileResponse
 import com.aicrafthub.auth.application.dto.UpdateProfileCommand
 import com.aicrafthub.auth.application.port.inbound.ProfileUseCase
 import com.aicrafthub.auth.application.port.inbound.WithdrawUserUseCase
-import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.auth.domain.model.UserId
+import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
 import io.swagger.v3.oas.annotations.Operation

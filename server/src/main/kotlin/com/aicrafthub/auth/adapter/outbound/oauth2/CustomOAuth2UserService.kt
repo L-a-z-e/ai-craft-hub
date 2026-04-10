@@ -1,8 +1,8 @@
 package com.aicrafthub.auth.adapter.outbound.oauth2
 
-import com.aicrafthub.auth.application.dto.SocialLoginCommand
+import com.aicrafthub.auth.application.dto.shared.SocialLoginCommand
 import com.aicrafthub.auth.application.port.inbound.SocialLoginUseCase
-import com.aicrafthub.auth.domain.model.AuthErrorCode
+import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
 import com.aicrafthub.common.domain.model.BusinessException
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest

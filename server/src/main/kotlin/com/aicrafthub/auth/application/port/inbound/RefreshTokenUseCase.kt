@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.port.inbound
 
-import com.aicrafthub.auth.application.dto.AuthResult
-import com.aicrafthub.auth.application.dto.RefreshCommand
+import com.aicrafthub.auth.application.dto.shared.AuthResult
+import com.aicrafthub.auth.application.dto.shared.RefreshCommand
 
 /**
  * JWT 토큰 갱신.

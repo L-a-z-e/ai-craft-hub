@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.service
 
-import com.aicrafthub.auth.application.dto.AuthResult
-import com.aicrafthub.auth.application.dto.RefreshCommand
+import com.aicrafthub.auth.application.dto.shared.AuthResult
+import com.aicrafthub.auth.application.dto.shared.RefreshCommand
 import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogEntry
 import com.aicrafthub.auth.application.port.outbound.RefreshTokenLogRepository
@@ -9,8 +9,8 @@ import com.aicrafthub.auth.application.port.outbound.RefreshTokenStore
 import com.aicrafthub.auth.application.port.outbound.TokenProvider
 import com.aicrafthub.auth.application.port.outbound.UserRepository
 import com.aicrafthub.auth.domain.exception.UserNotFoundException
-import com.aicrafthub.auth.domain.model.AuthErrorCode
 import com.aicrafthub.auth.domain.model.TokenAction
+import com.aicrafthub.auth.domain.model.shared.AuthErrorCode
 import com.aicrafthub.common.domain.model.BusinessException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service

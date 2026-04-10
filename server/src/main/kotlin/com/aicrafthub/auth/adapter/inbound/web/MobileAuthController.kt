@@ -4,9 +4,9 @@ import com.aicrafthub.auth.adapter.inbound.web.dto.AuthUserResponse
 import com.aicrafthub.auth.adapter.inbound.web.dto.LoginRequest
 import com.aicrafthub.auth.adapter.inbound.web.dto.LogoutRequest
 import com.aicrafthub.auth.adapter.inbound.web.dto.RefreshTokenRequest
-import com.aicrafthub.auth.application.dto.LoginCommand
-import com.aicrafthub.auth.application.dto.LogoutCommand
-import com.aicrafthub.auth.application.dto.RefreshCommand
+import com.aicrafthub.auth.application.dto.shared.LoginCommand
+import com.aicrafthub.auth.application.dto.shared.LogoutCommand
+import com.aicrafthub.auth.application.dto.shared.RefreshCommand
 import com.aicrafthub.auth.application.port.inbound.EmailLoginUseCase
 import com.aicrafthub.auth.application.port.inbound.LogoutUseCase
 import com.aicrafthub.auth.application.port.inbound.RefreshTokenUseCase

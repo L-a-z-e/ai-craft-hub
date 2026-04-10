@@ -1,6 +1,6 @@
 package com.aicrafthub.auth.application.port.inbound
 
-import com.aicrafthub.auth.application.dto.ChangePasswordCommand
+import com.aicrafthub.auth.application.dto.shared.ChangePasswordCommand
 
 /**
  * 비밀번호 변경.

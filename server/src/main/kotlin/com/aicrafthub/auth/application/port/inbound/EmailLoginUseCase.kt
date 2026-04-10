@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.port.inbound
 
-import com.aicrafthub.auth.application.dto.AuthResult
-import com.aicrafthub.auth.application.dto.LoginCommand
+import com.aicrafthub.auth.application.dto.shared.AuthResult
+import com.aicrafthub.auth.application.dto.shared.LoginCommand
 
 /**
  * 이메일 기반 로그인.

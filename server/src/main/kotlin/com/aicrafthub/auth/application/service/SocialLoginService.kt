@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.service
 
-import com.aicrafthub.auth.application.dto.AuthResult
-import com.aicrafthub.auth.application.dto.SocialLoginCommand
+import com.aicrafthub.auth.application.dto.shared.AuthResult
+import com.aicrafthub.auth.application.dto.shared.SocialLoginCommand
 import com.aicrafthub.auth.application.port.inbound.SocialLoginUseCase
 import com.aicrafthub.auth.application.port.outbound.UserRepository
 import com.aicrafthub.auth.domain.model.Email

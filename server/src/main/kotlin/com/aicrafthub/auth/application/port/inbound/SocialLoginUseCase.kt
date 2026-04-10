@@ -1,7 +1,7 @@
 package com.aicrafthub.auth.application.port.inbound
 
-import com.aicrafthub.auth.application.dto.AuthResult
-import com.aicrafthub.auth.application.dto.SocialLoginCommand
+import com.aicrafthub.auth.application.dto.shared.AuthResult
+import com.aicrafthub.auth.application.dto.shared.SocialLoginCommand
 
 /**
  * 소셜(OAuth2) 로그인 또는 자동 회원가입.
