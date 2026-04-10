@@ -17,9 +17,9 @@ import com.aicrafthub.review.application.port.outbound.SkillReviewRepository
 import com.aicrafthub.review.domain.exception.DuplicateReviewException
 import com.aicrafthub.review.domain.exception.ReviewPermissionDeniedException
 import com.aicrafthub.review.domain.model.Rating
-import com.aicrafthub.review.domain.model.ReviewErrorCode
 import com.aicrafthub.review.domain.model.ReviewId
 import com.aicrafthub.review.domain.model.SkillReview
+import com.aicrafthub.review.domain.model.shared.ReviewErrorCode
 import com.aicrafthub.review.domain.service.ReviewDomainService
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.context.ApplicationEventPublisher

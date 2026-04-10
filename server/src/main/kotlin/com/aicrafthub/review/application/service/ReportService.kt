@@ -7,8 +7,8 @@ import com.aicrafthub.review.application.port.inbound.CreateReportUseCase
 import com.aicrafthub.review.application.port.outbound.SkillOwnershipPort
 import com.aicrafthub.review.application.port.outbound.SkillReportRepository
 import com.aicrafthub.review.domain.model.ReportReason
-import com.aicrafthub.review.domain.model.ReviewErrorCode
 import com.aicrafthub.review.domain.model.SkillReport
+import com.aicrafthub.review.domain.model.shared.ReviewErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
