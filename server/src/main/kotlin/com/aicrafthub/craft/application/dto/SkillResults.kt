@@ -2,7 +2,7 @@ package com.aicrafthub.craft.application.dto
 
 import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.component.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.QualityScore
 import java.math.BigDecimal
 import java.time.Instant

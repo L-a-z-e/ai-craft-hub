@@ -7,12 +7,12 @@ import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase
 import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
-import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
+import com.aicrafthub.craft.application.port.outbound.version.SkillVersionRepository
 import com.aicrafthub.craft.domain.event.EventComponentData
 import com.aicrafthub.craft.domain.event.SkillPublishedEvent
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
-import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.BumpType
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillStatus

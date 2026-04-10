@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.application.port.inbound
+package com.aicrafthub.craft.application.port.inbound.version
 
 import com.aicrafthub.craft.application.dto.CreateVersionCommand
 import com.aicrafthub.craft.application.dto.SkillVersionResult

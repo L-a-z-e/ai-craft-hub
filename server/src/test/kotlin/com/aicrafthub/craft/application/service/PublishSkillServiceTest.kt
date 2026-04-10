@@ -3,14 +3,14 @@ package com.aicrafthub.craft.application.service
 import com.aicrafthub.craft.application.dto.PublishSkillCommand
 import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
-import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
+import com.aicrafthub.craft.application.port.outbound.version.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.InvalidSkillStateException
 import com.aicrafthub.craft.domain.exception.PublishRequirementException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException
 import com.aicrafthub.craft.domain.model.Skill
 import com.aicrafthub.craft.domain.model.component.SkillComponent
-import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.QualityScore
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion

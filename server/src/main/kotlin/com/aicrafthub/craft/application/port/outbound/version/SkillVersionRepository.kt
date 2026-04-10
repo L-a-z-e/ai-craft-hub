@@ -1,6 +1,6 @@
-package com.aicrafthub.craft.application.port.outbound
+package com.aicrafthub.craft.application.port.outbound.version
 
-import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import com.aicrafthub.craft.domain.model.shared.SkillId
 

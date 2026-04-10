@@ -3,7 +3,7 @@ package com.aicrafthub.craft.adapter.inbound.web
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.CreateSkillRequest
-import com.aicrafthub.craft.adapter.inbound.web.dto.CreateVersionRequest
+import com.aicrafthub.craft.adapter.inbound.web.version.CreateVersionRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.ExportResponse
 import com.aicrafthub.craft.adapter.inbound.web.dto.ImportSkillMdRequest
 import com.aicrafthub.craft.adapter.inbound.web.dto.SkillResponse
@@ -20,11 +20,11 @@ import com.aicrafthub.craft.application.dto.UpdateSkillCommand
 import com.aicrafthub.craft.application.dto.UpdateSkillMdCommand
 import com.aicrafthub.craft.application.port.inbound.ArchiveSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
-import com.aicrafthub.craft.application.port.inbound.CreateVersionUseCase
+import com.aicrafthub.craft.application.port.inbound.version.CreateVersionUseCase
 import com.aicrafthub.craft.application.port.inbound.DeleteSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.ExportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
-import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
+import com.aicrafthub.craft.application.port.inbound.version.GetVersionsUseCase
 import com.aicrafthub.craft.application.port.inbound.ImportSkillMdUseCase
 import com.aicrafthub.craft.application.port.inbound.ListMySkillsUseCase
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase

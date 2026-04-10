@@ -12,7 +12,7 @@ import com.aicrafthub.craft.application.dto.UpdateSkillCommand
 import com.aicrafthub.craft.application.port.inbound.ArchiveSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.CreateSkillUseCase
 import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
-import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
+import com.aicrafthub.craft.application.port.inbound.version.GetVersionsUseCase
 import com.aicrafthub.craft.application.port.inbound.ListMySkillsUseCase
 import com.aicrafthub.craft.application.port.inbound.component.ManageComponentUseCase
 import com.aicrafthub.craft.application.port.inbound.PublishSkillUseCase

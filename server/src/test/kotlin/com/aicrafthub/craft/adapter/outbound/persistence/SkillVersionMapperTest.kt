@@ -1,6 +1,7 @@
 package com.aicrafthub.craft.adapter.outbound.persistence
 
-import com.aicrafthub.craft.domain.model.SkillVersion
+import com.aicrafthub.craft.adapter.outbound.persistence.version.SkillVersionMapper
+import com.aicrafthub.craft.domain.model.version.SkillVersion
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion
 import com.aicrafthub.craft.domain.model.shared.SkillId
 import com.aicrafthub.craft.domain.model.shared.SkillVersionId

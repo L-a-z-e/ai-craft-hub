@@ -4,13 +4,13 @@ import com.aicrafthub.craft.application.dto.SkillResult
 import com.aicrafthub.craft.application.dto.SkillSummaryResult
 import com.aicrafthub.craft.application.dto.SkillVersionResult
 import com.aicrafthub.craft.application.port.inbound.GetSkillUseCase
-import com.aicrafthub.craft.application.port.inbound.GetVersionsUseCase
+import com.aicrafthub.craft.application.port.inbound.version.GetVersionsUseCase
 import com.aicrafthub.craft.application.port.inbound.ListMySkillsUseCase
 import com.aicrafthub.craft.application.port.inbound.PagedSkillResult
 import com.aicrafthub.craft.application.port.outbound.category.CategoryRepository
 import com.aicrafthub.craft.application.port.outbound.component.SkillComponentRepository
 import com.aicrafthub.craft.application.port.outbound.SkillRepository
-import com.aicrafthub.craft.application.port.outbound.SkillVersionRepository
+import com.aicrafthub.craft.application.port.outbound.version.SkillVersionRepository
 import com.aicrafthub.craft.domain.exception.InvalidComponentException
 import com.aicrafthub.craft.domain.exception.SkillNotFoundException
 import com.aicrafthub.craft.domain.exception.SkillPermissionDeniedException

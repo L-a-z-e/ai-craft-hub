@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.domain.model
+package com.aicrafthub.craft.domain.model.version
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import com.aicrafthub.craft.domain.model.shared.SemanticVersion

@@ -1,4 +1,4 @@
-package com.aicrafthub.craft.adapter.outbound.persistence
+package com.aicrafthub.craft.adapter.outbound.persistence.version
 
 import org.springframework.data.jpa.repository.JpaRepository
 
