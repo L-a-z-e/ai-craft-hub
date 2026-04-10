@@ -1,17 +1,17 @@
-package com.aicrafthub.market.application.service
+package com.aicrafthub.market.application.service.search
 
 import com.aicrafthub.common.adapter.config.CacheConfig
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.market.application.dto.AutocompleteResult
-import com.aicrafthub.market.application.dto.MarketSkillDetailResult
-import com.aicrafthub.market.application.dto.SearchSkillCommand
-import com.aicrafthub.market.application.dto.SearchSkillItemResult
-import com.aicrafthub.market.application.dto.SearchSkillResult
-import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
-import com.aicrafthub.market.application.port.outbound.SearchPort
+import com.aicrafthub.market.application.dto.search.AutocompleteResult
+import com.aicrafthub.market.application.dto.search.MarketSkillDetailResult
+import com.aicrafthub.market.application.dto.search.SearchSkillCommand
+import com.aicrafthub.market.application.dto.search.SearchSkillItemResult
+import com.aicrafthub.market.application.dto.search.SearchSkillResult
+import com.aicrafthub.market.application.port.inbound.search.SearchSkillUseCase
+import com.aicrafthub.market.application.port.outbound.search.SearchPort
+import com.aicrafthub.market.domain.model.search.SearchCriteria
+import com.aicrafthub.market.domain.model.search.SortOption
 import com.aicrafthub.market.domain.model.shared.MarketErrorCode
-import com.aicrafthub.market.domain.model.SearchCriteria
-import com.aicrafthub.market.domain.model.SortOption
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

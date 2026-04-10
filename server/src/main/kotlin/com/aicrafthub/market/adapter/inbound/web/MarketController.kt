@@ -2,13 +2,13 @@ package com.aicrafthub.market.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.market.application.dto.AutocompleteResult
-import com.aicrafthub.market.application.dto.MarketSkillDetailResult
-import com.aicrafthub.market.application.dto.SearchSkillCommand
-import com.aicrafthub.market.application.dto.SearchSkillItemResult
+import com.aicrafthub.market.application.dto.search.AutocompleteResult
+import com.aicrafthub.market.application.dto.search.MarketSkillDetailResult
+import com.aicrafthub.market.application.dto.search.SearchSkillCommand
+import com.aicrafthub.market.application.dto.search.SearchSkillItemResult
 import com.aicrafthub.market.application.dto.similar.SimilarSkillItemResult
+import com.aicrafthub.market.application.port.inbound.search.SearchSkillUseCase
 import com.aicrafthub.market.application.port.inbound.similar.GetSimilarSkillsUseCase
-import com.aicrafthub.market.application.port.inbound.SearchSkillUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag

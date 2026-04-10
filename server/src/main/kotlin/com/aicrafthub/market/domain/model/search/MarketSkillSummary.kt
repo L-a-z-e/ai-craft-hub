@@ -1,4 +1,4 @@
-package com.aicrafthub.market.domain.model
+package com.aicrafthub.market.domain.model.search
 
 import java.time.Instant
 import java.util.UUID

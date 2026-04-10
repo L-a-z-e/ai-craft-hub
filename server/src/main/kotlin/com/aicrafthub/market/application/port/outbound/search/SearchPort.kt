@@ -1,7 +1,7 @@
-package com.aicrafthub.market.application.port.outbound
+package com.aicrafthub.market.application.port.outbound.search
 
-import com.aicrafthub.market.domain.model.MarketSkillSummary
-import com.aicrafthub.market.domain.model.SearchCriteria
+import com.aicrafthub.market.domain.model.search.MarketSkillSummary
+import com.aicrafthub.market.domain.model.search.SearchCriteria
 import java.time.Instant
 import java.util.UUID
 

@@ -1,9 +1,9 @@
-package com.aicrafthub.market.application.port.inbound
+package com.aicrafthub.market.application.port.inbound.search
 
-import com.aicrafthub.market.application.dto.AutocompleteResult
-import com.aicrafthub.market.application.dto.MarketSkillDetailResult
-import com.aicrafthub.market.application.dto.SearchSkillCommand
-import com.aicrafthub.market.application.dto.SearchSkillResult
+import com.aicrafthub.market.application.dto.search.AutocompleteResult
+import com.aicrafthub.market.application.dto.search.MarketSkillDetailResult
+import com.aicrafthub.market.application.dto.search.SearchSkillCommand
+import com.aicrafthub.market.application.dto.search.SearchSkillResult
 import java.util.UUID
 
 /** 마켓 스킬 검색 Input Port */

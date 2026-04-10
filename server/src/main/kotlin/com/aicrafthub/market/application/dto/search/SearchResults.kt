@@ -1,7 +1,7 @@
-package com.aicrafthub.market.application.dto
+package com.aicrafthub.market.application.dto.search
 
-import com.aicrafthub.market.application.port.outbound.MarketSkillDetail
-import com.aicrafthub.market.domain.model.MarketSkillSummary
+import com.aicrafthub.market.application.port.outbound.search.MarketSkillDetail
+import com.aicrafthub.market.domain.model.search.MarketSkillSummary
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID

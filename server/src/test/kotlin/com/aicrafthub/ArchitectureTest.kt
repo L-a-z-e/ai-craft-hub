@@ -475,6 +475,27 @@ class ArchitectureTest {
     }
 
     @Nested
+    @DisplayName("Sub-concept boundary rules (market)")
+    inner class MarketSubConceptBoundary {
+        // Rule A: market domain/model은 search 단일 sub-concept이라 cross-reference 불가능 → Rule A 불필요
+
+        // Rule B: market domain.model.shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inMarketSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..market.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..market.domain.model.search..",
+                ).allowEmptyShould(true)
+                .because("market shared/ is the bottom of dependency — must not depend on other sub-concepts")
+                .check(classes)
+        }
+    }
+
+    @Nested
     @DisplayName("Sub-concept boundary rules (auth)")
     inner class SubConceptBoundary {
         // Rule A: auth domain model sub-concept 간 직접 의존 금지 (shared 예외)

@@ -1,4 +1,4 @@
-package com.aicrafthub.market.application.dto
+package com.aicrafthub.market.application.dto.search
 
 import java.util.UUID
 
