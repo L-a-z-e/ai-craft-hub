@@ -10,9 +10,11 @@ import java.util.UUID
 data class CreateComponentRequest(
     @field:Schema(description = "컴포넌트 유형 (PROMPT, CONTEXT, TOOL, OUTPUT)", example = "PROMPT")
     @field:NotBlank
+    @field:Size(max = 50)
     val type: String,
-    @field:Schema(description = "컴포넌트 내용")
+    @field:Schema(description = "컴포넌트 내용 (최대 5000자)")
     @field:NotBlank
+    @field:Size(max = 5000)
     val content: String,
     @field:Schema(description = "정렬 순서", example = "0")
     val orderIndex: Int = 0,
@@ -20,7 +22,8 @@ data class CreateComponentRequest(
 
 @Schema(description = "스킬 컴포넌트 수정 요청")
 data class UpdateComponentRequest(
-    @field:Schema(description = "컴포넌트 내용")
+    @field:Schema(description = "컴포넌트 내용 (최대 5000자)")
+    @field:Size(max = 5000)
     val content: String? = null,
     @field:Schema(description = "정렬 순서")
     val orderIndex: Int? = null,

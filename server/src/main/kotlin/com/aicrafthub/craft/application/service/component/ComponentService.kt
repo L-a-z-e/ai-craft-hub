@@ -13,6 +13,7 @@ import com.aicrafthub.craft.domain.model.component.SkillComponent
 import com.aicrafthub.craft.domain.model.shared.ComponentType
 import com.aicrafthub.craft.domain.model.shared.SkillComponentId
 import com.aicrafthub.craft.domain.model.shared.SkillId
+import com.aicrafthub.craft.domain.model.shared.SkillStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -84,6 +85,14 @@ class ComponentService(
 
     @Transactional(readOnly = true)
     override fun getComponents(skillId: UUID): List<SkillComponentResult> {
+        // 공개 엔드포인트: PUBLISHED 상태 스킬의 컴포넌트만 노출.
+        // DRAFT/ARCHIVED 컴포넌트 누출 방지 (소유자는 SkillController.getSkillForEdit 사용).
+        val skill =
+            skillRepository.findById(SkillId(skillId))
+                ?: throw SkillNotFoundException(skillId.toString())
+        if (skill.status != SkillStatus.PUBLISHED) {
+            throw SkillNotFoundException(skillId.toString())
+        }
         val components = skillComponentRepository.findBySkillId(SkillId(skillId))
         return components.map { SkillComponentResult.from(it) }
     }

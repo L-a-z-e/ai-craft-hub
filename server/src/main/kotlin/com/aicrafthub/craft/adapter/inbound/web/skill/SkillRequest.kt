@@ -12,8 +12,9 @@ data class CreateSkillRequest(
     @field:NotBlank
     @field:Size(max = 200)
     val title: String,
-    @field:Schema(description = "스킬 설명", example = "코드 리뷰를 자동화하는 AI 스킬")
+    @field:Schema(description = "스킬 설명 (최대 1000자)", example = "코드 리뷰를 자동화하는 AI 스킬")
     @field:NotBlank
+    @field:Size(max = 1000)
     val description: String,
     @field:Schema(description = "카테고리 ID")
     val categoryId: UUID? = null,
@@ -35,7 +36,8 @@ data class UpdateSkillRequest(
     @field:Schema(description = "스킬 제목 (1~200자)")
     @field:Size(max = 200)
     val title: String? = null,
-    @field:Schema(description = "스킬 설명")
+    @field:Schema(description = "스킬 설명 (최대 1000자)")
+    @field:Size(max = 1000)
     val description: String? = null,
     @field:Schema(description = "카테고리 ID")
     val categoryId: UUID? = null,
@@ -53,7 +55,8 @@ data class UpdateSkillRequest(
 
 @Schema(description = "SKILL.md 원본 수정 요청")
 data class UpdateSkillMdRequest(
-    @field:Schema(description = "SKILL.md 원본 텍스트")
+    @field:Schema(description = "SKILL.md 원본 텍스트 (최대 50000자)")
     @field:NotBlank
+    @field:Size(max = 50000)
     val content: String,
 )
