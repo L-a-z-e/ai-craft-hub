@@ -1,7 +1,7 @@
-package com.aicrafthub.lab.application.port.inbound
+package com.aicrafthub.lab.application.port.inbound.harness
 
-import com.aicrafthub.lab.application.dto.HarnessDetailResult
-import com.aicrafthub.lab.application.dto.HarnessResult
+import com.aicrafthub.lab.application.dto.harness.HarnessDetailResult
+import com.aicrafthub.lab.application.dto.harness.HarnessResult
 import java.util.UUID
 
 /** Harness Input Port */

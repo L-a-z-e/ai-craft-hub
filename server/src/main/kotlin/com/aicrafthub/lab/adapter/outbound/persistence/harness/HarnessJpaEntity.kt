@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.adapter.outbound.persistence
+package com.aicrafthub.lab.adapter.outbound.persistence.harness
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

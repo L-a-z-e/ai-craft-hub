@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.adapter.outbound.persistence
+package com.aicrafthub.lab.adapter.outbound.persistence.harness
 
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID

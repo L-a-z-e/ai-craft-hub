@@ -1,10 +1,10 @@
-package com.aicrafthub.lab.adapter.outbound.persistence
+package com.aicrafthub.lab.adapter.outbound.persistence.harness
 
-import com.aicrafthub.lab.application.port.outbound.HarnessRepository
-import com.aicrafthub.lab.domain.model.Harness
-import com.aicrafthub.lab.domain.model.HarnessId
-import com.aicrafthub.lab.domain.model.HarnessSkillBinding
-import com.aicrafthub.lab.domain.model.HarnessStatus
+import com.aicrafthub.lab.application.port.outbound.harness.HarnessRepository
+import com.aicrafthub.lab.domain.model.harness.Harness
+import com.aicrafthub.lab.domain.model.harness.HarnessId
+import com.aicrafthub.lab.domain.model.harness.HarnessSkillBinding
+import com.aicrafthub.lab.domain.model.harness.HarnessStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import tools.jackson.databind.json.JsonMapper

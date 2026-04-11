@@ -1,7 +1,7 @@
-package com.aicrafthub.lab.application.dto
+package com.aicrafthub.lab.application.dto.harness
 
-import com.aicrafthub.lab.domain.model.Harness
-import com.aicrafthub.lab.domain.model.HarnessSkillBinding
+import com.aicrafthub.lab.domain.model.harness.Harness
+import com.aicrafthub.lab.domain.model.harness.HarnessSkillBinding
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID

@@ -1,17 +1,17 @@
-package com.aicrafthub.lab.application.service
+package com.aicrafthub.lab.application.service.harness
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.lab.application.dto.HarnessDetailResult
-import com.aicrafthub.lab.application.dto.HarnessResult
-import com.aicrafthub.lab.application.port.inbound.HarnessListResult
-import com.aicrafthub.lab.application.port.inbound.HarnessUseCase
-import com.aicrafthub.lab.application.port.outbound.HarnessRepository
+import com.aicrafthub.lab.application.dto.harness.HarnessDetailResult
+import com.aicrafthub.lab.application.dto.harness.HarnessResult
+import com.aicrafthub.lab.application.port.inbound.harness.HarnessListResult
+import com.aicrafthub.lab.application.port.inbound.harness.HarnessUseCase
 import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
 import com.aicrafthub.lab.application.port.outbound.LabUserInfoPort
-import com.aicrafthub.lab.domain.model.Harness
-import com.aicrafthub.lab.domain.model.HarnessId
-import com.aicrafthub.lab.domain.model.HarnessSkillBinding
-import com.aicrafthub.lab.domain.model.HarnessStatus
+import com.aicrafthub.lab.application.port.outbound.harness.HarnessRepository
+import com.aicrafthub.lab.domain.model.harness.Harness
+import com.aicrafthub.lab.domain.model.harness.HarnessId
+import com.aicrafthub.lab.domain.model.harness.HarnessSkillBinding
+import com.aicrafthub.lab.domain.model.harness.HarnessStatus
 import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

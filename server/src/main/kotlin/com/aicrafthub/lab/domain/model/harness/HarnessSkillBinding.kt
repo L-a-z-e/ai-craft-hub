@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.domain.model
+package com.aicrafthub.lab.domain.model.harness
 
 import java.util.UUID
 

@@ -1,13 +1,13 @@
-package com.aicrafthub.lab.adapter.inbound.web
+package com.aicrafthub.lab.adapter.inbound.web.harness
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.lab.adapter.inbound.web.dto.AddSkillRequest
-import com.aicrafthub.lab.adapter.inbound.web.dto.CreateHarnessRequest
-import com.aicrafthub.lab.adapter.inbound.web.dto.UpdateHarnessRequest
-import com.aicrafthub.lab.application.dto.HarnessDetailResult
-import com.aicrafthub.lab.application.dto.HarnessResult
-import com.aicrafthub.lab.application.port.inbound.HarnessUseCase
+import com.aicrafthub.lab.adapter.inbound.web.harness.dto.AddSkillRequest
+import com.aicrafthub.lab.adapter.inbound.web.harness.dto.CreateHarnessRequest
+import com.aicrafthub.lab.adapter.inbound.web.harness.dto.UpdateHarnessRequest
+import com.aicrafthub.lab.application.dto.harness.HarnessDetailResult
+import com.aicrafthub.lab.application.dto.harness.HarnessResult
+import com.aicrafthub.lab.application.port.inbound.harness.HarnessUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag

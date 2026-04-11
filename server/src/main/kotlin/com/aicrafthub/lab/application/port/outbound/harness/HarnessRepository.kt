@@ -1,7 +1,7 @@
-package com.aicrafthub.lab.application.port.outbound
+package com.aicrafthub.lab.application.port.outbound.harness
 
-import com.aicrafthub.lab.domain.model.Harness
-import com.aicrafthub.lab.domain.model.HarnessId
+import com.aicrafthub.lab.domain.model.harness.Harness
+import com.aicrafthub.lab.domain.model.harness.HarnessId
 import java.util.UUID
 
 /** Harness 저장소 Output Port */
