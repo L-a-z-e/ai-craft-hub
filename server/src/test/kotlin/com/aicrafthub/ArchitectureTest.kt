@@ -677,4 +677,26 @@ class ArchitectureTest {
                 .check(classes)
         }
     }
+
+    @Nested
+    @DisplayName("Sub-concept boundary rules (subscription)")
+    inner class SubscriptionSubConceptBoundary {
+        // Rule A: subscription domain.model은 subscription 단일 sub-concept이라 cross-reference 불가능 → Rule A 불필요
+        // creatorstats에는 domain.model 파일 0개 (craft.fileupload / market.similar / notification.emailverification 동일 선례)
+
+        // Rule B: subscription domain.model.shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inSubscriptionSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..subscription.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..subscription.domain.model.subscription..",
+                ).allowEmptyShould(true)
+                .because("subscription shared/ is the bottom of dependency — must not depend on other sub-concepts")
+                .check(classes)
+        }
+    }
 }
