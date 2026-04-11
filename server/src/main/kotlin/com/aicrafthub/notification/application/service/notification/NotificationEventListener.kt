@@ -1,13 +1,13 @@
-package com.aicrafthub.notification.application.service
+package com.aicrafthub.notification.application.service.notification
 
 import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.event.ReviewCreatedEvent
 import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.notification.application.dto.shared.SendNotificationCommand
-import com.aicrafthub.notification.application.port.inbound.SendNotificationUseCase
+import com.aicrafthub.notification.application.port.inbound.notification.SendNotificationUseCase
 import com.aicrafthub.notification.application.port.outbound.EmailSenderPort
 import com.aicrafthub.notification.application.port.outbound.UserInfoPort
-import com.aicrafthub.notification.domain.model.NotificationType
+import com.aicrafthub.notification.domain.model.notification.NotificationType
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component

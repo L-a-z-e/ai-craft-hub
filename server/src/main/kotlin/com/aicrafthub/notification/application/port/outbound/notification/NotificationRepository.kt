@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.application.port.outbound
+package com.aicrafthub.notification.application.port.outbound.notification
 
-import com.aicrafthub.notification.domain.model.Notification
-import com.aicrafthub.notification.domain.model.NotificationId
+import com.aicrafthub.notification.domain.model.notification.Notification
+import com.aicrafthub.notification.domain.model.notification.NotificationId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import java.util.UUID

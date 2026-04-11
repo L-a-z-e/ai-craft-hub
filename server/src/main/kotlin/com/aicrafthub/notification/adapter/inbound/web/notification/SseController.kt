@@ -1,6 +1,6 @@
-package com.aicrafthub.notification.adapter.inbound.web
+package com.aicrafthub.notification.adapter.inbound.web.notification
 
-import com.aicrafthub.notification.adapter.outbound.sse.SseEmitterManager
+import com.aicrafthub.notification.adapter.outbound.sse.notification.SseEmitterManager
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

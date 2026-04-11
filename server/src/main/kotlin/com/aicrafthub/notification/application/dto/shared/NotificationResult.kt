@@ -1,6 +1,6 @@
 package com.aicrafthub.notification.application.dto.shared
 
-import com.aicrafthub.notification.domain.model.Notification
+import com.aicrafthub.notification.domain.model.notification.Notification
 import java.time.Instant
 import java.util.UUID
 

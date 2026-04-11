@@ -1,11 +1,11 @@
-package com.aicrafthub.notification.adapter.inbound.web
+package com.aicrafthub.notification.adapter.inbound.web.notification
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.notification.adapter.inbound.web.dto.NotificationResponse
-import com.aicrafthub.notification.adapter.inbound.web.dto.UnreadCountResponse
-import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseCase
-import com.aicrafthub.notification.application.port.inbound.MarkNotificationReadUseCase
+import com.aicrafthub.notification.adapter.inbound.web.notification.dto.NotificationResponse
+import com.aicrafthub.notification.adapter.inbound.web.notification.dto.UnreadCountResponse
+import com.aicrafthub.notification.application.port.inbound.notification.GetNotificationsUseCase
+import com.aicrafthub.notification.application.port.inbound.notification.MarkNotificationReadUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

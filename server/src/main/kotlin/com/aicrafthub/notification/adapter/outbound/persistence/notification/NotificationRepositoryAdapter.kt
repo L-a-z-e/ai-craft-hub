@@ -1,8 +1,8 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.notification
 
-import com.aicrafthub.notification.application.port.outbound.NotificationRepository
-import com.aicrafthub.notification.domain.model.Notification
-import com.aicrafthub.notification.domain.model.NotificationId
+import com.aicrafthub.notification.application.port.outbound.notification.NotificationRepository
+import com.aicrafthub.notification.domain.model.notification.Notification
+import com.aicrafthub.notification.domain.model.notification.NotificationId
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.jdbc.core.JdbcTemplate

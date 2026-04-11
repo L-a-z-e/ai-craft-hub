@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.application.port.inbound
+package com.aicrafthub.notification.application.port.inbound.notification
 
 import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import org.springframework.data.domain.Page

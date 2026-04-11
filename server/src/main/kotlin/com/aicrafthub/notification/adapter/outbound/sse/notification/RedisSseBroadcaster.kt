@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.adapter.outbound.sse
+package com.aicrafthub.notification.adapter.outbound.sse.notification
 
 import com.aicrafthub.notification.application.dto.shared.NotificationResult
-import com.aicrafthub.notification.application.port.outbound.SseEmitterPort
+import com.aicrafthub.notification.application.port.outbound.notification.SseEmitterPort
 import com.fasterxml.jackson.databind.json.JsonMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.redis.core.StringRedisTemplate

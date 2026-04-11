@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.outbound.sse
+package com.aicrafthub.notification.adapter.outbound.sse.notification
 
 import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import org.slf4j.LoggerFactory

@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.domain.model
+package com.aicrafthub.notification.domain.model.notification
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import java.time.Instant

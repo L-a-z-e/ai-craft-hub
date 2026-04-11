@@ -1,8 +1,8 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.notification
 
-import com.aicrafthub.notification.domain.model.Notification
-import com.aicrafthub.notification.domain.model.NotificationId
-import com.aicrafthub.notification.domain.model.NotificationType
+import com.aicrafthub.notification.domain.model.notification.Notification
+import com.aicrafthub.notification.domain.model.notification.NotificationId
+import com.aicrafthub.notification.domain.model.notification.NotificationType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

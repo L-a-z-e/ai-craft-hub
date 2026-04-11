@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.notification
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

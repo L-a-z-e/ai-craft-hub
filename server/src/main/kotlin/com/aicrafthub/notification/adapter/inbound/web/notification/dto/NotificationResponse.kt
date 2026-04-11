@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.inbound.web.dto
+package com.aicrafthub.notification.adapter.inbound.web.notification.dto
 
 import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import io.swagger.v3.oas.annotations.media.Schema
