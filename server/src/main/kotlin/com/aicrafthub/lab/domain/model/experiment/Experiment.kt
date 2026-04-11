@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.domain.model
+package com.aicrafthub.lab.domain.model.experiment
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import java.time.Instant

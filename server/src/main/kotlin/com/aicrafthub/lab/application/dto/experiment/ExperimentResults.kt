@@ -1,7 +1,7 @@
-package com.aicrafthub.lab.application.dto
+package com.aicrafthub.lab.application.dto.experiment
 
-import com.aicrafthub.lab.domain.model.Experiment
-import com.aicrafthub.lab.domain.model.ExperimentVariant
+import com.aicrafthub.lab.domain.model.experiment.Experiment
+import com.aicrafthub.lab.domain.model.experiment.ExperimentVariant
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID

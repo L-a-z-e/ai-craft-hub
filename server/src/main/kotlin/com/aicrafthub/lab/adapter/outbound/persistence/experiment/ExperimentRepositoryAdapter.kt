@@ -1,11 +1,11 @@
-package com.aicrafthub.lab.adapter.outbound.persistence
+package com.aicrafthub.lab.adapter.outbound.persistence.experiment
 
-import com.aicrafthub.lab.application.port.outbound.ExperimentRepository
-import com.aicrafthub.lab.domain.model.Experiment
-import com.aicrafthub.lab.domain.model.ExperimentId
-import com.aicrafthub.lab.domain.model.ExperimentStatus
-import com.aicrafthub.lab.domain.model.ExperimentVariant
-import com.aicrafthub.lab.domain.model.VariantId
+import com.aicrafthub.lab.application.port.outbound.experiment.ExperimentRepository
+import com.aicrafthub.lab.domain.model.experiment.Experiment
+import com.aicrafthub.lab.domain.model.experiment.ExperimentId
+import com.aicrafthub.lab.domain.model.experiment.ExperimentStatus
+import com.aicrafthub.lab.domain.model.experiment.ExperimentVariant
+import com.aicrafthub.lab.domain.model.experiment.VariantId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

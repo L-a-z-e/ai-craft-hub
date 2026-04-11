@@ -1,8 +1,8 @@
-package com.aicrafthub.lab.application.port.inbound
+package com.aicrafthub.lab.application.port.inbound.experiment
 
-import com.aicrafthub.lab.application.dto.ExperimentMetricsResult
-import com.aicrafthub.lab.application.dto.ExperimentResult
-import com.aicrafthub.lab.application.dto.VariantAssignmentResult
+import com.aicrafthub.lab.application.dto.experiment.ExperimentMetricsResult
+import com.aicrafthub.lab.application.dto.experiment.ExperimentResult
+import com.aicrafthub.lab.application.dto.experiment.VariantAssignmentResult
 import java.util.UUID
 
 /** Experiment Input Port */

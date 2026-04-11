@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.domain.model
+package com.aicrafthub.lab.domain.model.experiment
 
 import java.util.UUID
 

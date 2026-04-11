@@ -1,6 +1,6 @@
-package com.aicrafthub.lab.adapter.outbound.persistence
+package com.aicrafthub.lab.adapter.outbound.persistence.experiment
 
-import com.aicrafthub.lab.application.port.outbound.ExperimentImpressionRepository
+import com.aicrafthub.lab.application.port.outbound.experiment.ExperimentImpressionRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

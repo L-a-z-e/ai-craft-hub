@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.application.port.outbound
+package com.aicrafthub.lab.application.port.outbound.experiment
 
 import java.util.UUID
 

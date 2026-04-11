@@ -1,13 +1,13 @@
-package com.aicrafthub.lab.adapter.inbound.web
+package com.aicrafthub.lab.adapter.inbound.web.experiment
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.lab.adapter.inbound.web.dto.CompleteExperimentRequest
-import com.aicrafthub.lab.adapter.inbound.web.dto.CreateExperimentRequest
-import com.aicrafthub.lab.application.dto.ExperimentMetricsResult
-import com.aicrafthub.lab.application.dto.ExperimentResult
-import com.aicrafthub.lab.application.dto.VariantAssignmentResult
-import com.aicrafthub.lab.application.port.inbound.ExperimentUseCase
+import com.aicrafthub.lab.adapter.inbound.web.experiment.dto.CompleteExperimentRequest
+import com.aicrafthub.lab.adapter.inbound.web.experiment.dto.CreateExperimentRequest
+import com.aicrafthub.lab.application.dto.experiment.ExperimentMetricsResult
+import com.aicrafthub.lab.application.dto.experiment.ExperimentResult
+import com.aicrafthub.lab.application.dto.experiment.VariantAssignmentResult
+import com.aicrafthub.lab.application.port.inbound.experiment.ExperimentUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
