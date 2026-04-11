@@ -15,7 +15,14 @@ interface SubscriptionJpaRepository : JpaRepository<SubscriptionJpaEntity, Long>
         status: String,
     ): SubscriptionJpaEntity?
 
-    @Query("SELECT s FROM SubscriptionJpaEntity s WHERE s.status = 'ACTIVE' AND s.currentPeriodEnd < :before")
+    @Query(
+        """
+        SELECT s FROM SubscriptionJpaEntity s
+        WHERE s.currentPeriodEnd < :before
+          AND (s.nextRetryAt IS NULL OR s.nextRetryAt <= :before)
+          AND s.status IN ('ACTIVE', 'PAST_DUE')
+        """,
+    )
     fun findDueForRenewal(before: Instant): List<SubscriptionJpaEntity>
 
     @Query("SELECT s FROM SubscriptionJpaEntity s WHERE s.status = 'CANCELLED' AND s.currentPeriodEnd < :before")

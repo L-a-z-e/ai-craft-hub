@@ -31,6 +31,8 @@ class SubscriptionMapper {
             currentPeriodStart = currentPeriodStart,
             currentPeriodEnd = currentPeriodEnd,
             cancelledAt = cancelledAt,
+            retryCount = retryCount,
+            nextRetryAt = nextRetryAt,
             createdAt = createdAt,
             updatedAt = updatedAt,
         )
@@ -52,6 +54,8 @@ class SubscriptionMapper {
             currentPeriodStart = currentPeriodStart,
             currentPeriodEnd = currentPeriodEnd,
             cancelledAt = cancelledAt,
+            retryCount = retryCount,
+            nextRetryAt = nextRetryAt,
             createdAt = createdAt,
             updatedAt = updatedAt,
         )

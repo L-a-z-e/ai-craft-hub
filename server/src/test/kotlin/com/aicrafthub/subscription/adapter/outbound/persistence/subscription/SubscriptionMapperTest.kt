@@ -38,6 +38,8 @@ class SubscriptionMapperTest {
                 currentPeriodStart = periodStart,
                 currentPeriodEnd = periodEnd,
                 cancelledAt = cancelledAt,
+                retryCount = 2,
+                nextRetryAt = now.plusSeconds(3600),
                 createdAt = now,
                 updatedAt = now,
             )
@@ -59,6 +61,8 @@ class SubscriptionMapperTest {
         assertEquals(original.currentPeriodStart, result.currentPeriodStart)
         assertEquals(original.currentPeriodEnd, result.currentPeriodEnd)
         assertEquals(original.cancelledAt, result.cancelledAt)
+        assertEquals(original.retryCount, result.retryCount)
+        assertEquals(original.nextRetryAt, result.nextRetryAt)
         assertEquals(original.createdAt, result.createdAt)
         assertEquals(original.updatedAt, result.updatedAt)
     }
