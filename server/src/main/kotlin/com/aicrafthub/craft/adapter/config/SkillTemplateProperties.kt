@@ -1,8 +1,8 @@
 package com.aicrafthub.craft.adapter.config
 
-import com.aicrafthub.craft.application.port.outbound.SkillTemplateComponent
-import com.aicrafthub.craft.application.port.outbound.SkillTemplateDefinition
-import com.aicrafthub.craft.application.port.outbound.SkillTemplatePort
+import com.aicrafthub.craft.application.port.outbound.skill.SkillTemplateComponent
+import com.aicrafthub.craft.application.port.outbound.skill.SkillTemplateDefinition
+import com.aicrafthub.craft.application.port.outbound.skill.SkillTemplatePort
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /**

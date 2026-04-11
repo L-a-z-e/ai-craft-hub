@@ -1,9 +1,9 @@
 package com.aicrafthub.craft.domain.service
 
-import com.aicrafthub.craft.domain.model.ComponentType
-import com.aicrafthub.craft.domain.model.QualityScore
-import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
+import com.aicrafthub.craft.domain.model.shared.ComponentType
+import com.aicrafthub.craft.domain.model.shared.QualityScore
+import com.aicrafthub.craft.domain.model.skill.Skill
 
 /**
  * 기본 품질 검증 서비스.

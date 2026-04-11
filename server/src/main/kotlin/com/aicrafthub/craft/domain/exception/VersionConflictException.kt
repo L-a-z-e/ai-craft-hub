@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.craft.domain.model.CraftErrorCode
+import com.aicrafthub.craft.domain.model.shared.CraftErrorCode
 
 class VersionConflictException(
     version: String,

@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.adapter.outbound.storage
 
-import com.aicrafthub.craft.application.port.outbound.FileStoragePort
-import com.aicrafthub.craft.application.port.outbound.PresignedUrlInfo
+import com.aicrafthub.craft.application.port.outbound.fileupload.FileStoragePort
+import com.aicrafthub.craft.application.port.outbound.fileupload.PresignedUrlInfo
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import software.amazon.awssdk.services.s3.S3Client

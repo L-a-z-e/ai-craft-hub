@@ -1,17 +1,18 @@
 package com.aicrafthub.market.adapter.outbound.search
 
-import com.aicrafthub.market.application.port.outbound.AutocompleteSuggestion
-import com.aicrafthub.market.application.port.outbound.MarketSkillDetail
-import com.aicrafthub.market.application.port.outbound.SearchPort
-import com.aicrafthub.market.application.port.outbound.SearchResult
-import com.aicrafthub.market.domain.model.MarketSkillSummary
-import com.aicrafthub.market.domain.model.SearchCriteria
-import com.aicrafthub.market.domain.model.SortOption
+import com.aicrafthub.market.application.port.outbound.search.AutocompleteSuggestion
+import com.aicrafthub.market.application.port.outbound.search.MarketSkillDetail
+import com.aicrafthub.market.application.port.outbound.search.SearchPort
+import com.aicrafthub.market.application.port.outbound.search.SearchResult
+import com.aicrafthub.market.domain.model.search.MarketSkillSummary
+import com.aicrafthub.market.domain.model.search.SearchCriteria
+import com.aicrafthub.market.domain.model.search.SortOption
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.opensearch.client.opensearch.OpenSearchClient
 import org.opensearch.client.opensearch._types.FieldValue
 import org.opensearch.client.opensearch._types.SortOrder
 import org.opensearch.client.opensearch._types.query_dsl.BoolQuery
+import org.opensearch.client.opensearch._types.query_dsl.FunctionBoostMode
 import org.opensearch.client.opensearch._types.query_dsl.FunctionScoreMode
 import org.opensearch.client.opensearch._types.query_dsl.FunctionScoreQuery
 import org.opensearch.client.opensearch._types.query_dsl.MatchQuery
@@ -120,7 +121,7 @@ class OpenSearchAdapter(
                     .Builder()
                     .query(Query.Builder().bool(boolQuery).build())
                     .scoreMode(FunctionScoreMode.Sum)
-                    .boostMode(org.opensearch.client.opensearch._types.query_dsl.FunctionBoostMode.Multiply)
+                    .boostMode(FunctionBoostMode.Multiply)
                     .build()
             searchRequestBuilder.query(
                 Query.Builder().functionScore(fsQuery).build(),

@@ -1,7 +1,7 @@
 package com.aicrafthub.market.adapter.outbound.search
 
-import com.aicrafthub.market.application.port.outbound.SimilarSkillItem
-import com.aicrafthub.market.application.port.outbound.SimilarSkillPort
+import com.aicrafthub.market.application.port.outbound.similar.SimilarSkillItem
+import com.aicrafthub.market.application.port.outbound.similar.SimilarSkillPort
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet

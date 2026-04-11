@@ -1,7 +1,7 @@
 package com.aicrafthub.review.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.review.domain.model.ReviewErrorCode
+import com.aicrafthub.review.domain.model.shared.ReviewErrorCode
 import java.util.UUID
 
 class DuplicateReviewException(

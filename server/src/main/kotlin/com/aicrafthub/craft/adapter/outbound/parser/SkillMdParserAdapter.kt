@@ -1,12 +1,12 @@
 package com.aicrafthub.craft.adapter.outbound.parser
 
-import com.aicrafthub.craft.application.dto.ParsedComponent
-import com.aicrafthub.craft.application.dto.SkillMdMetadata
-import com.aicrafthub.craft.application.dto.SkillMdParseResult
-import com.aicrafthub.craft.application.port.outbound.SkillMdParserPort
+import com.aicrafthub.craft.application.dto.skill.ParsedComponent
+import com.aicrafthub.craft.application.dto.skill.SkillMdMetadata
+import com.aicrafthub.craft.application.dto.skill.SkillMdParseResult
+import com.aicrafthub.craft.application.port.outbound.skill.SkillMdParserPort
 import com.aicrafthub.craft.domain.exception.SkillMdParseException
-import com.aicrafthub.craft.domain.model.Skill
-import com.aicrafthub.craft.domain.model.SkillComponent
+import com.aicrafthub.craft.domain.model.component.SkillComponent
+import com.aicrafthub.craft.domain.model.skill.Skill
 import org.springframework.stereotype.Component
 import org.yaml.snakeyaml.Yaml
 

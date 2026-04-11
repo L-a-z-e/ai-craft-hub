@@ -1,7 +1,7 @@
 package com.aicrafthub.craft.adapter.outbound.ai
 
 import com.aicrafthub.craft.adapter.config.AIServiceProperties
-import com.aicrafthub.craft.application.port.outbound.EmbeddingPort
+import com.aicrafthub.craft.application.port.outbound.skill.EmbeddingPort
 import com.pgvector.PGvector
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory

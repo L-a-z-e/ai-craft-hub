@@ -1,9 +1,9 @@
 package com.aicrafthub.craft.adapter.outbound.ai
 
 import com.aicrafthub.craft.adapter.config.AIServiceProperties
-import com.aicrafthub.craft.application.port.outbound.AIAnalyzerPort
-import com.aicrafthub.craft.application.port.outbound.AnalyzeQualityRequest
-import com.aicrafthub.craft.application.port.outbound.AnalyzeQualityResult
+import com.aicrafthub.craft.application.port.outbound.skill.AIAnalyzerPort
+import com.aicrafthub.craft.application.port.outbound.skill.AnalyzeQualityRequest
+import com.aicrafthub.craft.application.port.outbound.skill.AnalyzeQualityResult
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
