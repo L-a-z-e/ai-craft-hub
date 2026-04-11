@@ -3,6 +3,7 @@ package com.aicrafthub.subscription.application.service.subscription
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionRepository
 import org.slf4j.LoggerFactory
 import org.springframework.data.redis.core.StringRedisTemplate
+import org.springframework.data.redis.core.script.RedisScript
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Duration
@@ -27,7 +28,13 @@ class SubscriptionRenewalScheduler(
     @Scheduled(cron = "0 0 * * * *")
     fun renewDueSubscriptions() {
         val instanceId = System.getenv("HOSTNAME") ?: "unknown"
-        val acquired = redisTemplate.opsForValue().setIfAbsent(LOCK_KEY, instanceId, LOCK_TTL)
+        val acquired =
+            try {
+                redisTemplate.opsForValue().setIfAbsent(LOCK_KEY, instanceId, LOCK_TTL)
+            } catch (e: Exception) {
+                log.warn("action=renewal_lock_check_failed, reason=redis_unavailable, error={}", e.message)
+                null
+            }
         if (acquired != true) {
             log.info("action=renewal_skipped, reason=lock_not_acquired, instanceId={}", instanceId)
             return
@@ -36,7 +43,21 @@ class SubscriptionRenewalScheduler(
         try {
             doRenew()
         } finally {
-            redisTemplate.delete(LOCK_KEY)
+            try {
+                val deleted = redisTemplate.execute(UNLOCK_SCRIPT, listOf(LOCK_KEY), instanceId)
+                if (deleted != 1L) {
+                    log.warn(
+                        "action=renewal_unlock_noop, instanceId={}, reason=lock_already_expired_or_owned_by_other",
+                        instanceId,
+                    )
+                }
+            } catch (e: Exception) {
+                log.warn(
+                    "action=renewal_unlock_failed, reason=redis_unavailable, instanceId={}, error={}",
+                    instanceId,
+                    e.message,
+                )
+            }
         }
     }
 
@@ -80,5 +101,21 @@ class SubscriptionRenewalScheduler(
     companion object {
         private const val LOCK_KEY = "subscription:renewal:lock"
         private val LOCK_TTL = Duration.ofMinutes(5)
+
+        /**
+         * Redis 락 원자적 해제 Lua script.
+         * 현재 인스턴스가 설정한 값과 일치할 때만 삭제하여, TTL 만료 후 타 인스턴스 락을 실수로 해제하는 race condition을 방지한다.
+         */
+        private val UNLOCK_SCRIPT: RedisScript<Long> =
+            RedisScript.of(
+                """
+                if redis.call('get', KEYS[1]) == ARGV[1] then
+                    return redis.call('del', KEYS[1])
+                else
+                    return 0
+                end
+                """.trimIndent(),
+                Long::class.java,
+            )
     }
 }

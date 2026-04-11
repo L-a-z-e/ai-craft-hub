@@ -15,6 +15,11 @@ interface SubscriptionJpaRepository : JpaRepository<SubscriptionJpaEntity, Long>
         status: String,
     ): SubscriptionJpaEntity?
 
+    /**
+     * 갱신 또는 재시도 대상 구독 조회.
+     * - ACTIVE: nextRetryAt IS NULL (일반 갱신 주기 도달)
+     * - PAST_DUE: nextRetryAt <= now (backoff 재시도 시각 도달)
+     */
     @Query(
         """
         SELECT s FROM SubscriptionJpaEntity s
