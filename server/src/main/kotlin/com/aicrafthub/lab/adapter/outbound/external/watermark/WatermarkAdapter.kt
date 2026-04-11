@@ -1,11 +1,11 @@
-package com.aicrafthub.lab.adapter.outbound.external
+package com.aicrafthub.lab.adapter.outbound.external.watermark
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.lab.application.port.outbound.WatermarkExtractRequest
-import com.aicrafthub.lab.application.port.outbound.WatermarkExtractResult
-import com.aicrafthub.lab.application.port.outbound.WatermarkInsertRequest
-import com.aicrafthub.lab.application.port.outbound.WatermarkInsertResult
-import com.aicrafthub.lab.application.port.outbound.WatermarkPort
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkExtractRequest
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkExtractResult
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkInsertRequest
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkInsertResult
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkPort
 import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory

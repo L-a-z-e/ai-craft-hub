@@ -1,11 +1,11 @@
-package com.aicrafthub.lab.adapter.inbound.web
+package com.aicrafthub.lab.adapter.inbound.web.watermark
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.lab.adapter.inbound.web.shared.dto.ApplyWatermarkRequest
 import com.aicrafthub.lab.adapter.inbound.web.shared.dto.VerifyWatermarkRequest
-import com.aicrafthub.lab.application.dto.WatermarkVerifyResult
-import com.aicrafthub.lab.application.dto.WatermarkedContentResult
-import com.aicrafthub.lab.application.port.inbound.WatermarkUseCase
+import com.aicrafthub.lab.application.dto.watermark.WatermarkVerifyResult
+import com.aicrafthub.lab.application.dto.watermark.WatermarkedContentResult
+import com.aicrafthub.lab.application.port.inbound.watermark.WatermarkUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid

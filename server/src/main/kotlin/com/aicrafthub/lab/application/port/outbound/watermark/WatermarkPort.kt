@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.application.port.outbound
+package com.aicrafthub.lab.application.port.outbound.watermark
 
 /** 디지털 워터마크 External Port */
 interface WatermarkPort {

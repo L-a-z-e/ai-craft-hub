@@ -1,7 +1,7 @@
-package com.aicrafthub.lab.application.port.inbound
+package com.aicrafthub.lab.application.port.inbound.watermark
 
-import com.aicrafthub.lab.application.dto.WatermarkVerifyResult
-import com.aicrafthub.lab.application.dto.WatermarkedContentResult
+import com.aicrafthub.lab.application.dto.watermark.WatermarkVerifyResult
+import com.aicrafthub.lab.application.dto.watermark.WatermarkedContentResult
 import java.util.UUID
 
 /** 워터마크 Input Port */

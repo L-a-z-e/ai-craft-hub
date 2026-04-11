@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.application.dto
+package com.aicrafthub.lab.application.dto.watermark
 
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant

@@ -1,15 +1,15 @@
-package com.aicrafthub.lab.application.service
+package com.aicrafthub.lab.application.service.watermark
 
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.lab.application.dto.WatermarkVerifyResult
-import com.aicrafthub.lab.application.dto.WatermarkedContentResult
-import com.aicrafthub.lab.application.port.inbound.WatermarkUseCase
+import com.aicrafthub.lab.application.dto.watermark.WatermarkVerifyResult
+import com.aicrafthub.lab.application.dto.watermark.WatermarkedContentResult
+import com.aicrafthub.lab.application.port.inbound.watermark.WatermarkUseCase
 import com.aicrafthub.lab.application.port.outbound.LabPurchaseInfoPort
 import com.aicrafthub.lab.application.port.outbound.LabUserInfoPort
-import com.aicrafthub.lab.application.port.outbound.WatermarkExtractRequest
-import com.aicrafthub.lab.application.port.outbound.WatermarkInsertRequest
-import com.aicrafthub.lab.application.port.outbound.WatermarkPort
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkExtractRequest
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkInsertRequest
+import com.aicrafthub.lab.application.port.outbound.watermark.WatermarkPort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
