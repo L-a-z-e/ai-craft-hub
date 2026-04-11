@@ -2,10 +2,10 @@ package com.aicrafthub.community.adapter.inbound.web.follow
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.community.application.dto.shared.FeedSkillResult
+import com.aicrafthub.community.application.dto.feed.FeedSkillResult
 import com.aicrafthub.community.application.dto.shared.FollowStatusResult
 import com.aicrafthub.community.application.dto.shared.FollowUserResult
-import com.aicrafthub.community.application.port.inbound.GetFollowFeedUseCase
+import com.aicrafthub.community.application.port.inbound.feed.GetFollowFeedUseCase
 import com.aicrafthub.community.application.port.inbound.follow.FollowUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
