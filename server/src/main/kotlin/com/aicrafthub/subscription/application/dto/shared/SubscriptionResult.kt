@@ -1,4 +1,4 @@
-package com.aicrafthub.subscription.application.dto
+package com.aicrafthub.subscription.application.dto.shared
 
 import com.aicrafthub.subscription.domain.model.Subscription
 import com.aicrafthub.subscription.domain.model.SubscriptionStatus

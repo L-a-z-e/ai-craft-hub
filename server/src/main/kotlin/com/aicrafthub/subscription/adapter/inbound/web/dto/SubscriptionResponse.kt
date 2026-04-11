@@ -1,6 +1,6 @@
 package com.aicrafthub.subscription.adapter.inbound.web.dto
 
-import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import com.aicrafthub.subscription.domain.model.SubscriptionPaymentLog
 import io.swagger.v3.oas.annotations.media.Schema
 

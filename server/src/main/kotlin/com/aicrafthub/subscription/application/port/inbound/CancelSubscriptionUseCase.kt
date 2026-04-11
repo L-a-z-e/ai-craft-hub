@@ -1,6 +1,6 @@
 package com.aicrafthub.subscription.application.port.inbound
 
-import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import java.util.UUID
 
 interface CancelSubscriptionUseCase {

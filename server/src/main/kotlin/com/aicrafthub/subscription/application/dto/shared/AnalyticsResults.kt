@@ -1,4 +1,4 @@
-package com.aicrafthub.subscription.application.dto
+package com.aicrafthub.subscription.application.dto.shared
 
 import java.math.BigDecimal
 import java.time.LocalDate

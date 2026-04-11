@@ -4,7 +4,7 @@ import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.subscription.adapter.inbound.web.dto.SubscribeRequest
 import com.aicrafthub.subscription.adapter.inbound.web.dto.SubscriptionPaymentLogResponse
 import com.aicrafthub.subscription.adapter.inbound.web.dto.SubscriptionResponse
-import com.aicrafthub.subscription.application.dto.SubscribeCommand
+import com.aicrafthub.subscription.application.dto.shared.SubscribeCommand
 import com.aicrafthub.subscription.application.port.inbound.CancelSubscriptionUseCase
 import com.aicrafthub.subscription.application.port.inbound.GetSubscriptionUseCase
 import com.aicrafthub.subscription.application.port.inbound.SubscribeUseCase

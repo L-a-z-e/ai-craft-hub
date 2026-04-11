@@ -1,8 +1,8 @@
 package com.aicrafthub.subscription.application.port.inbound
 
-import com.aicrafthub.subscription.application.dto.DashboardSummary
-import com.aicrafthub.subscription.application.dto.RevenueTrendPoint
-import com.aicrafthub.subscription.application.dto.SkillPerformance
+import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
+import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
+import com.aicrafthub.subscription.application.dto.shared.SkillPerformance
 import java.util.UUID
 
 interface GetCreatorAnalyticsUseCase {

@@ -1,8 +1,8 @@
 package com.aicrafthub.subscription.adapter.inbound.web.dto
 
-import com.aicrafthub.subscription.application.dto.DashboardSummary
-import com.aicrafthub.subscription.application.dto.RevenueTrendPoint
-import com.aicrafthub.subscription.application.dto.SkillPerformance
+import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
+import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
+import com.aicrafthub.subscription.application.dto.shared.SkillPerformance
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(description = "대시보드 요약")

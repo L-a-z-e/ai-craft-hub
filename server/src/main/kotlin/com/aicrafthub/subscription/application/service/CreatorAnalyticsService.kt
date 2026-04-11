@@ -1,8 +1,8 @@
 package com.aicrafthub.subscription.application.service
 
-import com.aicrafthub.subscription.application.dto.DashboardSummary
-import com.aicrafthub.subscription.application.dto.RevenueTrendPoint
-import com.aicrafthub.subscription.application.dto.SkillPerformance
+import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
+import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
+import com.aicrafthub.subscription.application.dto.shared.SkillPerformance
 import com.aicrafthub.subscription.application.port.inbound.GetCreatorAnalyticsUseCase
 import com.aicrafthub.subscription.application.port.outbound.CreatorStatsPort
 import org.springframework.stereotype.Service

@@ -1,4 +1,4 @@
-package com.aicrafthub.subscription.application.dto
+package com.aicrafthub.subscription.application.dto.shared
 
 data class SubscribeCommand(
     val authKey: String,

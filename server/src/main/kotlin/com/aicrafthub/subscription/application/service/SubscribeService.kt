@@ -2,17 +2,17 @@ package com.aicrafthub.subscription.application.service
 
 import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.subscription.application.dto.SubscribeCommand
-import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import com.aicrafthub.subscription.application.dto.shared.SubscribeCommand
+import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.SubscribeUseCase
 import com.aicrafthub.subscription.application.port.outbound.BillingPort
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionPaymentLogRepository
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionRepository
 import com.aicrafthub.subscription.application.port.outbound.UserTierPort
 import com.aicrafthub.subscription.domain.model.Subscription
-import com.aicrafthub.subscription.domain.model.SubscriptionErrorCode
 import com.aicrafthub.subscription.domain.model.SubscriptionPaymentLog
 import com.aicrafthub.subscription.domain.model.SubscriptionPlan
+import com.aicrafthub.subscription.domain.model.shared.SubscriptionErrorCode
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service

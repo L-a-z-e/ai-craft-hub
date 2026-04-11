@@ -1,10 +1,10 @@
 package com.aicrafthub.subscription.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.CancelSubscriptionUseCase
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionRepository
-import com.aicrafthub.subscription.domain.model.SubscriptionErrorCode
+import com.aicrafthub.subscription.domain.model.shared.SubscriptionErrorCode
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

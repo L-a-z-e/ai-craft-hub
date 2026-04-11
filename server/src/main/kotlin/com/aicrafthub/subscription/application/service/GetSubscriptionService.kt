@@ -1,6 +1,6 @@
 package com.aicrafthub.subscription.application.service
 
-import com.aicrafthub.subscription.application.dto.SubscriptionResult
+import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.GetSubscriptionUseCase
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionPaymentLogRepository
 import com.aicrafthub.subscription.application.port.outbound.SubscriptionRepository
