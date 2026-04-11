@@ -1,5 +1,6 @@
 package com.aicrafthub.lab.application.port.outbound.experiment
 
+import java.time.Instant
 import java.util.UUID
 
 /** Experiment Impression 저장소 Output Port */
@@ -16,4 +17,10 @@ interface ExperimentImpressionRepository {
     ): UUID?
 
     fun countByVariantId(variantId: UUID): Long
+
+    fun countByVariantIdInPeriod(
+        variantId: UUID,
+        startAt: Instant,
+        endAt: Instant,
+    ): Long
 }

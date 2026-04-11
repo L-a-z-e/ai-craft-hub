@@ -3,6 +3,8 @@ package com.aicrafthub.lab.adapter.outbound.persistence.experiment
 import com.aicrafthub.lab.application.port.outbound.experiment.ExperimentImpressionRepository
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import java.sql.Timestamp
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -59,6 +61,26 @@ class ExperimentImpressionRepositoryAdapter(
             "SELECT COUNT(*) FROM experiment_impressions WHERE variant_id = ?",
             Long::class.java,
             variantInternalId,
+        ) ?: 0L
+    }
+
+    override fun countByVariantIdInPeriod(
+        variantId: UUID,
+        startAt: Instant,
+        endAt: Instant,
+    ): Long {
+        val variantInternalId = resolveVariantInternalId(variantId) ?: return 0L
+        return jdbcTemplate.queryForObject(
+            """
+            SELECT COUNT(*) FROM experiment_impressions
+            WHERE variant_id = ?
+              AND created_at >= ?
+              AND created_at < ?
+            """.trimIndent(),
+            Long::class.java,
+            variantInternalId,
+            Timestamp.from(startAt),
+            Timestamp.from(endAt),
         ) ?: 0L
     }
 

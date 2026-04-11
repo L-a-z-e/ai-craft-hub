@@ -4,6 +4,8 @@ import com.aicrafthub.lab.application.port.outbound.LabPurchaseInfo
 import com.aicrafthub.lab.application.port.outbound.LabPurchaseInfoPort
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import java.sql.Timestamp
+import java.time.Instant
 import java.util.UUID
 
 /** ACL: purchases 테이블 직접 쿼리 (모듈 경계 유지) */
@@ -73,5 +75,24 @@ class LabPurchaseInfoAdapter(
             "SELECT COUNT(*) FROM purchases p JOIN skills s ON s.id = p.skill_id WHERE s.public_id = ?",
             Long::class.java,
             skillId,
+        ) ?: 0L
+
+    override fun countBySkillIdInPeriod(
+        skillId: UUID,
+        startAt: Instant,
+        endAt: Instant,
+    ): Long =
+        jdbcTemplate.queryForObject(
+            """
+            SELECT COUNT(*) FROM purchases p
+            JOIN skills s ON s.id = p.skill_id
+            WHERE s.public_id = ?
+              AND p.purchased_at >= ?
+              AND p.purchased_at < ?
+            """.trimIndent(),
+            Long::class.java,
+            skillId,
+            Timestamp.from(startAt),
+            Timestamp.from(endAt),
         ) ?: 0L
 }
