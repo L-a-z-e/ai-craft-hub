@@ -588,4 +588,51 @@ class ArchitectureTest {
                 .check(classes)
         }
     }
+
+    @Nested
+    @DisplayName("Sub-concept boundary rules (payment)")
+    inner class PaymentSubConceptBoundary {
+        // Rule A: payment domain model sub-concept 간 직접 의존 금지 (shared 예외)
+        // payment/purchase/settlement 는 서로 직접 참조 불가. 공유 타입은 shared/ 경유
+        @ParameterizedTest(name = "{0} must not depend on {1}")
+        @CsvSource(
+            "..payment.domain.model.payment..,..payment.domain.model.purchase..",
+            "..payment.domain.model.payment..,..payment.domain.model.settlement..",
+            "..payment.domain.model.purchase..,..payment.domain.model.payment..",
+            "..payment.domain.model.purchase..,..payment.domain.model.settlement..",
+            "..payment.domain.model.settlement..,..payment.domain.model.payment..",
+            "..payment.domain.model.settlement..,..payment.domain.model.purchase..",
+        )
+        fun `should_notDependOnEachOther_when_inDifferentSubConcepts_ofPaymentDomainModel`(
+            fromPackage: String,
+            toPackage: String,
+        ) {
+            noClasses()
+                .that()
+                .resideInAPackage(fromPackage)
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage(toPackage)
+                .allowEmptyShould(true)
+                .because("Payment sub-concepts must go through shared/ — direct cross-concept import is forbidden")
+                .check(classes)
+        }
+
+        // Rule B: payment domain.model.shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inPaymentSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..payment.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..payment.domain.model.payment..",
+                    "..payment.domain.model.purchase..",
+                    "..payment.domain.model.settlement..",
+                ).allowEmptyShould(true)
+                .because("payment shared/ is the bottom of dependency — must not depend on other sub-concepts")
+                .check(classes)
+        }
+    }
 }
