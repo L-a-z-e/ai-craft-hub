@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.domain.exception
+package com.aicrafthub.notification.domain.exception.shared
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.notification.domain.model.NotificationErrorCode
+import com.aicrafthub.notification.domain.model.shared.NotificationErrorCode
 import java.util.UUID
 
 /**

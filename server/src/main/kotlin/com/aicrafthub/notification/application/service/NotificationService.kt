@@ -1,17 +1,17 @@
 package com.aicrafthub.notification.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.notification.application.dto.NotificationResult
-import com.aicrafthub.notification.application.dto.SendNotificationCommand
+import com.aicrafthub.notification.application.dto.shared.NotificationResult
+import com.aicrafthub.notification.application.dto.shared.SendNotificationCommand
 import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseCase
 import com.aicrafthub.notification.application.port.inbound.MarkNotificationReadUseCase
 import com.aicrafthub.notification.application.port.inbound.SendNotificationUseCase
 import com.aicrafthub.notification.application.port.outbound.NotificationRepository
 import com.aicrafthub.notification.application.port.outbound.PushNotificationPort
 import com.aicrafthub.notification.application.port.outbound.SseEmitterPort
-import com.aicrafthub.notification.domain.exception.NotificationNotFoundException
+import com.aicrafthub.notification.domain.exception.shared.NotificationNotFoundException
 import com.aicrafthub.notification.domain.model.Notification
-import com.aicrafthub.notification.domain.model.NotificationErrorCode
+import com.aicrafthub.notification.domain.model.shared.NotificationErrorCode
 import com.aicrafthub.notification.domain.model.NotificationId
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page

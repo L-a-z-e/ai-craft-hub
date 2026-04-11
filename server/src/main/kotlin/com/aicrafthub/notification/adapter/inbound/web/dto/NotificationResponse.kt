@@ -1,6 +1,6 @@
 package com.aicrafthub.notification.adapter.inbound.web.dto
 
-import com.aicrafthub.notification.application.dto.NotificationResult
+import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import java.util.UUID

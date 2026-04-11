@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.application.dto
+package com.aicrafthub.notification.application.dto.shared
 
 import com.aicrafthub.notification.domain.model.NotificationType
 import java.util.UUID

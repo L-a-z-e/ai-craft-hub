@@ -1,6 +1,6 @@
 package com.aicrafthub.notification.application.port.outbound
 
-import com.aicrafthub.notification.application.dto.NotificationResult
+import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import java.util.UUID
 
 /**

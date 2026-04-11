@@ -5,7 +5,7 @@ import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.notification.application.port.inbound.VerifyEmailUseCase
 import com.aicrafthub.notification.application.port.outbound.EmailSenderPort
 import com.aicrafthub.notification.application.port.outbound.UserInfoPort
-import com.aicrafthub.notification.domain.model.NotificationErrorCode
+import com.aicrafthub.notification.domain.model.shared.NotificationErrorCode
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service

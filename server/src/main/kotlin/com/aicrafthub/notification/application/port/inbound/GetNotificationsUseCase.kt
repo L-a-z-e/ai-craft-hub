@@ -1,6 +1,6 @@
 package com.aicrafthub.notification.application.port.inbound
 
-import com.aicrafthub.notification.application.dto.NotificationResult
+import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import org.springframework.data.domain.Page
 import java.util.UUID
 

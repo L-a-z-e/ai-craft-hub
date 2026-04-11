@@ -1,6 +1,6 @@
 package com.aicrafthub.notification.adapter.outbound.sse
 
-import com.aicrafthub.notification.application.dto.NotificationResult
+import com.aicrafthub.notification.application.dto.shared.NotificationResult
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
