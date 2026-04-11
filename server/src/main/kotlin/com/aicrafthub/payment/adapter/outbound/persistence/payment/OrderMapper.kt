@@ -4,7 +4,7 @@ import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.payment.PaymentStatus
 import com.aicrafthub.payment.domain.model.payment.Transaction
-import com.aicrafthub.payment.domain.model.payment.TransactionId
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 import org.springframework.stereotype.Component
 import java.util.UUID
 

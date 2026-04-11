@@ -2,7 +2,7 @@ package com.aicrafthub.payment.application.port.outbound.payment
 
 import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.payment.Transaction
-import com.aicrafthub.payment.domain.model.payment.TransactionId
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 
 /**
  * 결제 주문(orders 테이블) 저장소. Adapter(JPA 등)가 구현한다.

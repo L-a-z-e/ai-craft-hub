@@ -2,6 +2,7 @@ package com.aicrafthub.payment.domain.model.payment
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import com.aicrafthub.payment.domain.model.shared.PgProvider
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 import java.time.Instant
 
 /**

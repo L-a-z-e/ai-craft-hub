@@ -4,7 +4,7 @@ import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.settlement.SettlementId
 import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
 import com.aicrafthub.payment.domain.model.settlement.SettlementStatus
-import com.aicrafthub.payment.domain.model.payment.TransactionId
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

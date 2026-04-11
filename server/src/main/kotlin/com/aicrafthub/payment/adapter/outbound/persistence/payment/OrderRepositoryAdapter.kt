@@ -3,7 +3,7 @@ package com.aicrafthub.payment.adapter.outbound.persistence.payment
 import com.aicrafthub.payment.application.port.outbound.payment.OrderRepository
 import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.payment.Transaction
-import com.aicrafthub.payment.domain.model.payment.TransactionId
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID
