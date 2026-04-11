@@ -1,8 +1,10 @@
 package com.aicrafthub.payment.adapter.inbound.web.payment.dto
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -15,6 +17,7 @@ data class CreatePaymentRequest(
     val skillId: UUID,
     @field:Schema(description = "결제 금액", example = "5000")
     @field:Positive
+    @field:DecimalMax(value = "9999999.9999", inclusive = true)
     val amount: BigDecimal,
 )
 
@@ -43,5 +46,6 @@ data class RefundRequest(
     @field:NotBlank
     val orderId: String,
     @field:Schema(description = "환불 사유", example = "스킬 품질 불만족")
+    @field:Size(max = 1000)
     val reason: String? = null,
 )

@@ -83,10 +83,18 @@ class ConfirmPaymentService(
                 amount = command.amount,
             )
 
-        // PG사 승인 실패 시 주문 실패 처리
+        // PG사 승인 실패 시 주문 실패 처리 (최선 노력 — DB 저장 실패해도 예외 유지)
         if (!pgResult.success) {
-            val failedTransaction = transaction.fail()
-            orderRepository.save(failedTransaction)
+            runCatching {
+                val failedTransaction = transaction.fail()
+                orderRepository.save(failedTransaction)
+            }.onFailure { e ->
+                log.warn(
+                    "action=fail_order_save_failed, orderId={}, error={}",
+                    command.orderId,
+                    e.message,
+                )
+            }
             throw PaymentConfirmationFailedException(
                 pgResult.failureMessage ?: "PG사 결제 승인 실패",
             )
@@ -119,6 +127,12 @@ class ConfirmPaymentService(
 
             // 정산 기록 생성
             val sellerId = skillInfoPort.getSkillAuthorId(confirmedTransaction.skillId)
+            if (sellerId == null) {
+                log.warn(
+                    "action=settlement_skipped, orderId={}, reason=seller_not_found",
+                    confirmedTransaction.id.value,
+                )
+            }
             if (sellerId != null) {
                 val settlement =
                     paymentDomainService.createSettlement(

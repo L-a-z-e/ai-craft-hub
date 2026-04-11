@@ -5,8 +5,11 @@ import com.aicrafthub.notification.application.port.inbound.emailverification.Ve
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -20,6 +23,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
  * 이메일 인증 API.
  */
 @Tag(name = "Email Verification", description = "이메일 인증 API")
+@Validated
 @RestController
 @RequestMapping("/api/v1/email")
 class EmailVerificationController(
@@ -40,7 +44,7 @@ class EmailVerificationController(
     @SwaggerApiResponse(responseCode = "200", description = "이메일 인증 성공")
     @GetMapping("/verify")
     fun verify(
-        @RequestParam token: String,
+        @RequestParam @NotBlank @Size(max = 64) token: String,
     ): ApiResponse<Map<String, String>> {
         verifyEmailUseCase.verify(token)
         return ApiResponse.success(mapOf("message" to "이메일 인증이 완료되었습니다."))
