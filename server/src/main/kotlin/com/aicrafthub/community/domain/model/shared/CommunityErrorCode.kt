@@ -16,4 +16,5 @@ enum class CommunityErrorCode(
     ONLY_SKILL_AUTHOR_CAN_ACCEPT("CO-0007", 403, "Only skill author can accept answers"),
     USER_NOT_FOUND("CO-0008", 404, "User not found"),
     SKILL_NOT_PUBLISHED("CO-0009", 404, "Skill is not published"),
+    ANSWER_NOT_ACCEPTED("CO-0010", 409, "Answer is not accepted yet"),
 }

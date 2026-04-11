@@ -39,6 +39,22 @@ class Discussion(
             updatedAt = Instant.now(),
         )
 
+    fun cancelAccept(): Discussion =
+        Discussion(
+            id = id,
+            internalId = internalId,
+            skillId = skillId,
+            authorId = authorId,
+            parentId = parentId,
+            depth = depth,
+            title = title,
+            content = content,
+            isAccepted = false,
+            deletedAt = deletedAt,
+            createdAt = createdAt,
+            updatedAt = Instant.now(),
+        )
+
     fun updateContent(newContent: String): Discussion =
         Discussion(
             id = id,

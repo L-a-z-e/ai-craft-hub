@@ -1,18 +1,25 @@
 package com.aicrafthub.community.application.service.discussion
 
+import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.community.application.port.outbound.CommunitySkillInfoPort
 import com.aicrafthub.community.application.port.outbound.CommunityUserInfoPort
 import com.aicrafthub.community.application.port.outbound.discussion.DiscussionRepository
 import com.aicrafthub.community.domain.model.discussion.Discussion
 import com.aicrafthub.community.domain.model.discussion.DiscussionId
+import com.aicrafthub.community.domain.model.shared.CommunityErrorCode
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.context.ApplicationEventPublisher
 import java.util.UUID
 
@@ -94,4 +101,85 @@ class DiscussionServiceTest {
             assertEquals(2, result.depth)
         }
     }
+
+    @Nested
+    @DisplayName("답변 채택 해제 (F44)")
+    inner class CancelAccept {
+        @Test
+        fun `should_cancelAccept_when_skillAuthorRequestsOnAcceptedReply`() {
+            val reply = makeAcceptedReply()
+            val savedSlot = slot<Discussion>()
+
+            every { discussionRepository.findById(reply.id) } returns reply
+            every { discussionRepository.save(capture(savedSlot)) } answers { savedSlot.captured }
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+
+            service.cancelAccept(reply.id.value, skillAuthorId)
+
+            assertFalse(savedSlot.captured.isAccepted)
+        }
+
+        @Test
+        fun `should_throw_when_notSkillAuthor`() {
+            val reply = makeAcceptedReply()
+            val otherId = UUID.randomUUID()
+
+            every { discussionRepository.findById(reply.id) } returns reply
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.cancelAccept(reply.id.value, otherId)
+                }
+            assertEquals(CommunityErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT.code, ex.errorCode.code)
+        }
+
+        @Test
+        fun `should_throw_when_answerNotAccepted`() {
+            val reply = Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "채택 안 된 답변")
+            assertFalse(reply.isAccepted)
+
+            every { discussionRepository.findById(reply.id) } returns reply
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.cancelAccept(reply.id.value, skillAuthorId)
+                }
+            assertEquals(CommunityErrorCode.ANSWER_NOT_ACCEPTED.code, ex.errorCode.code)
+        }
+
+        @Test
+        fun `should_throw_when_targetIsQuestion`() {
+            val question = Discussion.createQuestion(skillId, authorId, "질문", "내용")
+
+            every { discussionRepository.findById(question.id) } returns question
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.cancelAccept(question.id.value, skillAuthorId)
+                }
+            assertEquals(CommunityErrorCode.DISCUSSION_NOT_FOUND.code, ex.errorCode.code)
+        }
+
+        @Test
+        fun `should_allowReAccept_when_cancelAndAcceptAgain`() {
+            val reply = makeAcceptedReply()
+            val cancelledReply = reply.cancelAccept()
+
+            // 채택 해제 후 다시 채택
+            val reAcceptedSlot = slot<Discussion>()
+            every { discussionRepository.findById(cancelledReply.id) } returns cancelledReply
+            every { discussionRepository.save(capture(reAcceptedSlot)) } answers { reAcceptedSlot.captured }
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+
+            service.acceptAnswer(cancelledReply.id.value, skillAuthorId)
+
+            verify { discussionRepository.save(any()) }
+            assertTrue(reAcceptedSlot.captured.isAccepted)
+        }
+    }
+
+    private fun makeAcceptedReply(): Discussion =
+        Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "채택된 답변").acceptAnswer()
 }

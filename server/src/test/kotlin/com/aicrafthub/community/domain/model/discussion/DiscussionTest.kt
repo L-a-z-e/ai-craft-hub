@@ -66,4 +66,44 @@ class DiscussionTest {
             assertEquals(5, deeperReply.depth.toInt())
         }
     }
+
+    @Nested
+    @DisplayName("답변 채택 해제 (F44)")
+    inner class CancelAccept {
+        @Test
+        fun `should_setIsAcceptedFalse_when_cancelAccept`() {
+            val reply = Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "답변")
+            val accepted = reply.acceptAnswer()
+            assertTrue(accepted.isAccepted)
+
+            val cancelled = accepted.cancelAccept()
+            assertFalse(cancelled.isAccepted)
+        }
+
+        @Test
+        fun `should_preserveOtherFields_when_cancelAccept`() {
+            val parentId = DiscussionId.generate()
+            val reply = Discussion.createReply(skillId, authorId, parentId, 0, "답변 내용")
+            val accepted = reply.acceptAnswer()
+            val cancelled = accepted.cancelAccept()
+
+            assertEquals(accepted.id, cancelled.id)
+            assertEquals(accepted.skillId, cancelled.skillId)
+            assertEquals(accepted.authorId, cancelled.authorId)
+            assertEquals(accepted.parentId, cancelled.parentId)
+            assertEquals(accepted.content, cancelled.content)
+            assertEquals(accepted.depth, cancelled.depth)
+            assertFalse(cancelled.isAccepted)
+        }
+
+        @Test
+        fun `should_allowReAccept_when_cancelAndAcceptAgain`() {
+            val reply = Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "답변")
+            val accepted = reply.acceptAnswer()
+            val cancelled = accepted.cancelAccept()
+            val reAccepted = cancelled.acceptAnswer()
+
+            assertTrue(reAccepted.isAccepted)
+        }
+    }
 }

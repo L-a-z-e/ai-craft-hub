@@ -179,6 +179,30 @@ class DiscussionService(
         discussionRepository.save(accepted)
     }
 
+    override fun cancelAccept(
+        discussionId: UUID,
+        currentUserId: UUID,
+    ) {
+        val discussion =
+            discussionRepository.findById(DiscussionId(discussionId))
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
+
+        if (discussion.isQuestion) {
+            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
+        }
+        if (!discussion.isAccepted) {
+            throw BusinessException(CommunityErrorCode.ANSWER_NOT_ACCEPTED)
+        }
+
+        val skillAuthorId = skillInfoPort.getAuthorId(discussion.skillId)
+        if (skillAuthorId != currentUserId) {
+            throw BusinessException(CommunityErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT)
+        }
+
+        val cancelled = discussion.cancelAccept()
+        discussionRepository.save(cancelled)
+    }
+
     private fun publishEvent(discussion: Discussion) {
         val skillAuthorId = skillInfoPort.getAuthorId(discussion.skillId) ?: return
         val authorNickname = userInfoPort.getNickname(discussion.authorId) ?: "사용자"

@@ -127,4 +127,16 @@ class DiscussionController(
     ) {
         discussionUseCase.acceptAnswer(discussionId, currentUserId)
     }
+
+    @Operation(summary = "답변 채택 해제", description = "스킬 작성자가 채택된 답변을 해제한다.")
+    @SwaggerApiResponse(responseCode = "204", description = "채택 해제 성공")
+    @DeleteMapping("/{discussionId}/accept")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun cancelAccept(
+        @PathVariable skillId: UUID,
+        @PathVariable discussionId: UUID,
+        @AuthenticationPrincipal currentUserId: UUID,
+    ) {
+        discussionUseCase.cancelAccept(discussionId, currentUserId)
+    }
 }

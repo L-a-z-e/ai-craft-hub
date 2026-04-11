@@ -46,6 +46,11 @@ interface DiscussionUseCase {
         discussionId: UUID,
         currentUserId: UUID,
     )
+
+    fun cancelAccept(
+        discussionId: UUID,
+        currentUserId: UUID,
+    )
 }
 
 data class DiscussionListResult(
