@@ -1,8 +1,8 @@
 package com.aicrafthub.payment.application.dto.shared
 
+import com.aicrafthub.payment.domain.model.payment.Transaction
 import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
-import com.aicrafthub.payment.domain.model.payment.Transaction
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
