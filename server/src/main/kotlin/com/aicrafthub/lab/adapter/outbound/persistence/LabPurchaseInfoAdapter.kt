@@ -70,13 +70,6 @@ class LabPurchaseInfoAdapter(
                 watermarkHash,
             ).firstOrNull()
 
-    override fun countBySkillId(skillId: UUID): Long =
-        jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM purchases p JOIN skills s ON s.id = p.skill_id WHERE s.public_id = ?",
-            Long::class.java,
-            skillId,
-        ) ?: 0L
-
     override fun countBySkillIdInPeriod(
         skillId: UUID,
         startAt: Instant,

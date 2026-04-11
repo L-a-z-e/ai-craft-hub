@@ -55,15 +55,6 @@ class ExperimentImpressionRepositoryAdapter(
         return resolveVariantPublicId(variantInternalId)
     }
 
-    override fun countByVariantId(variantId: UUID): Long {
-        val variantInternalId = resolveVariantInternalId(variantId) ?: return 0L
-        return jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM experiment_impressions WHERE variant_id = ?",
-            Long::class.java,
-            variantInternalId,
-        ) ?: 0L
-    }
-
     override fun countByVariantIdInPeriod(
         variantId: UUID,
         startAt: Instant,

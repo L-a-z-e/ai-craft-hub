@@ -16,8 +16,6 @@ interface ExperimentImpressionRepository {
         userId: UUID,
     ): UUID?
 
-    fun countByVariantId(variantId: UUID): Long
-
     fun countByVariantIdInPeriod(
         variantId: UUID,
         startAt: Instant,

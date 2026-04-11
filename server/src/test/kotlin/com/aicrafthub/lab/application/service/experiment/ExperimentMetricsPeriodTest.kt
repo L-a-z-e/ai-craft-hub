@@ -1,5 +1,6 @@
 package com.aicrafthub.lab.application.service.experiment
 
+import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.lab.application.port.outbound.LabPurchaseInfoPort
 import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
 import com.aicrafthub.lab.application.port.outbound.experiment.ExperimentImpressionRepository
@@ -9,6 +10,7 @@ import com.aicrafthub.lab.domain.model.experiment.ExperimentId
 import com.aicrafthub.lab.domain.model.experiment.ExperimentStatus
 import com.aicrafthub.lab.domain.model.experiment.ExperimentVariant
 import com.aicrafthub.lab.domain.model.experiment.VariantId
+import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -48,6 +51,34 @@ class ExperimentMetricsPeriodTest {
                 purchaseInfoPort = purchaseInfoPort,
             )
         every { skillInfoPort.getSkillSummaries(any()) } returns emptyList()
+    }
+
+    @Nested
+    @DisplayName("RUNNING 실험 — startedAt null 방어 (F46 Minor-2)")
+    inner class StartedAtNullGuard {
+        @Test
+        fun `should_throw_when_running_experiment_has_null_startedAt`() {
+            // RUNNING 상태인데 startedAt이 null인 도메인 불일치 상황
+            val experiment =
+                Experiment(
+                    id = ExperimentId.generate(),
+                    creatorId = creatorId,
+                    name = "비정상 실험",
+                    description = null,
+                    status = ExperimentStatus.RUNNING,
+                    variants = listOf(variantA, variantB),
+                    startedAt = null, // 도메인 불일치: RUNNING인데 startedAt이 없음
+                    endedAt = null,
+                )
+            every { experimentRepository.findById(experiment.id) } returns experiment
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.getMetrics(experiment.id.value, creatorId)
+                }
+            // 메트릭 0 반환으로 은폐하지 않고 409 INVALID_EXPERIMENT_STATE를 던져야 한다
+            assertEquals(LabErrorCode.INVALID_EXPERIMENT_STATE.code, ex.errorCode.code)
+        }
     }
 
     @Nested

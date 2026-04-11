@@ -164,7 +164,10 @@ class ExperimentService(
 
         val variantA = experiment.variants.first { it.variantLabel == "A" }
         val variantB = experiment.variants.first { it.variantLabel == "B" }
-        val periodStart = experiment.startedAt ?: Instant.now()
+        // RUNNING/COMPLETED 상태에서 startedAt이 null이면 도메인 불일치 — 데이터 0 반환으로 은폐하지 않고 예외를 던진다
+        val periodStart =
+            experiment.startedAt
+                ?: throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
         val periodEnd = experiment.endedAt ?: Instant.now()
 
         return ExperimentMetricsResult(
