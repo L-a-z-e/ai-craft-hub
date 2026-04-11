@@ -38,6 +38,11 @@ interface HarnessUseCase {
         userId: UUID,
     ): HarnessResult
 
+    fun archive(
+        harnessId: UUID,
+        userId: UUID,
+    )
+
     fun delete(
         harnessId: UUID,
         userId: UUID,
