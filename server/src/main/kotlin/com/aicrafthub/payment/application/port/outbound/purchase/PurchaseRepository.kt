@@ -1,6 +1,6 @@
-package com.aicrafthub.payment.application.port.outbound
+package com.aicrafthub.payment.application.port.outbound.purchase
 
-import com.aicrafthub.payment.domain.model.Purchase
+import com.aicrafthub.payment.domain.model.purchase.Purchase
 import java.util.UUID
 
 /**

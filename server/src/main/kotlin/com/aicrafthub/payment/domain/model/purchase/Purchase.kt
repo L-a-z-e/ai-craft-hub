@@ -1,6 +1,7 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.purchase
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.payment.domain.model.TransactionId
 import java.time.Instant
 import java.util.UUID
 

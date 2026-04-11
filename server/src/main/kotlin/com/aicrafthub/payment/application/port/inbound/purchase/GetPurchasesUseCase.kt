@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.application.port.inbound
+package com.aicrafthub.payment.application.port.inbound.purchase
 
 import com.aicrafthub.payment.application.dto.shared.PurchaseResult
 import java.util.UUID

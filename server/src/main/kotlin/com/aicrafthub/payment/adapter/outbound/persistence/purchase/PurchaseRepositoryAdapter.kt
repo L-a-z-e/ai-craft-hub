@@ -1,8 +1,8 @@
-package com.aicrafthub.payment.adapter.outbound.persistence
+package com.aicrafthub.payment.adapter.outbound.persistence.purchase
 
-import com.aicrafthub.payment.application.port.outbound.PurchasePagedResult
-import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
-import com.aicrafthub.payment.domain.model.Purchase
+import com.aicrafthub.payment.application.port.outbound.purchase.PurchasePagedResult
+import com.aicrafthub.payment.application.port.outbound.purchase.PurchaseRepository
+import com.aicrafthub.payment.domain.model.purchase.Purchase
 import org.springframework.data.domain.PageRequest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository

@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.purchase
 
 import java.util.UUID
 

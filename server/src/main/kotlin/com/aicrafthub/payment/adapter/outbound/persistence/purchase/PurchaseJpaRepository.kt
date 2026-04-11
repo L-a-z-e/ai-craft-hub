@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.adapter.outbound.persistence
+package com.aicrafthub.payment.adapter.outbound.persistence.purchase
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.exception
+package com.aicrafthub.payment.domain.exception.purchase
 
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.payment.domain.model.shared.PaymentErrorCode

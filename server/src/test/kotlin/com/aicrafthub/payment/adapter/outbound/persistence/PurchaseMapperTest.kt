@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.adapter.outbound.persistence
 
-import com.aicrafthub.payment.domain.model.Purchase
-import com.aicrafthub.payment.domain.model.PurchaseId
+import com.aicrafthub.payment.domain.model.purchase.Purchase
+import com.aicrafthub.payment.domain.model.purchase.PurchaseId
 import com.aicrafthub.payment.domain.model.TransactionId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName

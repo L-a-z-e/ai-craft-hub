@@ -8,7 +8,7 @@ import com.aicrafthub.payment.application.port.inbound.RefundUseCase
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
 import com.aicrafthub.payment.application.port.outbound.PaymentOrderRepository
-import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
+import com.aicrafthub.payment.application.port.outbound.purchase.PurchaseRepository
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.RefundNotAllowedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException

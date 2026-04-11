@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.adapter.outbound.persistence
+package com.aicrafthub.payment.adapter.outbound.persistence.purchase
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

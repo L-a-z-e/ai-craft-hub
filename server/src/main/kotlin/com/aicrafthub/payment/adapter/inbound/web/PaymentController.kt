@@ -13,7 +13,7 @@ import com.aicrafthub.payment.application.dto.shared.CreatePaymentCommand
 import com.aicrafthub.payment.application.dto.shared.RefundCommand
 import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
 import com.aicrafthub.payment.application.port.inbound.CreatePaymentUseCase
-import com.aicrafthub.payment.application.port.inbound.GetPurchasesUseCase
+import com.aicrafthub.payment.application.port.inbound.purchase.GetPurchasesUseCase
 import com.aicrafthub.payment.application.port.inbound.RefundUseCase
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import io.swagger.v3.oas.annotations.Operation

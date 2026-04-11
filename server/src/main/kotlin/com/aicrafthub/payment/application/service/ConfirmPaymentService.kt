@@ -9,7 +9,7 @@ import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
 import com.aicrafthub.payment.application.port.outbound.PaymentOrderRepository
-import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
+import com.aicrafthub.payment.application.port.outbound.purchase.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SettlementRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import com.aicrafthub.payment.domain.exception.PaymentAlreadyConfirmedException
@@ -18,7 +18,7 @@ import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
 import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.PaymentRecord
-import com.aicrafthub.payment.domain.model.Purchase
+import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.service.PaymentDomainService
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher

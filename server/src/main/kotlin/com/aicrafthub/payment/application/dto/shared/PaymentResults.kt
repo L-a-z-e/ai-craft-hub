@@ -1,6 +1,6 @@
 package com.aicrafthub.payment.application.dto.shared
 
-import com.aicrafthub.payment.domain.model.Purchase
+import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.model.SettlementRecord
 import com.aicrafthub.payment.domain.model.Transaction
 import java.math.BigDecimal
