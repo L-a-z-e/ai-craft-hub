@@ -741,4 +741,46 @@ class ArchitectureTest {
                 .check(classes)
         }
     }
+
+    @Nested
+    @DisplayName("Sub-concept boundary rules (lab)")
+    inner class LabSubConceptBoundary {
+        // Rule A: lab domain model sub-concept 간 직접 의존 금지 (shared 예외)
+        // harness ↔ experiment 2쌍 (composition/watermark는 domain.model 0개 → 대상 아님)
+        @ParameterizedTest(name = "{0} must not depend on {1}")
+        @CsvSource(
+            "..lab.domain.model.harness..,..lab.domain.model.experiment..",
+            "..lab.domain.model.experiment..,..lab.domain.model.harness..",
+        )
+        fun `should_notDependOnEachOther_when_inDifferentSubConcepts_ofLabDomainModel`(
+            fromPackage: String,
+            toPackage: String,
+        ) {
+            noClasses()
+                .that()
+                .resideInAPackage(fromPackage)
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage(toPackage)
+                .allowEmptyShould(true)
+                .because("Lab sub-concepts must go through shared/ — direct cross-concept import is forbidden")
+                .check(classes)
+        }
+
+        // Rule B: lab domain.model.shared 는 같은 모듈의 다른 sub-concept 참조 금지 (의존 방향 역전 방지)
+        @Test
+        fun `should_notDependOnOtherSubConcepts_when_inLabSharedSubdirectory`() {
+            noClasses()
+                .that()
+                .resideInAPackage("..lab.domain.model.shared..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(
+                    "..lab.domain.model.harness..",
+                    "..lab.domain.model.experiment..",
+                ).allowEmptyShould(true)
+                .because("lab shared/ is the bottom of dependency — must not depend on other sub-concepts")
+                .check(classes)
+        }
+    }
 }
