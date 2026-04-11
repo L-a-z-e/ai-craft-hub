@@ -21,9 +21,6 @@ interface DiscussionRepository {
 
     fun countQuestionsBySkillId(skillId: UUID): Long
 
-    /** 특정 질문의 답변 목록 (depth 1, 단일 레벨) */
-    fun findRepliesByParentId(parentId: DiscussionId): List<Discussion>
-
     /**
      * 특정 질문 하위의 전체 대댓글 트리를 WITH RECURSIVE CTE로 한 번에 조회.
      * - depth 상한 5: 시각적 한계 및 무한 재귀 성능 위험 회피

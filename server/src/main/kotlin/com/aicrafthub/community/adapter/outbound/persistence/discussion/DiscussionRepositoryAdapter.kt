@@ -85,37 +85,6 @@ class DiscussionRepositoryAdapter(
         ) ?: 0L
     }
 
-    override fun findRepliesByParentId(parentId: DiscussionId): List<Discussion> {
-        val entity = jpaRepository.findByPublicId(parentId.value) ?: return emptyList()
-        return jdbcTemplate.query(
-            """
-            SELECT d.*, u.public_id AS author_public_id, s.public_id AS skill_public_id
-            FROM discussions d
-            JOIN users u ON u.id = d.author_id
-            JOIN skills s ON s.id = d.skill_id
-            WHERE d.parent_id = ? AND d.deleted_at IS NULL
-            ORDER BY d.created_at ASC
-            """.trimIndent(),
-            { rs, _ ->
-                Discussion(
-                    id = DiscussionId(rs.getObject("public_id", UUID::class.java)),
-                    internalId = rs.getLong("id"),
-                    skillId = rs.getObject("skill_public_id", UUID::class.java),
-                    authorId = rs.getObject("author_public_id", UUID::class.java),
-                    parentId = parentId,
-                    depth = rs.getShort("depth"),
-                    title = rs.getString("title"),
-                    content = rs.getString("content"),
-                    isAccepted = rs.getBoolean("is_accepted"),
-                    deletedAt = rs.getTimestamp("deleted_at")?.toInstant(),
-                    createdAt = rs.getTimestamp("created_at").toInstant(),
-                    updatedAt = rs.getTimestamp("updated_at").toInstant(),
-                )
-            },
-            entity.id,
-        )
-    }
-
     override fun findRepliesTreeByQuestionId(questionId: DiscussionId): List<Discussion> {
         val questionEntity = jpaRepository.findByPublicId(questionId.value) ?: return emptyList()
         return jdbcTemplate.query(
