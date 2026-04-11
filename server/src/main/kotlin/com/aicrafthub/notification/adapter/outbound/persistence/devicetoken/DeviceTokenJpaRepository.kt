@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.devicetoken
 
 import org.springframework.data.jpa.repository.JpaRepository
 

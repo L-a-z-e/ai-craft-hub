@@ -1,8 +1,8 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.devicetoken
 
-import com.aicrafthub.notification.domain.model.DevicePlatform
-import com.aicrafthub.notification.domain.model.DeviceToken
-import com.aicrafthub.notification.domain.model.DeviceTokenId
+import com.aicrafthub.notification.domain.model.devicetoken.DevicePlatform
+import com.aicrafthub.notification.domain.model.devicetoken.DeviceToken
+import com.aicrafthub.notification.domain.model.devicetoken.DeviceTokenId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

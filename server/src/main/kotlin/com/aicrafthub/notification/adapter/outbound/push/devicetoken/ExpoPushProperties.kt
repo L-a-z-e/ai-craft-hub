@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.outbound.push
+package com.aicrafthub.notification.adapter.outbound.push.devicetoken
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 

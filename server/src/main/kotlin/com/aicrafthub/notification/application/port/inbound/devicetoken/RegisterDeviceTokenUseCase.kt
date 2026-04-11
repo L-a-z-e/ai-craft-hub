@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.application.port.inbound
+package com.aicrafthub.notification.application.port.inbound.devicetoken
 
-import com.aicrafthub.notification.domain.model.DevicePlatform
-import com.aicrafthub.notification.domain.model.DeviceToken
+import com.aicrafthub.notification.domain.model.devicetoken.DevicePlatform
+import com.aicrafthub.notification.domain.model.devicetoken.DeviceToken
 import java.util.UUID
 
 /**

@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.devicetoken
 
-import com.aicrafthub.notification.application.port.outbound.DeviceTokenRepository
-import com.aicrafthub.notification.domain.model.DeviceToken
+import com.aicrafthub.notification.application.port.outbound.devicetoken.DeviceTokenRepository
+import com.aicrafthub.notification.domain.model.devicetoken.DeviceToken
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

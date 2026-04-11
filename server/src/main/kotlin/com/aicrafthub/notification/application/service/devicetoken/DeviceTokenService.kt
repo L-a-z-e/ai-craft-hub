@@ -1,10 +1,10 @@
-package com.aicrafthub.notification.application.service
+package com.aicrafthub.notification.application.service.devicetoken
 
-import com.aicrafthub.notification.application.port.inbound.RegisterDeviceTokenUseCase
-import com.aicrafthub.notification.application.port.inbound.UnregisterDeviceTokenUseCase
-import com.aicrafthub.notification.application.port.outbound.DeviceTokenRepository
-import com.aicrafthub.notification.domain.model.DevicePlatform
-import com.aicrafthub.notification.domain.model.DeviceToken
+import com.aicrafthub.notification.application.port.inbound.devicetoken.RegisterDeviceTokenUseCase
+import com.aicrafthub.notification.application.port.inbound.devicetoken.UnregisterDeviceTokenUseCase
+import com.aicrafthub.notification.application.port.outbound.devicetoken.DeviceTokenRepository
+import com.aicrafthub.notification.domain.model.devicetoken.DevicePlatform
+import com.aicrafthub.notification.domain.model.devicetoken.DeviceToken
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

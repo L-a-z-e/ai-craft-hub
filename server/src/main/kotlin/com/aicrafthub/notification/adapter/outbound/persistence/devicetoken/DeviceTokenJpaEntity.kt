@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.adapter.outbound.persistence
+package com.aicrafthub.notification.adapter.outbound.persistence.devicetoken
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

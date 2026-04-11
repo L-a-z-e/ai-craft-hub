@@ -1,6 +1,6 @@
-package com.aicrafthub.notification.adapter.config
+package com.aicrafthub.notification.adapter.config.devicetoken
 
-import com.aicrafthub.notification.adapter.outbound.push.ExpoPushProperties
+import com.aicrafthub.notification.adapter.outbound.push.devicetoken.ExpoPushProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

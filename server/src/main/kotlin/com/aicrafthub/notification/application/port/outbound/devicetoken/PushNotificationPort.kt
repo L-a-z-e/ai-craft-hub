@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.application.port.outbound
+package com.aicrafthub.notification.application.port.outbound.devicetoken
 
 import java.util.UUID
 

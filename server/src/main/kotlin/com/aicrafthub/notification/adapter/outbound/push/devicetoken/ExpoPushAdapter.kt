@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.adapter.outbound.push
+package com.aicrafthub.notification.adapter.outbound.push.devicetoken
 
-import com.aicrafthub.notification.application.port.outbound.DeviceTokenRepository
-import com.aicrafthub.notification.application.port.outbound.PushNotificationPort
+import com.aicrafthub.notification.application.port.outbound.devicetoken.DeviceTokenRepository
+import com.aicrafthub.notification.application.port.outbound.devicetoken.PushNotificationPort
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component

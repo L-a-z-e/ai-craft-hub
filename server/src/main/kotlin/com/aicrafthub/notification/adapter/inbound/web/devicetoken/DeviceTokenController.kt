@@ -1,13 +1,13 @@
-package com.aicrafthub.notification.adapter.inbound.web
+package com.aicrafthub.notification.adapter.inbound.web.devicetoken
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.notification.adapter.inbound.web.dto.DeviceTokenResponse
-import com.aicrafthub.notification.adapter.inbound.web.dto.RegisterDeviceTokenRequest
-import com.aicrafthub.notification.application.port.inbound.RegisterDeviceTokenUseCase
-import com.aicrafthub.notification.application.port.inbound.UnregisterDeviceTokenUseCase
-import com.aicrafthub.notification.domain.model.DevicePlatform
+import com.aicrafthub.notification.adapter.inbound.web.devicetoken.dto.DeviceTokenResponse
+import com.aicrafthub.notification.adapter.inbound.web.devicetoken.dto.RegisterDeviceTokenRequest
+import com.aicrafthub.notification.application.port.inbound.devicetoken.RegisterDeviceTokenUseCase
+import com.aicrafthub.notification.application.port.inbound.devicetoken.UnregisterDeviceTokenUseCase
+import com.aicrafthub.notification.domain.model.devicetoken.DevicePlatform
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

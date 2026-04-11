@@ -7,7 +7,7 @@ import com.aicrafthub.notification.application.port.inbound.GetNotificationsUseC
 import com.aicrafthub.notification.application.port.inbound.MarkNotificationReadUseCase
 import com.aicrafthub.notification.application.port.inbound.SendNotificationUseCase
 import com.aicrafthub.notification.application.port.outbound.NotificationRepository
-import com.aicrafthub.notification.application.port.outbound.PushNotificationPort
+import com.aicrafthub.notification.application.port.outbound.devicetoken.PushNotificationPort
 import com.aicrafthub.notification.application.port.outbound.SseEmitterPort
 import com.aicrafthub.notification.domain.exception.shared.NotificationNotFoundException
 import com.aicrafthub.notification.domain.model.Notification

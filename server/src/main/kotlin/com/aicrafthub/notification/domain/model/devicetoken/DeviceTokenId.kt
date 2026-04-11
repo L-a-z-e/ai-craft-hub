@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.domain.model
+package com.aicrafthub.notification.domain.model.devicetoken
 
 /**
  * 디바이스 토큰 식별자. DB 내부 BIGSERIAL PK 기반.

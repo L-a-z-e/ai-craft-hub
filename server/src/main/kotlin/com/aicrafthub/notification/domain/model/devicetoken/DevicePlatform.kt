@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.domain.model
+package com.aicrafthub.notification.domain.model.devicetoken
 
 /**
  * 디바이스 플랫폼.
