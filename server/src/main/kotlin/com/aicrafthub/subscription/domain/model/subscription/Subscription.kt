@@ -64,11 +64,6 @@ class Subscription(
             status = SubscriptionStatus.EXPIRED,
         )
 
-    fun markPastDue(): Subscription =
-        copy(
-            status = SubscriptionStatus.PAST_DUE,
-        )
-
     /**
      * 결제 실패 후 재시도를 예약한다.
      * Exponential backoff: 1회 실패 → +4h, 2회 → +12h, 3회 → +24h.

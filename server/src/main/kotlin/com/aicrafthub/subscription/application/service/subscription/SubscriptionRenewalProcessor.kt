@@ -2,6 +2,7 @@ package com.aicrafthub.subscription.application.service.subscription
 
 import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.common.domain.event.SubscriptionExpiredEvent
+import com.aicrafthub.subscription.application.port.outbound.subscription.BillingChargeResult
 import com.aicrafthub.subscription.application.port.outbound.subscription.BillingPort
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionPaymentLogRepository
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionRepository
@@ -68,7 +69,7 @@ class SubscriptionRenewalProcessor(
             )
             log.info("action=renewSuccess, subscriptionId={}", subscription.id.value)
         } else {
-            handleFailure(subscription, orderId, now)
+            handleFailure(subscription, orderId, now, result)
         }
     }
 
@@ -96,13 +97,14 @@ class SubscriptionRenewalProcessor(
         subscription: Subscription,
         orderId: String,
         now: Instant,
+        result: BillingChargeResult,
     ) {
         paymentLogRepository.save(
             SubscriptionPaymentLog.failure(
                 subscriptionId = subscription.id,
                 pgOrderId = orderId,
                 amount = SubscriptionPlan.MONTHLY_PRICE,
-                reason = "결제 실패",
+                reason = result.failureMessage ?: "결제 실패",
             ),
         )
 
