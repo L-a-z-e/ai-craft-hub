@@ -12,6 +12,7 @@ import org.opensearch.client.opensearch.OpenSearchClient
 import org.opensearch.client.opensearch._types.FieldValue
 import org.opensearch.client.opensearch._types.SortOrder
 import org.opensearch.client.opensearch._types.query_dsl.BoolQuery
+import org.opensearch.client.opensearch._types.query_dsl.FunctionBoostMode
 import org.opensearch.client.opensearch._types.query_dsl.FunctionScoreMode
 import org.opensearch.client.opensearch._types.query_dsl.FunctionScoreQuery
 import org.opensearch.client.opensearch._types.query_dsl.MatchQuery
@@ -120,7 +121,7 @@ class OpenSearchAdapter(
                     .Builder()
                     .query(Query.Builder().bool(boolQuery).build())
                     .scoreMode(FunctionScoreMode.Sum)
-                    .boostMode(org.opensearch.client.opensearch._types.query_dsl.FunctionBoostMode.Multiply)
+                    .boostMode(FunctionBoostMode.Multiply)
                     .build()
             searchRequestBuilder.query(
                 Query.Builder().functionScore(fsQuery).build(),
