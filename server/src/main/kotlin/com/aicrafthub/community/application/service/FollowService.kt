@@ -2,14 +2,14 @@ package com.aicrafthub.community.application.service
 
 import com.aicrafthub.common.domain.event.UserFollowedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.community.application.dto.FollowStatusResult
-import com.aicrafthub.community.application.dto.FollowUserResult
+import com.aicrafthub.community.application.dto.shared.FollowStatusResult
+import com.aicrafthub.community.application.dto.shared.FollowUserResult
 import com.aicrafthub.community.application.port.inbound.FollowPageResult
 import com.aicrafthub.community.application.port.inbound.FollowUseCase
 import com.aicrafthub.community.application.port.outbound.CommunityUserInfoPort
 import com.aicrafthub.community.application.port.outbound.FollowRepository
-import com.aicrafthub.community.domain.model.CommunityErrorCode
 import com.aicrafthub.community.domain.model.Follow
+import com.aicrafthub.community.domain.model.shared.CommunityErrorCode
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

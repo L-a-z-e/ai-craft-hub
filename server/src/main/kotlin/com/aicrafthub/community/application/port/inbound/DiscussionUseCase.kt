@@ -1,7 +1,7 @@
 package com.aicrafthub.community.application.port.inbound
 
-import com.aicrafthub.community.application.dto.DiscussionDetailResult
-import com.aicrafthub.community.application.dto.DiscussionSummaryResult
+import com.aicrafthub.community.application.dto.shared.DiscussionDetailResult
+import com.aicrafthub.community.application.dto.shared.DiscussionSummaryResult
 import java.util.UUID
 
 /** 디스커션 Input Port */

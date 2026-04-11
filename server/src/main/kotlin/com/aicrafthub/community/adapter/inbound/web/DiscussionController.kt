@@ -5,8 +5,8 @@ import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
 import com.aicrafthub.community.adapter.inbound.web.dto.CreateDiscussionRequest
 import com.aicrafthub.community.adapter.inbound.web.dto.CreateReplyRequest
 import com.aicrafthub.community.adapter.inbound.web.dto.UpdateDiscussionRequest
-import com.aicrafthub.community.application.dto.DiscussionDetailResult
-import com.aicrafthub.community.application.dto.DiscussionSummaryResult
+import com.aicrafthub.community.application.dto.shared.DiscussionDetailResult
+import com.aicrafthub.community.application.dto.shared.DiscussionSummaryResult
 import com.aicrafthub.community.application.port.inbound.DiscussionUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter

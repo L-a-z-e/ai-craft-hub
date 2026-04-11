@@ -1,4 +1,4 @@
-package com.aicrafthub.community.application.dto
+package com.aicrafthub.community.application.dto.shared
 
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant

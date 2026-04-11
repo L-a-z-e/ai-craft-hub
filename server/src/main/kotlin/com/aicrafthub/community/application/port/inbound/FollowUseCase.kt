@@ -1,7 +1,7 @@
 package com.aicrafthub.community.application.port.inbound
 
-import com.aicrafthub.community.application.dto.FollowStatusResult
-import com.aicrafthub.community.application.dto.FollowUserResult
+import com.aicrafthub.community.application.dto.shared.FollowStatusResult
+import com.aicrafthub.community.application.dto.shared.FollowUserResult
 import java.util.UUID
 
 /** 팔로우 관련 Input Port */

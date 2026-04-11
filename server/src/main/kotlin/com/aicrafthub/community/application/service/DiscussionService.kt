@@ -2,16 +2,16 @@ package com.aicrafthub.community.application.service
 
 import com.aicrafthub.common.domain.event.DiscussionCreatedEvent
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.community.application.dto.DiscussionDetailResult
-import com.aicrafthub.community.application.dto.DiscussionSummaryResult
+import com.aicrafthub.community.application.dto.shared.DiscussionDetailResult
+import com.aicrafthub.community.application.dto.shared.DiscussionSummaryResult
 import com.aicrafthub.community.application.port.inbound.DiscussionListResult
 import com.aicrafthub.community.application.port.inbound.DiscussionUseCase
 import com.aicrafthub.community.application.port.outbound.CommunitySkillInfoPort
 import com.aicrafthub.community.application.port.outbound.CommunityUserInfoPort
 import com.aicrafthub.community.application.port.outbound.DiscussionRepository
-import com.aicrafthub.community.domain.model.CommunityErrorCode
 import com.aicrafthub.community.domain.model.Discussion
 import com.aicrafthub.community.domain.model.DiscussionId
+import com.aicrafthub.community.domain.model.shared.CommunityErrorCode
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

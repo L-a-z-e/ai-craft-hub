@@ -1,4 +1,4 @@
-package com.aicrafthub.community.application.dto
+package com.aicrafthub.community.application.dto.shared
 
 import com.aicrafthub.community.domain.model.Discussion
 import io.swagger.v3.oas.annotations.media.Schema

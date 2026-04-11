@@ -1,6 +1,6 @@
 package com.aicrafthub.community.application.port.inbound
 
-import com.aicrafthub.community.application.dto.FeedSkillResult
+import com.aicrafthub.community.application.dto.shared.FeedSkillResult
 import java.util.UUID
 
 /** 팔로우 피드 Input Port */

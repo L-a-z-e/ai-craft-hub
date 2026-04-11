@@ -1,6 +1,6 @@
 package com.aicrafthub.community.application.service
 
-import com.aicrafthub.community.application.dto.FeedSkillResult
+import com.aicrafthub.community.application.dto.shared.FeedSkillResult
 import com.aicrafthub.community.application.port.inbound.FeedPageResult
 import com.aicrafthub.community.application.port.inbound.GetFollowFeedUseCase
 import com.aicrafthub.community.application.port.outbound.CommunitySkillInfoPort
