@@ -137,8 +137,16 @@ class DiscussionRepositoryAdapter(
     }
 
     private fun toDomain(entity: DiscussionJpaEntity): Discussion {
-        val skillPublicId = resolveSkillPublicId(entity.skillId) ?: UUID.randomUUID()
-        val authorPublicId = resolveUserPublicId(entity.authorId) ?: UUID.randomUUID()
+        val skillPublicId =
+            resolveSkillPublicId(entity.skillId)
+                ?: throw IllegalStateException(
+                    "Discussion ${entity.publicId}의 skill을 찾을 수 없음: internalId=${entity.skillId}",
+                )
+        val authorPublicId =
+            resolveUserPublicId(entity.authorId)
+                ?: throw IllegalStateException(
+                    "Discussion ${entity.publicId}의 author를 찾을 수 없음: internalId=${entity.authorId}",
+                )
         val parentDiscussionId = entity.parentId?.let { resolveDiscussionPublicId(it) }
         return Discussion(
             id = DiscussionId(entity.publicId),
