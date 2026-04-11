@@ -28,7 +28,7 @@ class SkillInfoAdapter(
                 """
                 SELECT u.public_id FROM skills s
                 JOIN users u ON u.id = s.author_id
-                WHERE s.public_id = ?
+                WHERE s.public_id = ? AND s.status = 'PUBLISHED'
                 """.trimIndent(),
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 skillId,
@@ -37,7 +37,7 @@ class SkillInfoAdapter(
     override fun getSkillTitle(skillId: UUID): String? =
         jdbcTemplate
             .query(
-                "SELECT title FROM skills WHERE public_id = ?",
+                "SELECT title FROM skills WHERE public_id = ? AND status = 'PUBLISHED'",
                 { rs, _ -> rs.getString("title") },
                 skillId,
             ).firstOrNull()

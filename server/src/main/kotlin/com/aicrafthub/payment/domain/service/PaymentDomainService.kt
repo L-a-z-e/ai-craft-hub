@@ -1,9 +1,9 @@
 package com.aicrafthub.payment.domain.service
 
-import com.aicrafthub.payment.domain.model.Money
-import com.aicrafthub.payment.domain.model.SettlementRecord
-import com.aicrafthub.payment.domain.model.Transaction
-import com.aicrafthub.payment.domain.model.TransactionId
+import com.aicrafthub.payment.domain.model.payment.Transaction
+import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
+import com.aicrafthub.payment.domain.model.shared.Money
+import com.aicrafthub.payment.domain.model.shared.TransactionId
 import java.util.UUID
 
 /**
