@@ -1,9 +1,9 @@
-package com.aicrafthub.lab.adapter.outbound.external
+package com.aicrafthub.lab.adapter.outbound.external.composition
 
-import com.aicrafthub.lab.application.port.outbound.AICompositionPort
-import com.aicrafthub.lab.application.port.outbound.CompatibilityPair
-import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisRequest
-import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
+import com.aicrafthub.lab.application.port.outbound.composition.AICompositionPort
+import com.aicrafthub.lab.application.port.outbound.composition.CompatibilityPair
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionAnalysisRequest
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionAnalysisResult
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value

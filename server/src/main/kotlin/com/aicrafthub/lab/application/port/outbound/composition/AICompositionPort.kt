@@ -1,4 +1,4 @@
-package com.aicrafthub.lab.application.port.outbound
+package com.aicrafthub.lab.application.port.outbound.composition
 
 /** AI 스킬 조합 분석 External Port */
 interface AICompositionPort {

@@ -1,12 +1,12 @@
-package com.aicrafthub.lab.application.service
+package com.aicrafthub.lab.application.service.composition
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.lab.application.port.inbound.CompositionAnalysisUseCase
-import com.aicrafthub.lab.application.port.outbound.AICompositionPort
-import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisRequest
-import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
-import com.aicrafthub.lab.application.port.outbound.CompositionSkillInput
+import com.aicrafthub.lab.application.port.inbound.composition.CompositionAnalysisUseCase
 import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
+import com.aicrafthub.lab.application.port.outbound.composition.AICompositionPort
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionAnalysisRequest
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionAnalysisResult
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionSkillInput
 import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

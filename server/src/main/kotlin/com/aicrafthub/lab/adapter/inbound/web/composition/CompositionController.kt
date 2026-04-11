@@ -1,9 +1,9 @@
-package com.aicrafthub.lab.adapter.inbound.web
+package com.aicrafthub.lab.adapter.inbound.web.composition
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.lab.adapter.inbound.web.shared.dto.AnalyzeCompositionRequest
-import com.aicrafthub.lab.application.port.inbound.CompositionAnalysisUseCase
-import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
+import com.aicrafthub.lab.application.port.inbound.composition.CompositionAnalysisUseCase
+import com.aicrafthub.lab.application.port.outbound.composition.CompositionAnalysisResult
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
