@@ -1,7 +1,7 @@
 package com.aicrafthub.lab.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.lab.adapter.inbound.web.dto.AnalyzeCompositionRequest
+import com.aicrafthub.lab.adapter.inbound.web.shared.dto.AnalyzeCompositionRequest
 import com.aicrafthub.lab.application.port.inbound.CompositionAnalysisUseCase
 import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
 import io.swagger.v3.oas.annotations.Operation

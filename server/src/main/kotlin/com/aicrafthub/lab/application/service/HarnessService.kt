@@ -12,7 +12,7 @@ import com.aicrafthub.lab.domain.model.Harness
 import com.aicrafthub.lab.domain.model.HarnessId
 import com.aicrafthub.lab.domain.model.HarnessSkillBinding
 import com.aicrafthub.lab.domain.model.HarnessStatus
-import com.aicrafthub.lab.domain.model.LabErrorCode
+import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

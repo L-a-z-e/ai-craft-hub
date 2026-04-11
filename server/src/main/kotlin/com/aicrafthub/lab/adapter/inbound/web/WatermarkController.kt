@@ -1,8 +1,8 @@
 package com.aicrafthub.lab.adapter.inbound.web
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.lab.adapter.inbound.web.dto.ApplyWatermarkRequest
-import com.aicrafthub.lab.adapter.inbound.web.dto.VerifyWatermarkRequest
+import com.aicrafthub.lab.adapter.inbound.web.shared.dto.ApplyWatermarkRequest
+import com.aicrafthub.lab.adapter.inbound.web.shared.dto.VerifyWatermarkRequest
 import com.aicrafthub.lab.application.dto.WatermarkVerifyResult
 import com.aicrafthub.lab.application.dto.WatermarkedContentResult
 import com.aicrafthub.lab.application.port.inbound.WatermarkUseCase

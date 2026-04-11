@@ -7,7 +7,7 @@ import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisRequest
 import com.aicrafthub.lab.application.port.outbound.CompositionAnalysisResult
 import com.aicrafthub.lab.application.port.outbound.CompositionSkillInput
 import com.aicrafthub.lab.application.port.outbound.LabSkillInfoPort
-import com.aicrafthub.lab.domain.model.LabErrorCode
+import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

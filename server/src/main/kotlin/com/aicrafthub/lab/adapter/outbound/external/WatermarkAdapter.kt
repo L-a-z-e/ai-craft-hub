@@ -6,7 +6,7 @@ import com.aicrafthub.lab.application.port.outbound.WatermarkExtractResult
 import com.aicrafthub.lab.application.port.outbound.WatermarkInsertRequest
 import com.aicrafthub.lab.application.port.outbound.WatermarkInsertResult
 import com.aicrafthub.lab.application.port.outbound.WatermarkPort
-import com.aicrafthub.lab.domain.model.LabErrorCode
+import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value

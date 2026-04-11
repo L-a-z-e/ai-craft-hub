@@ -16,8 +16,8 @@ import com.aicrafthub.lab.domain.model.Experiment
 import com.aicrafthub.lab.domain.model.ExperimentId
 import com.aicrafthub.lab.domain.model.ExperimentStatus
 import com.aicrafthub.lab.domain.model.ExperimentVariant
-import com.aicrafthub.lab.domain.model.LabErrorCode
 import com.aicrafthub.lab.domain.model.VariantId
+import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
