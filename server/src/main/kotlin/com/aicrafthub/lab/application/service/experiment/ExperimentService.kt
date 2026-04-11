@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
-import kotlin.math.abs
 
 @Service
 @Transactional
@@ -199,7 +198,8 @@ class ExperimentService(
         }
 
         // 결정적 배정: hash(experimentId + userId) % 100
-        val hashValue = abs("$experimentId-$userId".hashCode()) % 100
+        // Math.floorMod 또는 Int.mod()를 사용해 Int.MIN_VALUE.absoluteValue 버그를 회피한다
+        val hashValue = "$experimentId-$userId".hashCode().mod(100)
         val variantA = experiment.variants.first { it.variantLabel == "A" }
         val assigned =
             if (hashValue <
