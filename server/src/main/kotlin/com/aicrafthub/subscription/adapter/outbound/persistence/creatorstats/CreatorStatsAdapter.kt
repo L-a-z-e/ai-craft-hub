@@ -11,7 +11,11 @@ import java.util.UUID
 
 /**
  * 창작자 통계 Adapter (Anti-Corruption Layer).
- * skill_usage_logs, transactions, settlements, skills 테이블을 직접 조회한다.
+ * skill_usage_logs, orders, settlements, skills 테이블을 직접 조회한다.
+ *
+ * V35: settlements.seller_id, skills.author_id, skill_usage_logs.user_id → BIGINT 전환
+ * V40: transactions → orders 리네임
+ * → UUID(public_id) 파라미터를 내부 BIGINT id로 변환 후 쿼리 바인딩
  */
 @Component
 class CreatorStatsAdapter(
@@ -21,6 +25,15 @@ class CreatorStatsAdapter(
         userId: UUID,
         currentDays: Int,
     ): DashboardSummary {
+        val internalId =
+            resolveUserInternalId(userId) ?: return DashboardSummary(
+                totalRevenue = BigDecimal.ZERO,
+                totalSales = 0L,
+                totalDownloads = 0L,
+                revenueChangePercent = 0.0,
+                salesChangePercent = 0.0,
+            )
+
         // 현재 기간 수익
         val currentRevenue =
             jdbcTemplate.queryForObject(
@@ -29,7 +42,7 @@ class CreatorStatsAdapter(
                 WHERE seller_id = ? AND created_at >= NOW() - MAKE_INTERVAL(days => ?)
                 """.trimIndent(),
                 BigDecimal::class.java,
-                userId,
+                internalId,
                 currentDays,
             ) ?: BigDecimal.ZERO
 
@@ -42,7 +55,7 @@ class CreatorStatsAdapter(
                 AND created_at < NOW() - MAKE_INTERVAL(days => ?)
                 """.trimIndent(),
                 BigDecimal::class.java,
-                userId,
+                internalId,
                 currentDays * 2,
                 currentDays,
             ) ?: BigDecimal.ZERO
@@ -51,13 +64,13 @@ class CreatorStatsAdapter(
         val currentSales =
             jdbcTemplate.queryForObject(
                 """
-                SELECT COUNT(*) FROM transactions t
-                JOIN skills s ON t.skill_id = s.id
-                WHERE s.author_id = ? AND t.status = 'CONFIRMED'
-                AND t.created_at >= NOW() - MAKE_INTERVAL(days => ?)
+                SELECT COUNT(*) FROM orders o
+                JOIN skills s ON o.skill_id = s.id
+                WHERE s.author_id = ? AND o.status = 'CONFIRMED'
+                AND o.created_at >= NOW() - MAKE_INTERVAL(days => ?)
                 """.trimIndent(),
                 Long::class.java,
-                userId,
+                internalId,
                 currentDays,
             ) ?: 0L
 
@@ -65,14 +78,14 @@ class CreatorStatsAdapter(
         val previousSales =
             jdbcTemplate.queryForObject(
                 """
-                SELECT COUNT(*) FROM transactions t
-                JOIN skills s ON t.skill_id = s.id
-                WHERE s.author_id = ? AND t.status = 'CONFIRMED'
-                AND t.created_at >= NOW() - MAKE_INTERVAL(days => ?)
-                AND t.created_at < NOW() - MAKE_INTERVAL(days => ?)
+                SELECT COUNT(*) FROM orders o
+                JOIN skills s ON o.skill_id = s.id
+                WHERE s.author_id = ? AND o.status = 'CONFIRMED'
+                AND o.created_at >= NOW() - MAKE_INTERVAL(days => ?)
+                AND o.created_at < NOW() - MAKE_INTERVAL(days => ?)
                 """.trimIndent(),
                 Long::class.java,
-                userId,
+                internalId,
                 currentDays * 2,
                 currentDays,
             ) ?: 0L
@@ -86,7 +99,7 @@ class CreatorStatsAdapter(
                 WHERE s.author_id = ? AND ul.action = 'DOWNLOAD'
                 """.trimIndent(),
                 Long::class.java,
-                userId,
+                internalId,
             ) ?: 0L
 
         val revenueChange = calculateChangePercent(previousRevenue.toDouble(), currentRevenue.toDouble())
@@ -104,8 +117,9 @@ class CreatorStatsAdapter(
     override fun getRevenueTrend(
         userId: UUID,
         days: Int,
-    ): List<RevenueTrendPoint> =
-        jdbcTemplate.query(
+    ): List<RevenueTrendPoint> {
+        val internalId = resolveUserInternalId(userId) ?: return emptyList()
+        return jdbcTemplate.query(
             """
             SELECT DATE(st.created_at) as sale_date,
                    COALESCE(SUM(st.net_amount), 0) as revenue,
@@ -122,14 +136,16 @@ class CreatorStatsAdapter(
                     sales = rs.getLong("sales"),
                 )
             },
-            userId,
+            internalId,
             days,
         )
+    }
 
-    override fun getSkillPerformance(userId: UUID): List<SkillPerformance> =
-        jdbcTemplate.query(
+    override fun getSkillPerformance(userId: UUID): List<SkillPerformance> {
+        val internalId = resolveUserInternalId(userId) ?: return emptyList()
+        return jdbcTemplate.query(
             """
-            SELECT s.id, s.title, s.avg_rating, s.download_count,
+            SELECT s.public_id, s.title, s.avg_rating, s.download_count,
                    COALESCE(view_counts.cnt, 0) as views,
                    COALESCE(purchase_counts.cnt, 0) as purchases
             FROM skills s
@@ -137,7 +153,7 @@ class CreatorStatsAdapter(
                 SELECT skill_id, COUNT(*) as cnt FROM skill_usage_logs WHERE action = 'VIEW' GROUP BY skill_id
             ) view_counts ON s.id = view_counts.skill_id
             LEFT JOIN (
-                SELECT skill_id, COUNT(*) as cnt FROM transactions WHERE status = 'CONFIRMED' GROUP BY skill_id
+                SELECT skill_id, COUNT(*) as cnt FROM orders WHERE status = 'CONFIRMED' GROUP BY skill_id
             ) purchase_counts ON s.id = purchase_counts.skill_id
             WHERE s.author_id = ? AND s.status = 'PUBLISHED'
             ORDER BY purchases DESC, views DESC
@@ -146,7 +162,7 @@ class CreatorStatsAdapter(
                 val views = rs.getLong("views")
                 val purchases = rs.getLong("purchases")
                 SkillPerformance(
-                    skillId = rs.getObject("id", UUID::class.java).toString(),
+                    skillId = rs.getObject("public_id", UUID::class.java).toString(),
                     title = rs.getString("title"),
                     views = views,
                     purchases = purchases,
@@ -155,8 +171,21 @@ class CreatorStatsAdapter(
                     downloadCount = rs.getLong("download_count"),
                 )
             },
-            userId,
+            internalId,
         )
+    }
+
+    /**
+     * users.public_id(UUID) → users.id(BIGINT) 조회.
+     * V35에서 settlements.seller_id, skills.author_id 등 FK가 BIGINT로 전환됨.
+     */
+    private fun resolveUserInternalId(userPublicId: UUID): Long? =
+        jdbcTemplate
+            .query(
+                "SELECT id FROM users WHERE public_id = ? LIMIT 1",
+                { rs, _ -> rs.getLong("id") },
+                userPublicId,
+            ).firstOrNull()
 
     private fun calculateChangePercent(
         previous: Double,
