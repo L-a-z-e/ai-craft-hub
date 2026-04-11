@@ -1,9 +1,9 @@
-package com.aicrafthub.subscription.adapter.outbound.persistence
+package com.aicrafthub.subscription.adapter.outbound.persistence.creatorstats
 
 import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
 import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
 import com.aicrafthub.subscription.application.dto.shared.SkillPerformance
-import com.aicrafthub.subscription.application.port.outbound.CreatorStatsPort
+import com.aicrafthub.subscription.application.port.outbound.creatorstats.CreatorStatsPort
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.math.BigDecimal

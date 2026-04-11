@@ -1,4 +1,4 @@
-package com.aicrafthub.subscription.application.port.inbound
+package com.aicrafthub.subscription.application.port.inbound.creatorstats
 
 import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
 import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint

@@ -1,10 +1,10 @@
-package com.aicrafthub.subscription.application.service
+package com.aicrafthub.subscription.application.service.creatorstats
 
 import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
 import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
 import com.aicrafthub.subscription.application.dto.shared.SkillPerformance
-import com.aicrafthub.subscription.application.port.inbound.GetCreatorAnalyticsUseCase
-import com.aicrafthub.subscription.application.port.outbound.CreatorStatsPort
+import com.aicrafthub.subscription.application.port.inbound.creatorstats.GetCreatorAnalyticsUseCase
+import com.aicrafthub.subscription.application.port.outbound.creatorstats.CreatorStatsPort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

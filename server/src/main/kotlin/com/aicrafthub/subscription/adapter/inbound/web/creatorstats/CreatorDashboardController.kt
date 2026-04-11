@@ -1,10 +1,10 @@
-package com.aicrafthub.subscription.adapter.inbound.web
+package com.aicrafthub.subscription.adapter.inbound.web.creatorstats
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.subscription.adapter.inbound.web.dto.DashboardSummaryResponse
-import com.aicrafthub.subscription.adapter.inbound.web.dto.RevenueTrendResponse
-import com.aicrafthub.subscription.adapter.inbound.web.dto.SkillPerformanceResponse
-import com.aicrafthub.subscription.application.port.inbound.GetCreatorAnalyticsUseCase
+import com.aicrafthub.subscription.adapter.inbound.web.creatorstats.dto.DashboardSummaryResponse
+import com.aicrafthub.subscription.adapter.inbound.web.creatorstats.dto.RevenueTrendResponse
+import com.aicrafthub.subscription.adapter.inbound.web.creatorstats.dto.SkillPerformanceResponse
+import com.aicrafthub.subscription.application.port.inbound.creatorstats.GetCreatorAnalyticsUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

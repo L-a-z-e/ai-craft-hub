@@ -1,4 +1,4 @@
-package com.aicrafthub.subscription.adapter.inbound.web.dto
+package com.aicrafthub.subscription.adapter.inbound.web.creatorstats.dto
 
 import com.aicrafthub.subscription.application.dto.shared.DashboardSummary
 import com.aicrafthub.subscription.application.dto.shared.RevenueTrendPoint
