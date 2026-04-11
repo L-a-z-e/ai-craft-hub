@@ -54,10 +54,6 @@ class DiscussionService(
             discussionRepository.findById(DiscussionId(parentId))
                 ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
-        if (!parent.isQuestion) {
-            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
-        }
-
         val reply = Discussion.createReply(skillId, authorId, DiscussionId(parentId), parent.depth, content)
         val saved = discussionRepository.save(reply)
 
