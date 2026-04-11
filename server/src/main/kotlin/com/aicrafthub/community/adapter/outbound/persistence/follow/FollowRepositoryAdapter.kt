@@ -1,8 +1,8 @@
-package com.aicrafthub.community.adapter.outbound.persistence
+package com.aicrafthub.community.adapter.outbound.persistence.follow
 
-import com.aicrafthub.community.application.port.outbound.FollowRepository
-import com.aicrafthub.community.application.port.outbound.FollowUserInfo
-import com.aicrafthub.community.domain.model.Follow
+import com.aicrafthub.community.application.port.outbound.follow.FollowRepository
+import com.aicrafthub.community.application.port.outbound.follow.FollowUserInfo
+import com.aicrafthub.community.domain.model.follow.Follow
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

@@ -1,4 +1,4 @@
-package com.aicrafthub.community.application.port.inbound
+package com.aicrafthub.community.application.port.inbound.follow
 
 import com.aicrafthub.community.application.dto.shared.FollowStatusResult
 import com.aicrafthub.community.application.dto.shared.FollowUserResult

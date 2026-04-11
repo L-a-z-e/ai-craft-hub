@@ -1,6 +1,6 @@
-package com.aicrafthub.community.application.port.outbound
+package com.aicrafthub.community.application.port.outbound.follow
 
-import com.aicrafthub.community.domain.model.Follow
+import com.aicrafthub.community.domain.model.follow.Follow
 import java.util.UUID
 
 /** 팔로우 저장소 Output Port */

@@ -1,4 +1,4 @@
-package com.aicrafthub.community.adapter.outbound.persistence
+package com.aicrafthub.community.adapter.outbound.persistence.follow
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

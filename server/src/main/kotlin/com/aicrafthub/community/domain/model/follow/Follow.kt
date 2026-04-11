@@ -1,4 +1,4 @@
-package com.aicrafthub.community.domain.model
+package com.aicrafthub.community.domain.model.follow
 
 import com.aicrafthub.common.domain.model.BaseEntity
 import java.time.Instant
