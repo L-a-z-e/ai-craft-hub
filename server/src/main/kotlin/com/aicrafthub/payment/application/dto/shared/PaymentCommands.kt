@@ -9,7 +9,6 @@ import java.util.UUID
 data class CreatePaymentCommand(
     val skillId: UUID,
     val amount: BigDecimal,
-    val skillAuthorId: UUID,
 )
 
 /**

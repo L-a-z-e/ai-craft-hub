@@ -50,8 +50,16 @@ class CreatePaymentService(
             )
         }
 
+        // 스킬 작성자 조회 — 자기 스킬 구매 방지에 사용 (Hexagonal: Service가 outbound port 호출)
+        val skillAuthorId =
+            skillInfoPort.getSkillAuthorId(command.skillId)
+                ?: throw BusinessException(
+                    PaymentErrorCode.SKILL_NOT_PURCHASABLE,
+                    "스킬 작성자를 조회할 수 없습니다: ${command.skillId}",
+                )
+
         // 자기 스킬 구매 방지
-        if (buyerId == command.skillAuthorId) {
+        if (buyerId == skillAuthorId) {
             throw SelfPurchaseNotAllowedException(command.skillId.toString())
         }
 

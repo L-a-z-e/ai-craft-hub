@@ -15,7 +15,6 @@ import com.aicrafthub.payment.application.port.inbound.payment.ConfirmPaymentUse
 import com.aicrafthub.payment.application.port.inbound.payment.CreatePaymentUseCase
 import com.aicrafthub.payment.application.port.inbound.purchase.GetPurchasesUseCase
 import com.aicrafthub.payment.application.port.inbound.payment.RefundUseCase
-import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -44,7 +43,6 @@ class PaymentController(
     private val confirmPaymentUseCase: ConfirmPaymentUseCase,
     private val refundUseCase: RefundUseCase,
     private val getPurchasesUseCase: GetPurchasesUseCase,
-    private val skillInfoPort: SkillInfoPort,
 ) {
     @Operation(summary = "결제 생성", description = "PENDING 상태의 결제 트랜잭션을 생성한다.")
     @SecurityRequirement(name = "bearerAuth")
@@ -55,16 +53,12 @@ class PaymentController(
         @AuthenticationPrincipal userId: UUID,
         @Valid @RequestBody request: CreatePaymentRequest,
     ): ApiResponse<TransactionResponse> {
-        val skillAuthorId =
-            skillInfoPort.getSkillAuthorId(request.skillId)
-                ?: throw IllegalArgumentException("존재하지 않는 스킬입니다: ${request.skillId}")
         val result =
             createPaymentUseCase.create(
                 command =
                     CreatePaymentCommand(
                         skillId = request.skillId,
                         amount = request.amount,
-                        skillAuthorId = skillAuthorId,
                     ),
                 buyerId = userId,
             )
