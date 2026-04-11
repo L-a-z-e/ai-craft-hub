@@ -5,7 +5,6 @@ import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.subscription.application.dto.shared.SubscribeCommand
 import com.aicrafthub.subscription.application.dto.shared.SubscriptionResult
 import com.aicrafthub.subscription.application.port.inbound.subscription.SubscribeUseCase
-import com.aicrafthub.subscription.application.port.outbound.UserTierPort
 import com.aicrafthub.subscription.application.port.outbound.subscription.BillingPort
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionPaymentLogRepository
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionRepository
@@ -25,7 +24,6 @@ class SubscribeService(
     private val billingPort: BillingPort,
     private val subscriptionRepository: SubscriptionRepository,
     private val paymentLogRepository: SubscriptionPaymentLogRepository,
-    private val userTierPort: UserTierPort,
     private val eventPublisher: ApplicationEventPublisher,
 ) : SubscribeUseCase {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -74,9 +72,6 @@ class SubscribeService(
                 paymentKey = chargeResult.paymentKey,
             ),
         )
-
-        // 사용자 티어 업그레이드
-        userTierPort.updateTier(userId, "PRO")
 
         // 이벤트 발행
         eventPublisher.publishEvent(

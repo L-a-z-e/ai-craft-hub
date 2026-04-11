@@ -36,6 +36,10 @@ class SubscriptionJpaEntity(
     val currentPeriodEnd: Instant,
     @Column(name = "cancelled_at")
     val cancelledAt: Instant? = null,
+    @Column(name = "retry_count", nullable = false)
+    val retryCount: Int = 0,
+    @Column(name = "next_retry_at")
+    val nextRetryAt: Instant? = null,
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),
     @Column(name = "updated_at", nullable = false)

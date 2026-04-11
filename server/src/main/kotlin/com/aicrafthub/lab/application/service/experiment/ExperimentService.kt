@@ -20,8 +20,8 @@ import com.aicrafthub.lab.domain.model.experiment.VariantId
 import com.aicrafthub.lab.domain.model.shared.LabErrorCode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
-import kotlin.math.abs
 
 @Service
 @Transactional
@@ -152,13 +152,28 @@ class ExperimentService(
         userId: UUID,
     ): ExperimentMetricsResult {
         val experiment = findAndCheckOwnership(experimentId, userId)
+
+        // DRAFT/CANCELLED 상태 실험은 메트릭을 제공하지 않는다
+        if (experiment.status == ExperimentStatus.DRAFT || experiment.status == ExperimentStatus.CANCELLED) {
+            return ExperimentMetricsResult(
+                experimentId = experiment.id.value,
+                variantA = null,
+                variantB = null,
+            )
+        }
+
         val variantA = experiment.variants.first { it.variantLabel == "A" }
         val variantB = experiment.variants.first { it.variantLabel == "B" }
+        // RUNNING/COMPLETED 상태에서 startedAt이 null이면 도메인 불일치 — 데이터 0 반환으로 은폐하지 않고 예외를 던진다
+        val periodStart =
+            experiment.startedAt
+                ?: throw BusinessException(LabErrorCode.INVALID_EXPERIMENT_STATE)
+        val periodEnd = experiment.endedAt ?: Instant.now()
 
         return ExperimentMetricsResult(
             experimentId = experiment.id.value,
-            variantA = buildVariantMetrics(variantA),
-            variantB = buildVariantMetrics(variantB),
+            variantA = buildVariantMetrics(variantA, periodStart, periodEnd),
+            variantB = buildVariantMetrics(variantB, periodStart, periodEnd),
         )
     }
 
@@ -186,7 +201,8 @@ class ExperimentService(
         }
 
         // 결정적 배정: hash(experimentId + userId) % 100
-        val hashValue = abs("$experimentId-$userId".hashCode()) % 100
+        // Math.floorMod 또는 Int.mod()를 사용해 Int.MIN_VALUE.absoluteValue 버그를 회피한다
+        val hashValue = "$experimentId-$userId".hashCode().mod(100)
         val variantA = experiment.variants.first { it.variantLabel == "A" }
         val assigned =
             if (hashValue <
@@ -225,9 +241,13 @@ class ExperimentService(
         return ExperimentResult.from(experiment, skillTitles)
     }
 
-    private fun buildVariantMetrics(variant: ExperimentVariant): VariantMetrics {
-        val impressions = impressionRepository.countByVariantId(variant.id.value)
-        val purchases = purchaseInfoPort.countBySkillId(variant.skillId)
+    private fun buildVariantMetrics(
+        variant: ExperimentVariant,
+        periodStart: Instant,
+        periodEnd: Instant,
+    ): VariantMetrics {
+        val impressions = impressionRepository.countByVariantIdInPeriod(variant.id.value, periodStart, periodEnd)
+        val purchases = purchaseInfoPort.countBySkillIdInPeriod(variant.skillId, periodStart, periodEnd)
         val conversionRate = if (impressions > 0) purchases.toDouble() / impressions else 0.0
         return VariantMetrics(
             variantId = variant.id.value,

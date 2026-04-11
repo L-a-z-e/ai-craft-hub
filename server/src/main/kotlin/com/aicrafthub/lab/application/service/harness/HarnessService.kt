@@ -101,6 +101,18 @@ class HarnessService(
         return HarnessResult.from(saved, nickname)
     }
 
+    override fun archive(
+        harnessId: UUID,
+        userId: UUID,
+    ) {
+        val harness = findAndCheckOwnership(harnessId, userId)
+        if (harness.status != HarnessStatus.PUBLISHED) {
+            throw BusinessException(LabErrorCode.INVALID_HARNESS_STATE)
+        }
+        val archived = harness.archive()
+        harnessRepository.save(archived)
+    }
+
     override fun delete(
         harnessId: UUID,
         userId: UUID,

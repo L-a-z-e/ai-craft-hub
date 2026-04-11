@@ -149,6 +149,21 @@ class HarnessController(
         return ApiResponse.success(result)
     }
 
+    @Operation(
+        summary = "Harness 보관",
+        description = "PUBLISHED 상태의 Harness를 ARCHIVED로 전환한다. 보관 후 공개 목록에서 제외되며 소유자만 조회 가능하다.",
+    )
+    @SwaggerApiResponse(responseCode = "204", description = "보관 성공")
+    @SwaggerApiResponse(responseCode = "409", description = "PUBLISHED 상태가 아님")
+    @PostMapping("/{harnessId}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun archive(
+        @PathVariable harnessId: UUID,
+        @AuthenticationPrincipal currentUserId: UUID,
+    ) {
+        harnessUseCase.archive(harnessId, currentUserId)
+    }
+
     @Operation(summary = "Harness 삭제", description = "Harness를 삭제한다.")
     @SwaggerApiResponse(responseCode = "204", description = "삭제 성공")
     @DeleteMapping("/{harnessId}")

@@ -54,10 +54,6 @@ class DiscussionService(
             discussionRepository.findById(DiscussionId(parentId))
                 ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
-        if (!parent.isQuestion) {
-            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
-        }
-
         val reply = Discussion.createReply(skillId, authorId, DiscussionId(parentId), parent.depth, content)
         val saved = discussionRepository.save(reply)
 
@@ -108,7 +104,8 @@ class DiscussionService(
             discussionRepository.findById(DiscussionId(discussionId))
                 ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
-        val replyList = discussionRepository.findRepliesByParentId(discussion.id)
+        // WITH RECURSIVE CTE로 depth 1~5의 전체 대댓글 트리를 한 번에 조회
+        val replyList = discussionRepository.findRepliesTreeByQuestionId(discussion.id)
         val allAuthorIds = (replyList.map { it.authorId } + discussion.authorId).toSet()
         val nicknames = userInfoPort.getNicknames(allAuthorIds)
 
@@ -168,7 +165,7 @@ class DiscussionService(
                 ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
 
         if (discussion.isQuestion) {
-            throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
+            throw BusinessException(CommunityErrorCode.TARGET_IS_NOT_ANSWER)
         }
         if (discussion.isAccepted) {
             throw BusinessException(CommunityErrorCode.ANSWER_ALREADY_ACCEPTED)
@@ -181,6 +178,30 @@ class DiscussionService(
 
         val accepted = discussion.acceptAnswer()
         discussionRepository.save(accepted)
+    }
+
+    override fun cancelAccept(
+        discussionId: UUID,
+        currentUserId: UUID,
+    ) {
+        val discussion =
+            discussionRepository.findById(DiscussionId(discussionId))
+                ?: throw BusinessException(CommunityErrorCode.DISCUSSION_NOT_FOUND)
+
+        if (discussion.isQuestion) {
+            throw BusinessException(CommunityErrorCode.TARGET_IS_NOT_ANSWER)
+        }
+        if (!discussion.isAccepted) {
+            throw BusinessException(CommunityErrorCode.ANSWER_NOT_ACCEPTED)
+        }
+
+        val skillAuthorId = skillInfoPort.getAuthorId(discussion.skillId)
+        if (skillAuthorId != currentUserId) {
+            throw BusinessException(CommunityErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT)
+        }
+
+        val cancelled = discussion.cancelAccept()
+        discussionRepository.save(cancelled)
     }
 
     private fun publishEvent(discussion: Discussion) {

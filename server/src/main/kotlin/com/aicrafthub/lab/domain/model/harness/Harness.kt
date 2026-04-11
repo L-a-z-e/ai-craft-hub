@@ -76,8 +76,11 @@ class Harness(
             updatedAt = Instant.now(),
         )
 
-    fun archive(): Harness =
-        Harness(
+    fun archive(): Harness {
+        check(status == HarnessStatus.PUBLISHED) {
+            "PUBLISHED 상태에서만 ARCHIVED로 전이할 수 있습니다. 현재 상태: $status"
+        }
+        return Harness(
             id = id,
             internalId = internalId,
             creatorId = creatorId,
@@ -89,6 +92,7 @@ class Harness(
             createdAt = createdAt,
             updatedAt = Instant.now(),
         )
+    }
 
     companion object {
         private const val MAX_SKILLS = 10

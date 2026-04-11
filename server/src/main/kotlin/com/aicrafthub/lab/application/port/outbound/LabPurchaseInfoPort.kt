@@ -19,7 +19,11 @@ interface LabPurchaseInfoPort {
 
     fun findByWatermarkHash(watermarkHash: String): LabPurchaseInfo?
 
-    fun countBySkillId(skillId: UUID): Long
+    fun countBySkillIdInPeriod(
+        skillId: UUID,
+        startAt: Instant,
+        endAt: Instant,
+    ): Long
 }
 
 data class LabPurchaseInfo(

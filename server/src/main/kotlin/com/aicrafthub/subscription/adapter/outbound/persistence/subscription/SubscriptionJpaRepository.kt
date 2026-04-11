@@ -15,7 +15,19 @@ interface SubscriptionJpaRepository : JpaRepository<SubscriptionJpaEntity, Long>
         status: String,
     ): SubscriptionJpaEntity?
 
-    @Query("SELECT s FROM SubscriptionJpaEntity s WHERE s.status = 'ACTIVE' AND s.currentPeriodEnd < :before")
+    /**
+     * 갱신 또는 재시도 대상 구독 조회.
+     * - ACTIVE: nextRetryAt IS NULL (일반 갱신 주기 도달)
+     * - PAST_DUE: nextRetryAt <= now (backoff 재시도 시각 도달)
+     */
+    @Query(
+        """
+        SELECT s FROM SubscriptionJpaEntity s
+        WHERE s.currentPeriodEnd < :before
+          AND (s.nextRetryAt IS NULL OR s.nextRetryAt <= :before)
+          AND s.status IN ('ACTIVE', 'PAST_DUE')
+        """,
+    )
     fun findDueForRenewal(before: Instant): List<SubscriptionJpaEntity>
 
     @Query("SELECT s FROM SubscriptionJpaEntity s WHERE s.status = 'CANCELLED' AND s.currentPeriodEnd < :before")

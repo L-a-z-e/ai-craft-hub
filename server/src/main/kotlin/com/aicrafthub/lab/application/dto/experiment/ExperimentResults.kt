@@ -66,11 +66,11 @@ data class VariantResult(
     }
 }
 
-@Schema(description = "실험 메트릭")
+@Schema(description = "실험 메트릭. DRAFT/CANCELLED 상태는 variantA/variantB가 null이다.")
 data class ExperimentMetricsResult(
     val experimentId: UUID,
-    val variantA: VariantMetrics,
-    val variantB: VariantMetrics,
+    val variantA: VariantMetrics?,
+    val variantB: VariantMetrics?,
 )
 
 @Schema(description = "변형별 메트릭")
