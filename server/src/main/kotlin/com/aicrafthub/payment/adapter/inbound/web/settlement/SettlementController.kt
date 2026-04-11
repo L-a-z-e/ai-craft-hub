@@ -2,7 +2,7 @@ package com.aicrafthub.payment.adapter.inbound.web.settlement
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.payment.adapter.inbound.web.dto.SettlementResponse
+import com.aicrafthub.payment.adapter.inbound.web.payment.dto.SettlementResponse
 import com.aicrafthub.payment.application.port.inbound.settlement.GetSettlementsUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement

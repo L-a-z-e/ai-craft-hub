@@ -2,7 +2,7 @@ package com.aicrafthub.payment.adapter.outbound.persistence.purchase
 
 import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.model.purchase.PurchaseId
-import com.aicrafthub.payment.domain.model.TransactionId
+import com.aicrafthub.payment.domain.model.payment.TransactionId
 import org.springframework.stereotype.Component
 import java.util.UUID
 
