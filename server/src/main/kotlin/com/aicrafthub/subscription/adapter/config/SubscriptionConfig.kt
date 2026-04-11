@@ -1,8 +1,8 @@
 package com.aicrafthub.subscription.adapter.config
 
-import com.aicrafthub.subscription.adapter.outbound.external.MockBillingAdapter
-import com.aicrafthub.subscription.adapter.outbound.external.TossBillingAdapter
-import com.aicrafthub.subscription.application.port.outbound.BillingPort
+import com.aicrafthub.subscription.adapter.outbound.external.subscription.MockBillingAdapter
+import com.aicrafthub.subscription.adapter.outbound.external.subscription.TossBillingAdapter
+import com.aicrafthub.subscription.application.port.outbound.subscription.BillingPort
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
