@@ -38,7 +38,6 @@ class WatermarkController(
     @SwaggerApiResponse(responseCode = "200", description = "검증 성공")
     @PostMapping("/verify")
     fun verify(
-        @AuthenticationPrincipal currentUserId: UUID,
         @Valid @RequestBody request: VerifyWatermarkRequest,
     ): ApiResponse<WatermarkVerifyResult> {
         val result = watermarkUseCase.verifyWatermark(request.content)

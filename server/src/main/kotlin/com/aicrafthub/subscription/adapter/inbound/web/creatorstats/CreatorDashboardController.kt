@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -19,6 +20,7 @@ import java.util.UUID
 
 @Tag(name = "Creator Dashboard", description = "창작자 대시보드 API")
 @RestController
+@Validated
 @RequestMapping("/api/v1/dashboard")
 @SecurityRequirement(name = "bearerAuth")
 class CreatorDashboardController(
