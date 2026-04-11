@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.context.ApplicationEventPublisher
+import java.time.Instant
 import java.util.UUID
 
 @DisplayName("DiscussionService")
@@ -159,7 +160,8 @@ class DiscussionServiceTest {
                 assertThrows<BusinessException> {
                     service.cancelAccept(question.id.value, skillAuthorId)
                 }
-            assertEquals(CommunityErrorCode.DISCUSSION_NOT_FOUND.code, ex.errorCode.code)
+            // 질문은 채택 대상이 아니므로 TARGET_IS_NOT_ANSWER(400)를 반환해야 한다 (Minor-3)
+            assertEquals(CommunityErrorCode.TARGET_IS_NOT_ANSWER.code, ex.errorCode.code)
         }
 
         @Test
@@ -177,6 +179,96 @@ class DiscussionServiceTest {
 
             verify { discussionRepository.save(any()) }
             assertTrue(reAcceptedSlot.captured.isAccepted)
+        }
+    }
+
+    @Nested
+    @DisplayName("getDetail — 재귀 대댓글 조회 (F43 Major-2)")
+    inner class GetDetailWithRecursiveReplies {
+        @Test
+        fun `should_return_all_depth_replies_when_recursive_tree_has_3_levels`() {
+            // 질문 → 답변(depth=1) → 대댓글(depth=2) → 대대댓글(depth=3) 구조
+            val question = Discussion.createQuestion(skillId, authorId, "질문", "내용")
+            val reply1 =
+                Discussion(
+                    id = DiscussionId.generate(),
+                    skillId = skillId,
+                    authorId = authorId,
+                    parentId = question.id,
+                    depth = 1,
+                    title = null,
+                    content = "depth=1 답변",
+                    createdAt = Instant.now(),
+                    updatedAt = Instant.now(),
+                )
+            val reply2 =
+                Discussion(
+                    id = DiscussionId.generate(),
+                    skillId = skillId,
+                    authorId = authorId,
+                    parentId = reply1.id,
+                    depth = 2,
+                    title = null,
+                    content = "depth=2 대댓글",
+                    createdAt = Instant.now(),
+                    updatedAt = Instant.now(),
+                )
+            val reply3 =
+                Discussion(
+                    id = DiscussionId.generate(),
+                    skillId = skillId,
+                    authorId = authorId,
+                    parentId = reply2.id,
+                    depth = 3,
+                    title = null,
+                    content = "depth=3 대대댓글",
+                    createdAt = Instant.now(),
+                    updatedAt = Instant.now(),
+                )
+
+            every { discussionRepository.findById(question.id) } returns question
+            // WITH RECURSIVE CTE 조회: depth 1/2/3 전체 반환
+            every { discussionRepository.findRepliesTreeByQuestionId(question.id) } returns
+                listOf(reply1, reply2, reply3)
+            every { userInfoPort.getNicknames(any()) } returns emptyMap()
+
+            val result = service.getDetail(skillId, question.id.value)
+
+            // replies에 depth 1, 2, 3 모두 포함되어야 한다
+            assertEquals(3, result.replies?.size, "depth 1/2/3 대댓글 3건 모두 반환되어야 한다")
+            val depths = result.replies?.map { it.depth } ?: emptyList()
+            assertTrue(depths.containsAll(listOf(1, 2, 3)), "depth 1, 2, 3이 모두 포함되어야 한다")
+        }
+
+        @Test
+        fun `should_return_empty_replies_when_no_replies`() {
+            val question = Discussion.createQuestion(skillId, authorId, "질문", "내용")
+
+            every { discussionRepository.findById(question.id) } returns question
+            every { discussionRepository.findRepliesTreeByQuestionId(question.id) } returns emptyList()
+            every { userInfoPort.getNicknames(any()) } returns emptyMap()
+
+            val result = service.getDetail(skillId, question.id.value)
+
+            assertTrue(result.replies.isNullOrEmpty(), "답변이 없으면 replies가 비어있어야 한다")
+        }
+    }
+
+    @Nested
+    @DisplayName("acceptAnswer — 에러 코드 (F44 Minor-3)")
+    inner class AcceptAnswerErrorCode {
+        @Test
+        fun `should_throw_TARGET_IS_NOT_ANSWER_when_acceptAnswer_on_question`() {
+            val question = Discussion.createQuestion(skillId, authorId, "질문", "내용")
+
+            every { discussionRepository.findById(question.id) } returns question
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.acceptAnswer(question.id.value, skillAuthorId)
+                }
+            // 질문에 acceptAnswer 호출 시 TARGET_IS_NOT_ANSWER(400)를 반환해야 한다 (Minor-3)
+            assertEquals(CommunityErrorCode.TARGET_IS_NOT_ANSWER.code, ex.errorCode.code)
         }
     }
 

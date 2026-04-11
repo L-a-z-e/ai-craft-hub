@@ -116,6 +116,48 @@ class DiscussionRepositoryAdapter(
         )
     }
 
+    override fun findRepliesTreeByQuestionId(questionId: DiscussionId): List<Discussion> {
+        val questionEntity = jpaRepository.findByPublicId(questionId.value) ?: return emptyList()
+        return jdbcTemplate.query(
+            """
+            WITH RECURSIVE reply_tree AS (
+                SELECT d.*
+                FROM discussions d
+                WHERE d.parent_id = ? AND d.deleted_at IS NULL AND d.depth <= 5
+                UNION ALL
+                SELECT d.*
+                FROM discussions d
+                JOIN reply_tree rt ON d.parent_id = rt.id
+                WHERE d.deleted_at IS NULL AND d.depth <= 5
+            )
+            SELECT rt.*, u.public_id AS author_public_id, s.public_id AS skill_public_id
+            FROM reply_tree rt
+            JOIN users u ON u.id = rt.author_id
+            JOIN skills s ON s.id = rt.skill_id
+            ORDER BY rt.depth ASC, rt.created_at ASC
+            """.trimIndent(),
+            { rs, _ ->
+                val parentInternalId = rs.getLong("parent_id").takeIf { it != 0L }
+                val parentDiscussionId = parentInternalId?.let { resolveDiscussionPublicId(it) }
+                Discussion(
+                    id = DiscussionId(rs.getObject("public_id", UUID::class.java)),
+                    internalId = rs.getLong("id"),
+                    skillId = rs.getObject("skill_public_id", UUID::class.java),
+                    authorId = rs.getObject("author_public_id", UUID::class.java),
+                    parentId = parentDiscussionId,
+                    depth = rs.getShort("depth"),
+                    title = rs.getString("title"),
+                    content = rs.getString("content"),
+                    isAccepted = rs.getBoolean("is_accepted"),
+                    deletedAt = rs.getTimestamp("deleted_at")?.toInstant(),
+                    createdAt = rs.getTimestamp("created_at").toInstant(),
+                    updatedAt = rs.getTimestamp("updated_at").toInstant(),
+                )
+            },
+            questionEntity.id,
+        )
+    }
+
     private fun toEntity(discussion: Discussion): DiscussionJpaEntity {
         val skillInternalId = resolveSkillInternalId(discussion.skillId) ?: 0L
         val authorInternalId = resolveUserInternalId(discussion.authorId) ?: 0L
