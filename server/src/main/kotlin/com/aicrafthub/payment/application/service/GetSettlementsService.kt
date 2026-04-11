@@ -1,6 +1,6 @@
 package com.aicrafthub.payment.application.service
 
-import com.aicrafthub.payment.application.dto.SettlementResult
+import com.aicrafthub.payment.application.dto.shared.SettlementResult
 import com.aicrafthub.payment.application.port.inbound.GetSettlementsUseCase
 import com.aicrafthub.payment.application.port.inbound.SettlementPageResult
 import com.aicrafthub.payment.application.port.outbound.SettlementRepository

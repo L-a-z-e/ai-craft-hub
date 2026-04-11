@@ -8,9 +8,9 @@ import com.aicrafthub.payment.adapter.inbound.web.dto.CreatePaymentRequest
 import com.aicrafthub.payment.adapter.inbound.web.dto.PurchaseResponse
 import com.aicrafthub.payment.adapter.inbound.web.dto.RefundRequest
 import com.aicrafthub.payment.adapter.inbound.web.dto.TransactionResponse
-import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
-import com.aicrafthub.payment.application.dto.CreatePaymentCommand
-import com.aicrafthub.payment.application.dto.RefundCommand
+import com.aicrafthub.payment.application.dto.shared.ConfirmPaymentCommand
+import com.aicrafthub.payment.application.dto.shared.CreatePaymentCommand
+import com.aicrafthub.payment.application.dto.shared.RefundCommand
 import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
 import com.aicrafthub.payment.application.port.inbound.CreatePaymentUseCase
 import com.aicrafthub.payment.application.port.inbound.GetPurchasesUseCase

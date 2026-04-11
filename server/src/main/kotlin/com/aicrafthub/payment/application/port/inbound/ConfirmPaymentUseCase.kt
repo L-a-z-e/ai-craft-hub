@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.application.port.inbound
 
-import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
-import com.aicrafthub.payment.application.dto.TransactionResult
+import com.aicrafthub.payment.application.dto.shared.ConfirmPaymentCommand
+import com.aicrafthub.payment.application.dto.shared.TransactionResult
 import java.util.UUID
 
 /**

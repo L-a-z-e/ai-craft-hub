@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.payment.domain.model.PaymentErrorCode
+import com.aicrafthub.payment.domain.model.shared.PaymentErrorCode
 
 /**
  * 본인이 만든 스킬을 본인이 구매하려 할 때 발생하는 예외.

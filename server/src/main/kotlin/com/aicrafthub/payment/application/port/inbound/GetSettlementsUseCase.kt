@@ -1,6 +1,6 @@
 package com.aicrafthub.payment.application.port.inbound
 
-import com.aicrafthub.payment.application.dto.SettlementResult
+import com.aicrafthub.payment.application.dto.shared.SettlementResult
 import java.util.UUID
 
 /**

@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.shared
 
 /**
  * PG사(Payment Gateway) 제공자.

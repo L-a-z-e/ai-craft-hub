@@ -1,6 +1,6 @@
 package com.aicrafthub.payment.adapter.outbound.persistence
 
-import com.aicrafthub.payment.domain.model.Money
+import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.SettlementId
 import com.aicrafthub.payment.domain.model.SettlementRecord
 import com.aicrafthub.payment.domain.model.SettlementStatus

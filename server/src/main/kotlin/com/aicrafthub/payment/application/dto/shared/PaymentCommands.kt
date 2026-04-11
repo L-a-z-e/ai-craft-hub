@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.application.dto
+package com.aicrafthub.payment.application.dto.shared
 
 import java.math.BigDecimal
 import java.util.UUID

@@ -2,8 +2,8 @@ package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.payment.application.dto.RefundCommand
-import com.aicrafthub.payment.application.dto.TransactionResult
+import com.aicrafthub.payment.application.dto.shared.RefundCommand
+import com.aicrafthub.payment.application.dto.shared.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.RefundUseCase
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
@@ -12,7 +12,7 @@ import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.RefundNotAllowedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
-import com.aicrafthub.payment.domain.model.OrderId
+import com.aicrafthub.payment.domain.model.shared.OrderId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

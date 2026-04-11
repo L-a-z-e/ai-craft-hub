@@ -1,6 +1,7 @@
 package com.aicrafthub.payment.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.payment.domain.model.shared.PgProvider
 import java.time.Instant
 
 /**

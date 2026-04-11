@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.shared
 
 import com.aicrafthub.common.domain.model.ErrorCode
 

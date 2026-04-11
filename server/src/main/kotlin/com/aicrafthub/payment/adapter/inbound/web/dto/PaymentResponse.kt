@@ -1,8 +1,8 @@
 package com.aicrafthub.payment.adapter.inbound.web.dto
 
-import com.aicrafthub.payment.application.dto.PurchaseResult
-import com.aicrafthub.payment.application.dto.SettlementResult
-import com.aicrafthub.payment.application.dto.TransactionResult
+import com.aicrafthub.payment.application.dto.shared.PurchaseResult
+import com.aicrafthub.payment.application.dto.shared.SettlementResult
+import com.aicrafthub.payment.application.dto.shared.TransactionResult
 import io.swagger.v3.oas.annotations.media.Schema
 import java.math.BigDecimal
 import java.time.Instant

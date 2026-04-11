@@ -2,7 +2,7 @@ package com.aicrafthub.payment.adapter.outbound.persistence
 
 import com.aicrafthub.payment.domain.model.PaymentRecord
 import com.aicrafthub.payment.domain.model.PaymentRecordId
-import com.aicrafthub.payment.domain.model.PgProvider
+import com.aicrafthub.payment.domain.model.shared.PgProvider
 import com.aicrafthub.payment.domain.model.TransactionId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName

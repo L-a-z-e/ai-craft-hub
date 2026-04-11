@@ -1,6 +1,6 @@
 package com.aicrafthub.payment.application.service
 
-import com.aicrafthub.payment.application.dto.PurchaseResult
+import com.aicrafthub.payment.application.dto.shared.PurchaseResult
 import com.aicrafthub.payment.application.port.inbound.GetPurchasesUseCase
 import com.aicrafthub.payment.application.port.inbound.PurchasePageResult
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository

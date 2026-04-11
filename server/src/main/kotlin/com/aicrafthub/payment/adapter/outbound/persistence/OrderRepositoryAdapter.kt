@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.adapter.outbound.persistence
 
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
-import com.aicrafthub.payment.domain.model.OrderId
+import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.Transaction
 import com.aicrafthub.payment.domain.model.TransactionId
 import org.springframework.jdbc.core.JdbcTemplate

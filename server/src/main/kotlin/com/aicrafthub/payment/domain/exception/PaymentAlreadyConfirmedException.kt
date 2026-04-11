@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.payment.domain.model.PaymentErrorCode
+import com.aicrafthub.payment.domain.model.shared.PaymentErrorCode
 
 /**
  * 이미 승인된 결제를 다시 승인하려 할 때 발생하는 예외.

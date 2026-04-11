@@ -3,8 +3,8 @@ package com.aicrafthub.payment.application.service
 import com.aicrafthub.common.domain.event.PaymentConfirmedEvent
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.payment.application.dto.ConfirmPaymentCommand
-import com.aicrafthub.payment.application.dto.TransactionResult
+import com.aicrafthub.payment.application.dto.shared.ConfirmPaymentCommand
+import com.aicrafthub.payment.application.dto.shared.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.ConfirmPaymentUseCase
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
@@ -15,8 +15,8 @@ import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import com.aicrafthub.payment.domain.exception.PaymentAlreadyConfirmedException
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.TransactionNotFoundException
-import com.aicrafthub.payment.domain.model.Money
-import com.aicrafthub.payment.domain.model.OrderId
+import com.aicrafthub.payment.domain.model.shared.Money
+import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.model.PaymentRecord
 import com.aicrafthub.payment.domain.model.Purchase
 import com.aicrafthub.payment.domain.service.PaymentDomainService

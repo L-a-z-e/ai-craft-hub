@@ -1,6 +1,8 @@
 package com.aicrafthub.payment.domain.model
 
 import com.aicrafthub.common.domain.model.BaseEntity
+import com.aicrafthub.payment.domain.model.shared.Money
+import com.aicrafthub.payment.domain.model.shared.OrderId
 import java.time.Instant
 import java.util.UUID
 

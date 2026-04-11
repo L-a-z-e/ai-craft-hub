@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.application.dto
+package com.aicrafthub.payment.application.dto.shared
 
 import com.aicrafthub.payment.domain.model.Purchase
 import com.aicrafthub.payment.domain.model.SettlementRecord

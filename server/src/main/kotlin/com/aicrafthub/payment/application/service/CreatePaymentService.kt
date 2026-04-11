@@ -1,16 +1,16 @@
 package com.aicrafthub.payment.application.service
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.payment.application.dto.CreatePaymentCommand
-import com.aicrafthub.payment.application.dto.TransactionResult
+import com.aicrafthub.payment.application.dto.shared.CreatePaymentCommand
+import com.aicrafthub.payment.application.dto.shared.TransactionResult
 import com.aicrafthub.payment.application.port.inbound.CreatePaymentUseCase
 import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PurchaseRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import com.aicrafthub.payment.domain.exception.AlreadyPurchasedException
 import com.aicrafthub.payment.domain.exception.SelfPurchaseNotAllowedException
-import com.aicrafthub.payment.domain.model.Money
-import com.aicrafthub.payment.domain.model.PaymentErrorCode
+import com.aicrafthub.payment.domain.model.shared.Money
+import com.aicrafthub.payment.domain.model.shared.PaymentErrorCode
 import com.aicrafthub.payment.domain.service.PaymentDomainService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

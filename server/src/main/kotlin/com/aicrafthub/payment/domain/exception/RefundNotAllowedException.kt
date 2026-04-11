@@ -1,7 +1,7 @@
 package com.aicrafthub.payment.domain.exception
 
 import com.aicrafthub.common.domain.model.BusinessException
-import com.aicrafthub.payment.domain.model.PaymentErrorCode
+import com.aicrafthub.payment.domain.model.shared.PaymentErrorCode
 
 /**
  * 환불이 허용되지 않는 상태에서 환불을 시도할 때 발생하는 예외.

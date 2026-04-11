@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.shared
 
 import java.math.BigDecimal
 import java.math.RoundingMode
