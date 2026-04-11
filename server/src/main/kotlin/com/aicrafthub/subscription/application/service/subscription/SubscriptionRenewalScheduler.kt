@@ -2,7 +2,6 @@ package com.aicrafthub.subscription.application.service.subscription
 
 import com.aicrafthub.common.domain.event.SubscriptionActivatedEvent
 import com.aicrafthub.common.domain.event.SubscriptionExpiredEvent
-import com.aicrafthub.subscription.application.port.outbound.UserTierPort
 import com.aicrafthub.subscription.application.port.outbound.subscription.BillingPort
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionPaymentLogRepository
 import com.aicrafthub.subscription.application.port.outbound.subscription.SubscriptionRepository
@@ -25,7 +24,6 @@ class SubscriptionRenewalScheduler(
     private val subscriptionRepository: SubscriptionRepository,
     private val billingPort: BillingPort,
     private val paymentLogRepository: SubscriptionPaymentLogRepository,
-    private val userTierPort: UserTierPort,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -81,7 +79,6 @@ class SubscriptionRenewalScheduler(
                             reason = result.failureMessage ?: "결제 실패",
                         ),
                     )
-                    userTierPort.updateTier(subscription.userId, "FREE")
                     eventPublisher.publishEvent(
                         SubscriptionExpiredEvent(
                             userId = subscription.userId,
@@ -101,7 +98,6 @@ class SubscriptionRenewalScheduler(
             try {
                 val expired = subscription.expire()
                 subscriptionRepository.save(expired)
-                userTierPort.updateTier(subscription.userId, "FREE")
                 eventPublisher.publishEvent(
                     SubscriptionExpiredEvent(
                         userId = subscription.userId,
