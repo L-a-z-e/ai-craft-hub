@@ -10,7 +10,7 @@ import com.aicrafthub.payment.application.port.outbound.OrderRepository
 import com.aicrafthub.payment.application.port.outbound.PGPort
 import com.aicrafthub.payment.application.port.outbound.PaymentOrderRepository
 import com.aicrafthub.payment.application.port.outbound.purchase.PurchaseRepository
-import com.aicrafthub.payment.application.port.outbound.SettlementRepository
+import com.aicrafthub.payment.application.port.outbound.settlement.SettlementRepository
 import com.aicrafthub.payment.application.port.outbound.SkillInfoPort
 import com.aicrafthub.payment.domain.exception.PaymentAlreadyConfirmedException
 import com.aicrafthub.payment.domain.exception.PaymentConfirmationFailedException

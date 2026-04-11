@@ -1,9 +1,9 @@
-package com.aicrafthub.payment.application.service
+package com.aicrafthub.payment.application.service.settlement
 
 import com.aicrafthub.payment.application.dto.shared.SettlementResult
-import com.aicrafthub.payment.application.port.inbound.GetSettlementsUseCase
-import com.aicrafthub.payment.application.port.inbound.SettlementPageResult
-import com.aicrafthub.payment.application.port.outbound.SettlementRepository
+import com.aicrafthub.payment.application.port.inbound.settlement.GetSettlementsUseCase
+import com.aicrafthub.payment.application.port.inbound.settlement.SettlementPageResult
+import com.aicrafthub.payment.application.port.outbound.settlement.SettlementRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID

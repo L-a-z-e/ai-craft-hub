@@ -1,6 +1,6 @@
-package com.aicrafthub.payment.application.port.outbound
+package com.aicrafthub.payment.application.port.outbound.settlement
 
-import com.aicrafthub.payment.domain.model.SettlementRecord
+import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
 import java.util.UUID
 
 /**

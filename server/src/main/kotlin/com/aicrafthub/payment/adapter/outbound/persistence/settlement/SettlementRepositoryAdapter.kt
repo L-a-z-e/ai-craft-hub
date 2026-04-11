@@ -1,8 +1,8 @@
-package com.aicrafthub.payment.adapter.outbound.persistence
+package com.aicrafthub.payment.adapter.outbound.persistence.settlement
 
-import com.aicrafthub.payment.application.port.outbound.SettlementPagedResult
-import com.aicrafthub.payment.application.port.outbound.SettlementRepository
-import com.aicrafthub.payment.domain.model.SettlementRecord
+import com.aicrafthub.payment.application.port.outbound.settlement.SettlementPagedResult
+import com.aicrafthub.payment.application.port.outbound.settlement.SettlementRepository
+import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
 import org.springframework.data.domain.PageRequest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository

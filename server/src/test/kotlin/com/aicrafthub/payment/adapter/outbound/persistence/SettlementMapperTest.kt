@@ -1,9 +1,9 @@
 package com.aicrafthub.payment.adapter.outbound.persistence
 
 import com.aicrafthub.payment.domain.model.shared.Money
-import com.aicrafthub.payment.domain.model.SettlementId
-import com.aicrafthub.payment.domain.model.SettlementRecord
-import com.aicrafthub.payment.domain.model.SettlementStatus
+import com.aicrafthub.payment.domain.model.settlement.SettlementId
+import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
+import com.aicrafthub.payment.domain.model.settlement.SettlementStatus
 import com.aicrafthub.payment.domain.model.TransactionId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName

@@ -1,9 +1,9 @@
-package com.aicrafthub.payment.adapter.outbound.persistence
+package com.aicrafthub.payment.adapter.outbound.persistence.settlement
 
 import com.aicrafthub.payment.domain.model.shared.Money
-import com.aicrafthub.payment.domain.model.SettlementId
-import com.aicrafthub.payment.domain.model.SettlementRecord
-import com.aicrafthub.payment.domain.model.SettlementStatus
+import com.aicrafthub.payment.domain.model.settlement.SettlementId
+import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
+import com.aicrafthub.payment.domain.model.settlement.SettlementStatus
 import com.aicrafthub.payment.domain.model.TransactionId
 import org.springframework.stereotype.Component
 import java.util.UUID

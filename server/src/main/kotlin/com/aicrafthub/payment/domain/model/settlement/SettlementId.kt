@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.settlement
 
 /**
  * 정산 기록 식별자. DB 내부 BIGSERIAL PK 기반.

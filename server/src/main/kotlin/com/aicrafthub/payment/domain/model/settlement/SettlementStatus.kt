@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.domain.model
+package com.aicrafthub.payment.domain.model.settlement
 
 /**
  * 정산 처리 상태.

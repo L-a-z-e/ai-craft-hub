@@ -1,4 +1,4 @@
-package com.aicrafthub.payment.application.port.inbound
+package com.aicrafthub.payment.application.port.inbound.settlement
 
 import com.aicrafthub.payment.application.dto.shared.SettlementResult
 import java.util.UUID
