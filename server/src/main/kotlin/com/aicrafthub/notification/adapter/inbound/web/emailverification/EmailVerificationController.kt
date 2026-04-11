@@ -1,7 +1,7 @@
-package com.aicrafthub.notification.adapter.inbound.web
+package com.aicrafthub.notification.adapter.inbound.web.emailverification
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
-import com.aicrafthub.notification.application.port.inbound.VerifyEmailUseCase
+import com.aicrafthub.notification.application.port.inbound.emailverification.VerifyEmailUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag

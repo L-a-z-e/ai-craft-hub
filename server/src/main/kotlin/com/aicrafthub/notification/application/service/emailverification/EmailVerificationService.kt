@@ -1,8 +1,8 @@
-package com.aicrafthub.notification.application.service
+package com.aicrafthub.notification.application.service.emailverification
 
 import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
-import com.aicrafthub.notification.application.port.inbound.VerifyEmailUseCase
+import com.aicrafthub.notification.application.port.inbound.emailverification.VerifyEmailUseCase
 import com.aicrafthub.notification.application.port.outbound.EmailSenderPort
 import com.aicrafthub.notification.application.port.outbound.UserInfoPort
 import com.aicrafthub.notification.domain.model.shared.NotificationErrorCode

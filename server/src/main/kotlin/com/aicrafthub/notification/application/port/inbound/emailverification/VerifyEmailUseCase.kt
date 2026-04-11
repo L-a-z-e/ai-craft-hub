@@ -1,4 +1,4 @@
-package com.aicrafthub.notification.application.port.inbound
+package com.aicrafthub.notification.application.port.inbound.emailverification
 
 import java.util.UUID
 
