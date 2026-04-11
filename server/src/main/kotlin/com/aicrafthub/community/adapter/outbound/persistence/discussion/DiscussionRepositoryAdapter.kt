@@ -1,9 +1,9 @@
-package com.aicrafthub.community.adapter.outbound.persistence
+package com.aicrafthub.community.adapter.outbound.persistence.discussion
 
-import com.aicrafthub.community.application.port.outbound.DiscussionRepository
-import com.aicrafthub.community.application.port.outbound.DiscussionWithReplyCount
-import com.aicrafthub.community.domain.model.Discussion
-import com.aicrafthub.community.domain.model.DiscussionId
+import com.aicrafthub.community.application.port.outbound.discussion.DiscussionRepository
+import com.aicrafthub.community.application.port.outbound.discussion.DiscussionWithReplyCount
+import com.aicrafthub.community.domain.model.discussion.Discussion
+import com.aicrafthub.community.domain.model.discussion.DiscussionId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID

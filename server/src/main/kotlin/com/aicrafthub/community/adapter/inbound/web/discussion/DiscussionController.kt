@@ -1,13 +1,13 @@
-package com.aicrafthub.community.adapter.inbound.web
+package com.aicrafthub.community.adapter.inbound.web.discussion
 
 import com.aicrafthub.common.adapter.inbound.web.dto.ApiResponse
 import com.aicrafthub.common.adapter.inbound.web.dto.PageResponse
-import com.aicrafthub.community.adapter.inbound.web.dto.CreateDiscussionRequest
-import com.aicrafthub.community.adapter.inbound.web.dto.CreateReplyRequest
-import com.aicrafthub.community.adapter.inbound.web.dto.UpdateDiscussionRequest
+import com.aicrafthub.community.adapter.inbound.web.discussion.dto.CreateDiscussionRequest
+import com.aicrafthub.community.adapter.inbound.web.discussion.dto.CreateReplyRequest
+import com.aicrafthub.community.adapter.inbound.web.discussion.dto.UpdateDiscussionRequest
 import com.aicrafthub.community.application.dto.shared.DiscussionDetailResult
 import com.aicrafthub.community.application.dto.shared.DiscussionSummaryResult
-import com.aicrafthub.community.application.port.inbound.DiscussionUseCase
+import com.aicrafthub.community.application.port.inbound.discussion.DiscussionUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag

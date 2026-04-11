@@ -1,4 +1,4 @@
-package com.aicrafthub.community.adapter.outbound.persistence
+package com.aicrafthub.community.adapter.outbound.persistence.discussion
 
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID

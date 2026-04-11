@@ -1,4 +1,4 @@
-package com.aicrafthub.community.application.port.inbound
+package com.aicrafthub.community.application.port.inbound.discussion
 
 import com.aicrafthub.community.application.dto.shared.DiscussionDetailResult
 import com.aicrafthub.community.application.dto.shared.DiscussionSummaryResult

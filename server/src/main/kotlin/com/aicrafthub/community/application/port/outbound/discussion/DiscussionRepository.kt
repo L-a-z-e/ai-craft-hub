@@ -1,7 +1,7 @@
-package com.aicrafthub.community.application.port.outbound
+package com.aicrafthub.community.application.port.outbound.discussion
 
-import com.aicrafthub.community.domain.model.Discussion
-import com.aicrafthub.community.domain.model.DiscussionId
+import com.aicrafthub.community.domain.model.discussion.Discussion
+import com.aicrafthub.community.domain.model.discussion.DiscussionId
 import java.util.UUID
 
 /** 디스커션 저장소 Output Port */

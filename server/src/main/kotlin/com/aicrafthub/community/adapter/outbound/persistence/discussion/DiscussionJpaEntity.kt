@@ -1,4 +1,4 @@
-package com.aicrafthub.community.adapter.outbound.persistence
+package com.aicrafthub.community.adapter.outbound.persistence.discussion
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

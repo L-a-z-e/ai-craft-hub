@@ -1,4 +1,4 @@
-package com.aicrafthub.community.domain.model
+package com.aicrafthub.community.domain.model.discussion
 
 import java.util.UUID
 
