@@ -137,9 +137,10 @@ class SkillRepositoryAdapter(
             } else {
                 qualityScoreRepository.findAllById(skillIds).associateBy { it.skillId }
             }
+        val tagsMap = tagRepository.findTagsBySkillIds(skillIds)
         val items =
             pageResult.content.map { entity ->
-                val tags = tagRepository.findTagsBySkillId(entity.id)
+                val tags = tagsMap[entity.id] ?: emptyList()
                 val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
                 val qualityScore = qualityScoreMap[entity.id]?.let { with(skillMapper) { it.toQualityScore() } }
                 with(
