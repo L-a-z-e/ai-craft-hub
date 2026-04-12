@@ -40,7 +40,11 @@ class AuthFlowIntegrationTest : IntegrationTestBase() {
         // 1. 회원가입
         val registerResult =
             registerUseCase.register(
-                RegisterCommand(email = email, password = "Test1234!", nickname = "flow${System.nanoTime() % 1_000_000_000}"),
+                RegisterCommand(
+                    email = email,
+                    password = "Test1234!",
+                    nickname = "flow${System.nanoTime() % 1_000_000_000}",
+                ),
             )
         assertNotNull(registerResult.accessToken)
         assertNotNull(registerResult.refreshToken)
@@ -73,12 +77,20 @@ class AuthFlowIntegrationTest : IntegrationTestBase() {
     fun `should_throwDuplicateEmail_when_registerSameEmail`() {
         val email = "dup-${System.nanoTime()}@test.com"
         registerUseCase.register(
-            RegisterCommand(email = email, password = "Test1234!", nickname = "dup1${System.nanoTime() % 1_000_000_000}"),
+            RegisterCommand(
+                email = email,
+                password = "Test1234!",
+                nickname = "dup1${System.nanoTime() % 1_000_000_000}",
+            ),
         )
 
         assertThrows<DuplicateEmailException> {
             registerUseCase.register(
-                RegisterCommand(email = email, password = "Test1234!", nickname = "dup2${System.nanoTime() % 1_000_000_000}"),
+                RegisterCommand(
+                    email = email,
+                    password = "Test1234!",
+                    nickname = "dup2${System.nanoTime() % 1_000_000_000}",
+                ),
             )
         }
     }
@@ -87,7 +99,11 @@ class AuthFlowIntegrationTest : IntegrationTestBase() {
     fun `should_throwInvalidPassword_when_wrongPassword`() {
         val email = "wrong-${System.nanoTime()}@test.com"
         registerUseCase.register(
-            RegisterCommand(email = email, password = "Test1234!", nickname = "wrong${System.nanoTime() % 1_000_000_000}"),
+            RegisterCommand(
+                email = email,
+                password = "Test1234!",
+                nickname = "wrong${System.nanoTime() % 1_000_000_000}",
+            ),
         )
 
         assertThrows<InvalidPasswordException> {
