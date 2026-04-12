@@ -52,36 +52,4 @@ class SkillInfoAdapter(
         }, *skillIds.toTypedArray())
         return result
     }
-
-    override fun getSkillPrices(skillIds: Set<UUID>): Map<UUID, BigDecimal> {
-        if (skillIds.isEmpty()) return emptyMap()
-        val placeholders = skillIds.joinToString(", ") { "?" }
-        val sql = "SELECT public_id, price FROM skills WHERE public_id IN ($placeholders) AND status = 'PUBLISHED'"
-        val result = mutableMapOf<UUID, BigDecimal>()
-        jdbcTemplate.query(sql, { rs, _ ->
-            val price = rs.getBigDecimal("price")
-            if (price != null) {
-                result[rs.getObject("public_id", UUID::class.java)] = price
-            }
-        }, *skillIds.toTypedArray())
-        return result
-    }
-
-    override fun getSkillAuthorIds(skillIds: Set<UUID>): Map<UUID, UUID> {
-        if (skillIds.isEmpty()) return emptyMap()
-        val placeholders = skillIds.joinToString(", ") { "?" }
-        val sql =
-            """
-            SELECT s.public_id, u.public_id AS author_public_id
-            FROM skills s
-            JOIN users u ON u.id = s.author_id
-            WHERE s.public_id IN ($placeholders) AND s.status = 'PUBLISHED'
-            """.trimIndent()
-        val result = mutableMapOf<UUID, UUID>()
-        jdbcTemplate.query(sql, { rs, _ ->
-            result[rs.getObject("public_id", UUID::class.java)] =
-                rs.getObject("author_public_id", UUID::class.java)
-        }, *skillIds.toTypedArray())
-        return result
-    }
 }
