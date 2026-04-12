@@ -25,6 +25,22 @@ class SkillTagJdbcRepository(
         )
 
     /**
+     * 여러 스킬의 태그를 일괄 조회한다. N+1 방지용 IN 쿼리.
+     * @return skill 내부 id → 태그 목록 Map. 태그 없는 skill은 Map에 없음
+     */
+    fun findTagsBySkillIds(skillIds: Set<Long>): Map<Long, List<String>> {
+        if (skillIds.isEmpty()) return emptyMap()
+        val placeholders = skillIds.joinToString(", ") { "?" }
+        val sql = "SELECT skill_id, tag FROM skill_tags WHERE skill_id IN ($placeholders) ORDER BY skill_id, tag"
+        val result = mutableMapOf<Long, MutableList<String>>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            val id = rs.getLong("skill_id")
+            result.getOrPut(id) { mutableListOf() }.add(rs.getString("tag"))
+        }, *skillIds.toTypedArray())
+        return result
+    }
+
+    /**
      * 스킬의 태그를 저장한다. 기존 태그를 모두 삭제 후 새로 삽입한다.
      */
     fun saveTags(

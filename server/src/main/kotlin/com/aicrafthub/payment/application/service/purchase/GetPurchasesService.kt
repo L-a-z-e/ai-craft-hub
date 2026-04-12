@@ -24,10 +24,13 @@ class GetPurchasesService(
         size: Int,
     ): PurchasePageResult {
         val pagedResult = purchaseRepository.findByBuyerId(buyerId, page, size)
+        // N+1 방지: skillId를 모아 IN 쿼리로 일괄 조회
+        val skillIds = pagedResult.items.map { it.skillId }.toSet()
+        val titles = skillInfoPort.getSkillTitles(skillIds)
         return PurchasePageResult(
             items =
                 pagedResult.items.map {
-                    PurchaseResult.from(it, skillInfoPort.getSkillTitle(it.skillId))
+                    PurchaseResult.from(it, titles[it.skillId])
                 },
             totalElements = pagedResult.totalElements,
             totalPages = pagedResult.totalPages,

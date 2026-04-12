@@ -40,11 +40,16 @@ class SubscriptionRepositoryAdapter(
         return with(subscriptionMapper) { entity.toDomain(userId) }
     }
 
-    override fun findDueForRenewal(before: Instant): List<Subscription> =
-        jpaRepository.findDueForRenewal(before).mapNotNull { entity ->
-            val userPublicId = resolveUserPublicId(entity.userId) ?: return@mapNotNull null
+    override fun findDueForRenewal(before: Instant): List<Subscription> {
+        val entities = jpaRepository.findDueForRenewal(before)
+        // N+1 방지: userId를 모아 IN 쿼리로 일괄 조회
+        val userIds = entities.map { it.userId }.toSet()
+        val userPublicIds = resolveUsersPublicIds(userIds)
+        return entities.mapNotNull { entity ->
+            val userPublicId = userPublicIds[entity.userId] ?: return@mapNotNull null
             with(subscriptionMapper) { entity.toDomain(userPublicId) }
         }
+    }
 
     override fun findExpiredCancelled(before: Instant): List<Subscription> =
         jpaRepository.findExpiredCancelled(before).mapNotNull { entity ->
@@ -69,4 +74,16 @@ class SubscriptionRepositoryAdapter(
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 internalId,
             ).firstOrNull()
+
+    /** users 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveUsersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM users WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
 }

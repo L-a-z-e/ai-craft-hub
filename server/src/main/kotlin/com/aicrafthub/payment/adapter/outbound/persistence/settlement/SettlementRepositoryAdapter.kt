@@ -37,10 +37,15 @@ class SettlementRepositoryAdapter(
                 ?: return SettlementPagedResult(emptyList(), 0L, 0)
         val pageable = PageRequest.of(page, size)
         val pageResult = jpaRepository.findBySellerIdOrderByCreatedAtDesc(internalSellerId, pageable)
+        // N+1 방지: 루프 외부에서 IN 쿼리로 일괄 조회
+        val sellerIds = pageResult.content.map { it.sellerId }.toSet()
+        val orderIds = pageResult.content.map { it.orderId }.toSet()
+        val sellerPublicIds = resolveUsersPublicIds(sellerIds)
+        val orderPublicIds = resolveOrdersPublicIds(orderIds)
         val items =
             pageResult.content.mapNotNull { entity ->
-                val sellerPublicId = resolveUserPublicId(entity.sellerId) ?: return@mapNotNull null
-                val orderPublicId = resolveOrderPublicId(entity.orderId) ?: return@mapNotNull null
+                val sellerPublicId = sellerPublicIds[entity.sellerId] ?: return@mapNotNull null
+                val orderPublicId = orderPublicIds[entity.orderId] ?: return@mapNotNull null
                 with(settlementMapper) { entity.toDomain(sellerPublicId, orderPublicId) }
             }
         return SettlementPagedResult(
@@ -85,4 +90,28 @@ class SettlementRepositoryAdapter(
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 internalId,
             ).firstOrNull()
+
+    /** users 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveUsersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM users WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
+
+    /** orders 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveOrdersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM orders WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
 }

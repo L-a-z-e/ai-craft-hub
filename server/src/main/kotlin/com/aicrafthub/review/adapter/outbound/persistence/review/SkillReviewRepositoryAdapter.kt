@@ -39,9 +39,11 @@ class SkillReviewRepositoryAdapter(
     ): Page<SkillReview> {
         val internalSkillId = resolveSkillInternalId(skillId) ?: return Page.empty(pageable)
         val entityPage = jpaRepository.findBySkillId(internalSkillId, pageable)
+        val reviewerIds = entityPage.content.map { it.reviewerId }.toSet()
+        val reviewerPublicIds = resolveUsersPublicIds(reviewerIds)
         val items =
             entityPage.content.mapNotNull { entity ->
-                val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
+                val reviewerPublicId = reviewerPublicIds[entity.reviewerId] ?: return@mapNotNull null
                 with(skillReviewMapper) { entity.toDomain(skillId, reviewerPublicId) }
             }
         return PageImpl(items, pageable, entityPage.totalElements)
@@ -49,8 +51,11 @@ class SkillReviewRepositoryAdapter(
 
     override fun findAllBySkillId(skillId: UUID): List<SkillReview> {
         val internalSkillId = resolveSkillInternalId(skillId) ?: return emptyList()
-        return jpaRepository.findAllBySkillId(internalSkillId).mapNotNull { entity ->
-            val reviewerPublicId = resolveUserPublicId(entity.reviewerId) ?: return@mapNotNull null
+        val entities = jpaRepository.findAllBySkillId(internalSkillId)
+        val reviewerIds = entities.map { it.reviewerId }.toSet()
+        val reviewerPublicIds = resolveUsersPublicIds(reviewerIds)
+        return entities.mapNotNull { entity ->
+            val reviewerPublicId = reviewerPublicIds[entity.reviewerId] ?: return@mapNotNull null
             with(skillReviewMapper) { entity.toDomain(skillId, reviewerPublicId) }
         }
     }
@@ -103,4 +108,16 @@ class SkillReviewRepositoryAdapter(
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 internalId,
             ).firstOrNull()
+
+    /** users 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveUsersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM users WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
 }

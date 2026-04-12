@@ -41,4 +41,15 @@ class SkillInfoAdapter(
                 { rs, _ -> rs.getString("title") },
                 skillId,
             ).firstOrNull()
+
+    override fun getSkillTitles(skillIds: Set<UUID>): Map<UUID, String> {
+        if (skillIds.isEmpty()) return emptyMap()
+        val placeholders = skillIds.joinToString(", ") { "?" }
+        val sql = "SELECT public_id, title FROM skills WHERE public_id IN ($placeholders) AND status = 'PUBLISHED'"
+        val result = mutableMapOf<UUID, String>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getObject("public_id", UUID::class.java)] = rs.getString("title")
+        }, *skillIds.toTypedArray())
+        return result
+    }
 }
