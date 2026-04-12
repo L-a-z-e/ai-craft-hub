@@ -51,11 +51,16 @@ class SubscriptionRepositoryAdapter(
         }
     }
 
-    override fun findExpiredCancelled(before: Instant): List<Subscription> =
-        jpaRepository.findExpiredCancelled(before).mapNotNull { entity ->
-            val userPublicId = resolveUserPublicId(entity.userId) ?: return@mapNotNull null
+    override fun findExpiredCancelled(before: Instant): List<Subscription> {
+        val entities = jpaRepository.findExpiredCancelled(before)
+        // N+1 방지: userId를 모아 IN 쿼리로 일괄 조회
+        val userIds = entities.map { it.userId }.toSet()
+        val userPublicIds = resolveUsersPublicIds(userIds)
+        return entities.mapNotNull { entity ->
+            val userPublicId = userPublicIds[entity.userId] ?: return@mapNotNull null
             with(subscriptionMapper) { entity.toDomain(userPublicId) }
         }
+    }
 
     /** users.public_id(UUID) → users.id(Long) 조회 */
     private fun resolveUserInternalId(userId: UUID): Long? =
