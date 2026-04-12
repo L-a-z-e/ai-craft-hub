@@ -66,20 +66,6 @@ class SkillTest {
             val archived = skill.archive()
             assertEquals(SkillStatus.ARCHIVED, archived.status)
         }
-
-        @Test
-        fun `should_revertToDraft_when_published`() {
-            val skill = createTestSkill().publish()
-            val draft = skill.revertToDraft()
-            assertEquals(SkillStatus.DRAFT, draft.status)
-        }
-
-        @Test
-        fun `should_revertToDraft_when_archived`() {
-            val skill = createTestSkill().publish().archive()
-            val draft = skill.revertToDraft()
-            assertEquals(SkillStatus.DRAFT, draft.status)
-        }
     }
 
     @Nested

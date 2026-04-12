@@ -83,11 +83,6 @@ class Skill(
     fun archive(): Skill = copy(status = SkillStatus.ARCHIVED)
 
     /**
-     * 초안으로 되돌린다 (PUBLISHED/ARCHIVED → DRAFT).
-     */
-    fun revertToDraft(): Skill = copy(status = SkillStatus.DRAFT)
-
-    /**
      * 버전을 증가시킨다.
      */
     fun bumpVersion(type: BumpType): Skill = copy(version = version.bump(type))

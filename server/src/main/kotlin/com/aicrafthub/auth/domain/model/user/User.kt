@@ -35,10 +35,6 @@ class User(
 
     fun hasRole(role: UserRole): Boolean = role in roles
 
-    fun addRole(role: UserRole): User = copy(roles = roles + role)
-
-    fun removeRole(role: UserRole): User = copy(roles = roles - role)
-
     fun incrementLoginFailCount(): User =
         copy(
             loginFailCount = loginFailCount + 1,
