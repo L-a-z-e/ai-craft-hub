@@ -138,10 +138,12 @@ class SkillRepositoryAdapter(
                 qualityScoreRepository.findAllById(skillIds).associateBy { it.skillId }
             }
         val tagsMap = tagRepository.findTagsBySkillIds(skillIds)
+        val categoryInternalIds = pageResult.content.mapNotNull { it.categoryId }.toSet()
+        val categoryPublicIdMap = resolveCategoryPublicIds(categoryInternalIds)
         val items =
             pageResult.content.map { entity ->
                 val tags = tagsMap[entity.id] ?: emptyList()
-                val categoryPublicId = entity.categoryId?.let { resolveCategoryPublicId(it) }
+                val categoryPublicId = entity.categoryId?.let { categoryPublicIdMap[it] }
                 val qualityScore = qualityScoreMap[entity.id]?.let { with(skillMapper) { it.toQualityScore() } }
                 with(
                     skillMapper,
@@ -197,4 +199,16 @@ class SkillRepositoryAdapter(
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 internalId,
             ).firstOrNull()
+
+    /** categories.id(Long) 여러 개를 categories.public_id(UUID)로 일괄 변환한다. (N+1 방지) */
+    private fun resolveCategoryPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM categories WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
 }
