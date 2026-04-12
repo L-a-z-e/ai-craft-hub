@@ -16,7 +16,6 @@ import com.aicrafthub.payment.domain.exception.payment.PaymentAlreadyConfirmedEx
 import com.aicrafthub.payment.domain.exception.payment.PaymentConfirmationFailedException
 import com.aicrafthub.payment.domain.exception.payment.TransactionNotFoundException
 import com.aicrafthub.payment.domain.model.payment.PaymentRecord
-import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.shared.OrderId
 import com.aicrafthub.payment.domain.service.PaymentDomainService
@@ -118,7 +117,7 @@ class ConfirmPaymentService(
 
             // 구매 내역 생성
             val purchase =
-                Purchase.create(
+                paymentDomainService.createPurchase(
                     buyerId = confirmedTransaction.buyerId,
                     skillId = confirmedTransaction.skillId,
                     orderId = confirmedTransaction.id,

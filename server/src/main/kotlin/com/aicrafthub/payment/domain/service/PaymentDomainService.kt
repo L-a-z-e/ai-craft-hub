@@ -1,6 +1,7 @@
 package com.aicrafthub.payment.domain.service
 
 import com.aicrafthub.payment.domain.model.payment.Transaction
+import com.aicrafthub.payment.domain.model.purchase.Purchase
 import com.aicrafthub.payment.domain.model.settlement.SettlementRecord
 import com.aicrafthub.payment.domain.model.shared.Money
 import com.aicrafthub.payment.domain.model.shared.TransactionId
@@ -28,6 +29,16 @@ class PaymentDomainService {
         transaction: Transaction,
         amount: Money,
     ): Boolean = transaction.canConfirm() && transaction.amount == amount
+
+    /**
+     * 구매 내역을 생성한다.
+     * application.service 에서 purchase sub-concept 직접 참조를 제거하기 위해 경유한다.
+     */
+    fun createPurchase(
+        buyerId: UUID,
+        skillId: UUID,
+        orderId: TransactionId,
+    ): Purchase = Purchase.create(buyerId, skillId, orderId)
 
     /**
      * 판매자의 정산 기록을 생성한다.
