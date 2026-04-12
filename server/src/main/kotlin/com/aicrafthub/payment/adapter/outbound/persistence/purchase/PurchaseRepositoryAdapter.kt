@@ -57,11 +57,18 @@ class PurchaseRepositoryAdapter(
                 ?: return PurchasePagedResult(emptyList(), 0L, 0)
         val pageable = PageRequest.of(page, size)
         val pageResult = jpaRepository.findByBuyerIdOrderByPurchasedAtDesc(internalBuyerId, pageable)
+        // N+1 방지: 루프 외부에서 IN 쿼리로 일괄 조회
+        val buyerIds = pageResult.content.map { it.buyerId }.toSet()
+        val skillIds = pageResult.content.map { it.skillId }.toSet()
+        val orderIds = pageResult.content.map { it.orderId }.toSet()
+        val buyerPublicIds = resolveUsersPublicIds(buyerIds)
+        val skillPublicIds = resolveSkillsPublicIds(skillIds)
+        val orderPublicIds = resolveOrdersPublicIds(orderIds)
         val items =
             pageResult.content.mapNotNull { entity ->
-                val buyerPublicId = resolveUserPublicId(entity.buyerId) ?: return@mapNotNull null
-                val skillPublicId = resolveSkillPublicId(entity.skillId) ?: return@mapNotNull null
-                val orderPublicId = resolveOrderPublicId(entity.orderId) ?: return@mapNotNull null
+                val buyerPublicId = buyerPublicIds[entity.buyerId] ?: return@mapNotNull null
+                val skillPublicId = skillPublicIds[entity.skillId] ?: return@mapNotNull null
+                val orderPublicId = orderPublicIds[entity.orderId] ?: return@mapNotNull null
                 with(purchaseMapper) { entity.toDomain(buyerPublicId, skillPublicId, orderPublicId) }
             }
         return PurchasePagedResult(
@@ -124,4 +131,40 @@ class PurchaseRepositoryAdapter(
                 { rs, _ -> rs.getObject("public_id", UUID::class.java) },
                 internalId,
             ).firstOrNull()
+
+    /** users 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveUsersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM users WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
+
+    /** skills 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveSkillsPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM skills WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
+
+    /** orders 내부 id 여러 건 → public_id 일괄 조회. N+1 방지용 IN 쿼리 */
+    private fun resolveOrdersPublicIds(internalIds: Set<Long>): Map<Long, UUID> {
+        if (internalIds.isEmpty()) return emptyMap()
+        val placeholders = internalIds.joinToString(", ") { "?" }
+        val sql = "SELECT id, public_id FROM orders WHERE id IN ($placeholders)"
+        val result = mutableMapOf<Long, UUID>()
+        jdbcTemplate.query(sql, { rs, _ ->
+            result[rs.getLong("id")] = rs.getObject("public_id", UUID::class.java)
+        }, *internalIds.toTypedArray())
+        return result
+    }
 }
