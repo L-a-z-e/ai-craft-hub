@@ -55,7 +55,7 @@ class LabSkillInfoAdapter(
             FROM skills s
             LEFT JOIN skill_tags st ON st.skill_id = s.id
             WHERE s.public_id IN ($placeholders) AND s.status = 'PUBLISHED'
-            GROUP BY s.public_id, s.title, s.description
+            GROUP BY s.id, s.public_id, s.title, s.description
             """.trimIndent()
 
         return jdbcTemplate.query(sql, { rs, _ ->
