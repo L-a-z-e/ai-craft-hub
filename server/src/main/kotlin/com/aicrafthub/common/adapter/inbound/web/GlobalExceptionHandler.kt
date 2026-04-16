@@ -7,6 +7,7 @@ import com.aicrafthub.common.domain.model.BusinessException
 import com.aicrafthub.common.domain.model.CommonErrorCode
 import com.aicrafthub.common.domain.model.ErrorCode
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
@@ -50,6 +51,32 @@ class GlobalExceptionHandler(
                 )
             }
         log.warn("Validation failed: {}", details)
+        return ResponseEntity.status(CommonErrorCode.INVALID_INPUT.httpStatus).body(
+            ApiResponse.error(
+                ErrorResponse(
+                    code = CommonErrorCode.INVALID_INPUT.code,
+                    message = CommonErrorCode.INVALID_INPUT.message,
+                    path = request.requestURI,
+                    details = details,
+                ),
+            ),
+        )
+    }
+
+    @ExceptionHandler(ConstraintViolationException::class)
+    fun handleConstraintViolation(
+        ex: ConstraintViolationException,
+        request: HttpServletRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        val details =
+            ex.constraintViolations.map { violation ->
+                FieldError(
+                    field = violation.propertyPath.toString(),
+                    message = violation.message,
+                    rejectedValue = violation.invalidValue,
+                )
+            }
+        log.warn("Constraint violation: {}", details)
         return ResponseEntity.status(CommonErrorCode.INVALID_INPUT.httpStatus).body(
             ApiResponse.error(
                 ErrorResponse(
