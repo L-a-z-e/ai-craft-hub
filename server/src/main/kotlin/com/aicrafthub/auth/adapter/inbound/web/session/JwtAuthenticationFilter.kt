@@ -31,9 +31,11 @@ class JwtAuthenticationFilter(
             val claims = tokenProvider.validateAccessToken(token)
             if (claims != null && !tokenBlacklist.isBlacklisted(claims.jti)) {
                 val authorities = claims.roles.map { SimpleGrantedAuthority("ROLE_$it") }
+                // UserId(value class)는 data class 내에서 boxing 유지됨
+                // @AuthenticationPrincipal이 UUID를 기대하므로 .value로 unbox
                 val authentication =
                     UsernamePasswordAuthenticationToken(
-                        claims.userId,
+                        claims.userId.value,
                         null,
                         authorities,
                     )
