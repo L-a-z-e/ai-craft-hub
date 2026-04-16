@@ -145,10 +145,13 @@ class CreatorStatsAdapter(
         val internalId = resolveUserInternalId(userId) ?: return emptyList()
         return jdbcTemplate.query(
             """
-            SELECT s.public_id, s.title, s.avg_rating, s.download_count,
-                   COALESCE(view_counts.cnt, 0) as views,
-                   COALESCE(purchase_counts.cnt, 0) as purchases
+            SELECT s.public_id, s.title,
+                   COALESCE(ss.avg_rating, 0.0) AS avg_rating,
+                   COALESCE(ss.download_count, 0) AS download_count,
+                   COALESCE(view_counts.cnt, 0) AS views,
+                   COALESCE(purchase_counts.cnt, 0) AS purchases
             FROM skills s
+            LEFT JOIN skill_stats ss ON s.id = ss.skill_id
             LEFT JOIN (
                 SELECT skill_id, COUNT(*) as cnt FROM skill_usage_logs WHERE action = 'VIEW' GROUP BY skill_id
             ) view_counts ON s.id = view_counts.skill_id

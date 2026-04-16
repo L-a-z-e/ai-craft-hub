@@ -3,7 +3,7 @@ const API_BASE = process.env.API_BASE_URL ?? 'http://localhost:8080';
 const TEST_USER = {
   email: 'e2e-test@aicrafthub.com',
   password: 'TestPass123!',
-  nickname: 'E2E Tester',
+  nickname: 'E2ETester',
 };
 
 async function globalSetup() {

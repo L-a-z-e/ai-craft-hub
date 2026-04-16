@@ -10,22 +10,20 @@ import com.aicrafthub.market.domain.model.search.SearchCriteria
 import com.aicrafthub.market.domain.model.search.SortOption
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
-import tools.jackson.databind.json.JsonMapper
 import java.sql.ResultSet
 import java.util.UUID
 
 /**
  * PostgreSQL pg_trgm + ILIKE 기반 마켓 검색 어댑터.
+ * V35 이후 skills.id = BIGINT, skills.public_id = UUID 구조 적용.
+ * V38 이후 users.nickname = user_profiles.nickname.
+ * V39 이후 avg_rating/review_count/download_count = skill_stats 테이블 참조.
  * Phase 2에서 OpenSearch 어댑터로 교체 가능.
  */
 @Repository
 class PgSearchAdapter(
     private val jdbcTemplate: JdbcTemplate,
 ) : SearchPort {
-    companion object {
-        private val jsonMapper: JsonMapper = JsonMapper.builder().build()
-    }
-
     override fun search(criteria: SearchCriteria): SearchResult {
         val (whereSql, whereParams) = buildWhereClause(criteria)
         val (havingSql, havingParams) = buildHavingClause(criteria)
@@ -52,16 +50,24 @@ class PgSearchAdapter(
 
         val dataSql =
             """
-            SELECT s.id, s.title, s.description, s.author_id, u.nickname AS author_nickname,
-                   s.category_id, c.name AS category_name, s.version, s.license,
-                   s.avg_rating, s.review_count, s.download_count, s.thumbnail_url, s.created_at,
+            SELECT s.public_id AS id, s.title, s.description,
+                   u.public_id AS author_id, up.nickname AS author_nickname,
+                   c.public_id AS category_id, c.name AS category_name,
+                   s.version, s.license,
+                   COALESCE(ss.avg_rating, 0.0) AS avg_rating,
+                   COALESCE(ss.review_count, 0) AS review_count,
+                   COALESCE(ss.download_count, 0) AS download_count,
+                   s.thumbnail_url, s.created_at,
                    ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) AS tags
             FROM skills s
             LEFT JOIN users u ON u.id = s.author_id
+            LEFT JOIN user_profiles up ON up.user_id = s.author_id
             LEFT JOIN categories c ON c.id = s.category_id
             LEFT JOIN skill_tags st ON st.skill_id = s.id
+            LEFT JOIN skill_stats ss ON ss.skill_id = s.id
             $whereSql
-            GROUP BY s.id, u.nickname, c.name
+            GROUP BY s.id, s.public_id, u.public_id, up.nickname, c.public_id, c.name,
+                     ss.avg_rating, ss.review_count, ss.download_count
             $havingSql
             $orderBy
             LIMIT ? OFFSET ?
@@ -75,18 +81,29 @@ class PgSearchAdapter(
     override fun findPublishedById(skillId: UUID): MarketSkillDetail? {
         val sql =
             """
-            SELECT s.id, s.title, s.description, s.author_id, u.nickname AS author_nickname,
-                   s.category_id, c.name AS category_name, s.version, s.license, s.skill_md,
-                   s.quality_score,
-                   s.avg_rating, s.review_count, s.download_count, s.thumbnail_url,
+            SELECT s.public_id AS id, s.title, s.description,
+                   u.public_id AS author_id, up.nickname AS author_nickname,
+                   c.public_id AS category_id, c.name AS category_name,
+                   s.version, s.license, s.skill_md,
+                   sqc.overall_score AS quality_score_value,
+                   sqc.completeness, sqc.structure, sqc.clarity,
+                   COALESCE(ss.avg_rating, 0.0) AS avg_rating,
+                   COALESCE(ss.review_count, 0) AS review_count,
+                   COALESCE(ss.download_count, 0) AS download_count,
+                   s.thumbnail_url,
                    s.created_at, s.updated_at,
                    ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) AS tags
             FROM skills s
             LEFT JOIN users u ON u.id = s.author_id
+            LEFT JOIN user_profiles up ON up.user_id = s.author_id
             LEFT JOIN categories c ON c.id = s.category_id
             LEFT JOIN skill_tags st ON st.skill_id = s.id
-            WHERE s.id = ? AND s.status = 'PUBLISHED'
-            GROUP BY s.id, u.nickname, c.name
+            LEFT JOIN skill_stats ss ON ss.skill_id = s.id
+            LEFT JOIN skill_quality_scores sqc ON sqc.skill_id = s.id
+            WHERE s.public_id = ? AND s.status = 'PUBLISHED'
+            GROUP BY s.id, s.public_id, u.public_id, up.nickname, c.public_id, c.name,
+                     ss.avg_rating, ss.review_count, ss.download_count,
+                     sqc.overall_score, sqc.completeness, sqc.structure, sqc.clarity
             """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ -> mapToDetail(rs) }, skillId).firstOrNull()
     }
@@ -101,10 +118,11 @@ class PgSearchAdapter(
         val escapeSuffix = if (needsEscape) " ESCAPE '\\'" else ""
         val sql =
             """
-            SELECT s.id, s.title
+            SELECT s.public_id AS id, s.title
             FROM skills s
+            LEFT JOIN skill_stats ss ON ss.skill_id = s.id
             WHERE s.status = 'PUBLISHED' AND s.title ILIKE ?$escapeSuffix
-            ORDER BY s.download_count DESC, s.created_at DESC
+            ORDER BY COALESCE(ss.download_count, 0) DESC, s.created_at DESC
             LIMIT ?
             """.trimIndent()
         return jdbcTemplate.query(sql, { rs, _ ->
@@ -129,7 +147,7 @@ class PgSearchAdapter(
             params.add(pattern)
         }
         if (criteria.categoryId != null) {
-            conditions.add("s.category_id = ?")
+            conditions.add("c.public_id = ?")
             params.add(criteria.categoryId)
         }
         if (!criteria.license.isNullOrBlank()) {
@@ -151,8 +169,9 @@ class PgSearchAdapter(
     private fun buildOrderByClause(sort: SortOption): String =
         when (sort) {
             SortOption.NEWEST -> "ORDER BY s.created_at DESC"
-            SortOption.POPULAR -> "ORDER BY s.download_count DESC, s.created_at DESC"
-            SortOption.TOP_RATED -> "ORDER BY s.avg_rating DESC, s.review_count DESC, s.created_at DESC"
+            SortOption.POPULAR -> "ORDER BY COALESCE(ss.download_count, 0) DESC, s.created_at DESC"
+            SortOption.TOP_RATED ->
+                "ORDER BY COALESCE(ss.avg_rating, 0.0) DESC, COALESCE(ss.review_count, 0) DESC, s.created_at DESC"
         }
 
     /**
@@ -215,7 +234,7 @@ class PgSearchAdapter(
             version = rs.getString("version"),
             license = rs.getString("license"),
             skillMd = rs.getString("skill_md"),
-            qualityScore = parseQualityScore(rs.getString("quality_score")),
+            qualityScore = parseQualityScoreFromColumns(rs),
             avgRating = rs.getDouble("avg_rating"),
             reviewCount = rs.getInt("review_count"),
             downloadCount = rs.getInt("download_count"),
@@ -224,20 +243,15 @@ class PgSearchAdapter(
             updatedAt = rs.getTimestamp("updated_at").toInstant(),
         )
 
-    private fun parseQualityScore(json: String?): QualityScoreData? {
-        if (json == null) return null
-        return try {
-            val typeRef = object : tools.jackson.core.type.TypeReference<Map<String, Any>>() {}
-            val map: Map<String, Any> = jsonMapper.readValue(json, typeRef)
-            val score = (map["score"] as? Number)?.toDouble() ?: 0.0
-            val breakdownRaw = (map["breakdown"] as? Map<*, *>) ?: emptyMap<String, Any>()
-            val breakdown =
-                breakdownRaw.entries.associate { (k, v) ->
-                    k.toString() to ((v as? Number)?.toDouble() ?: 0.0)
-                }
-            QualityScoreData(score = score, breakdown = breakdown)
-        } catch (_: Exception) {
-            null
-        }
+    /** V39 분리 이후: skill_quality_scores 정규 컬럼에서 QualityScoreData 조립 */
+    private fun parseQualityScoreFromColumns(rs: ResultSet): QualityScoreData? {
+        val overallScore = rs.getObject("quality_score_value") as? Number ?: return null
+        val breakdown =
+            buildMap {
+                rs.getObject("completeness")?.let { put("completeness", (it as Number).toDouble()) }
+                rs.getObject("structure")?.let { put("structure", (it as Number).toDouble()) }
+                rs.getObject("clarity")?.let { put("clarity", (it as Number).toDouble()) }
+            }
+        return QualityScoreData(score = overallScore.toDouble(), breakdown = breakdown)
     }
 }

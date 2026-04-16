@@ -61,9 +61,10 @@ class FollowRepositoryAdapter(
         val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
         val sql =
             """
-            SELECT u.public_id AS user_id, u.nickname, f.created_at
+            SELECT u.public_id AS user_id, up.nickname, f.created_at
             FROM follows f
             JOIN users u ON u.id = f.following_id
+            LEFT JOIN user_profiles up ON up.user_id = f.following_id
             WHERE f.follower_id = ?
             ORDER BY f.created_at DESC
             LIMIT ? OFFSET ?
@@ -85,9 +86,10 @@ class FollowRepositoryAdapter(
         val internalUserId = resolveUserInternalId(userId) ?: return emptyList()
         val sql =
             """
-            SELECT u.public_id AS user_id, u.nickname, f.created_at
+            SELECT u.public_id AS user_id, up.nickname, f.created_at
             FROM follows f
             JOIN users u ON u.id = f.follower_id
+            LEFT JOIN user_profiles up ON up.user_id = f.follower_id
             WHERE f.following_id = ?
             ORDER BY f.created_at DESC
             LIMIT ? OFFSET ?

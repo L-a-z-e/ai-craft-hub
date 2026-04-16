@@ -32,9 +32,14 @@ class SkillComponentMapper {
     /**
      * 도메인 모델을 JPA 엔티티로 변환한다.
      * skillInternalId: skills.public_id(UUID) → skills.id(Long) 조회 결과 (Adapter에서 전달)
+     * internalId: skill_components.id(Long). 0이면 신규 INSERT, 0이 아니면 UPDATE.
      */
-    fun SkillComponent.toJpaEntity(skillInternalId: Long): SkillComponentJpaEntity =
+    fun SkillComponent.toJpaEntity(
+        skillInternalId: Long,
+        internalId: Long = 0L,
+    ): SkillComponentJpaEntity =
         SkillComponentJpaEntity(
+            id = internalId,
             publicId = id.value,
             skillId = skillInternalId,
             type = type.name,

@@ -64,6 +64,11 @@ abstract class IntegrationTestBase {
             registry.add("spring.security.oauth2.client.provider.kakao.user-name-attribute") { "id" }
             registry.add("spring.security.oauth2.client.registration.google.client-id") { "test" }
             registry.add("spring.security.oauth2.client.registration.google.client-secret") { "test" }
+            // 통합 테스트에서 Rate Limiting 완화
+            registry.add("app.rate-limit.auth.capacity") { 1000 }
+            registry.add("app.rate-limit.auth.refill-tokens") { 1000 }
+            registry.add("app.rate-limit.api.capacity") { 1000 }
+            registry.add("app.rate-limit.api.refill-tokens") { 1000 }
         }
     }
 }

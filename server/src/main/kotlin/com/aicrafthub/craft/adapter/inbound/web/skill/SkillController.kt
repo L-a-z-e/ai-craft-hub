@@ -77,7 +77,7 @@ class SkillController(
                         title = request.title,
                         description = request.description,
                         categoryId = request.categoryId,
-                        tags = request.tags,
+                        tags = request.tags.orEmpty(),
                         license = request.license,
                         price = request.price,
                         previewContent = request.previewContent,

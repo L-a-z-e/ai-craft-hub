@@ -272,6 +272,55 @@ class DiscussionServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("질문 작성 — PUBLISHED 상태 가드")
+    inner class CreateQuestion {
+        @Test
+        fun `should_throw_when_createOnNonPublishedSkill`() {
+            // DRAFT/ARCHIVED 상태의 스킬에 질문 작성 시도 → SKILL_NOT_PUBLISHED(404)
+            every { skillInfoPort.existsPublished(skillId) } returns false
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.createQuestion(skillId, authorId, "질문 제목", "질문 내용")
+                }
+            assertEquals(CommunityErrorCode.SKILL_NOT_PUBLISHED.code, ex.errorCode.code)
+        }
+    }
+
+    @Nested
+    @DisplayName("acceptAnswer — 정상 채택")
+    inner class AcceptAnswer {
+        @Test
+        fun `should_acceptAnswer_when_skillOwner`() {
+            val reply = Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "채택 대상 답변")
+            val savedSlot = slot<Discussion>()
+
+            every { discussionRepository.findById(reply.id) } returns reply
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+            every { discussionRepository.save(capture(savedSlot)) } answers { savedSlot.captured }
+
+            service.acceptAnswer(reply.id.value, skillAuthorId)
+
+            assertTrue(savedSlot.captured.isAccepted)
+        }
+
+        @Test
+        fun `should_throw_when_acceptByNonOwner`() {
+            val reply = Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "채택 대상 답변")
+            val otherId = UUID.randomUUID()
+
+            every { discussionRepository.findById(reply.id) } returns reply
+            every { skillInfoPort.getAuthorId(skillId) } returns skillAuthorId
+
+            val ex =
+                assertThrows<BusinessException> {
+                    service.acceptAnswer(reply.id.value, otherId)
+                }
+            assertEquals(CommunityErrorCode.ONLY_SKILL_AUTHOR_CAN_ACCEPT.code, ex.errorCode.code)
+        }
+    }
+
     private fun makeAcceptedReply(): Discussion =
         Discussion.createReply(skillId, authorId, DiscussionId.generate(), 0, "채택된 답변").acceptAnswer()
 }
