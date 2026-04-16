@@ -53,16 +53,21 @@ class CommunitySkillInfoAdapter(
 
         val dataSql =
             """
-            SELECT s.public_id, s.title, s.description, u.public_id AS author_public_id, u.nickname AS author_nickname,
-                   c.name AS category_name, s.avg_rating, s.review_count, s.download_count,
+            SELECT s.public_id, s.title, s.description, u.public_id AS author_public_id, up.nickname AS author_nickname,
+                   c.name AS category_name, COALESCE(ss.avg_rating, 0) AS avg_rating,
+                   COALESCE(ss.review_count, 0) AS review_count,
+                   COALESCE(ss.download_count, 0) AS download_count,
                    s.thumbnail_url, s.created_at,
                    ARRAY_AGG(DISTINCT st.tag) FILTER (WHERE st.tag IS NOT NULL) AS tags
             FROM skills s
             LEFT JOIN users u ON u.id = s.author_id
+            LEFT JOIN user_profiles up ON up.user_id = s.author_id
             LEFT JOIN categories c ON c.id = s.category_id
+            LEFT JOIN skill_stats ss ON ss.skill_id = s.id
             LEFT JOIN skill_tags st ON st.skill_id = s.id
             WHERE s.author_id IN ($followSubquery) AND s.status = 'PUBLISHED'
-            GROUP BY s.public_id, s.title, s.description, u.public_id, u.nickname, c.name, s.avg_rating, s.review_count, s.download_count, s.thumbnail_url, s.created_at
+            GROUP BY s.public_id, s.title, s.description, u.public_id, up.nickname, c.name,
+                     ss.avg_rating, ss.review_count, ss.download_count, s.thumbnail_url, s.created_at
             ORDER BY s.created_at DESC
             LIMIT ? OFFSET ?
             """.trimIndent()
@@ -85,7 +90,7 @@ class CommunitySkillInfoAdapter(
                     thumbnailUrl = rs.getString("thumbnail_url"),
                     createdAt = rs.getTimestamp("created_at").toInstant(),
                 )
-            }, userId, userId, size, page * size)
+            }, userId, size, page * size)
 
         return FeedResult(items = items, totalElements = totalElements)
     }
