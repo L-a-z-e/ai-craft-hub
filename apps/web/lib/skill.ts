@@ -27,11 +27,14 @@ export const skillApi = {
     if (params?.page != null) query.set('page', String(params.page))
     if (params?.size != null) query.set('size', String(params.size))
     const qs = query.toString()
-    return api.get<PageResponse<SkillSummary>>(`/api/v1/skills/my${qs ? `?${qs}` : ''}`)
+    return api.get<PageResponse<SkillSummary>>(`/api/v1/skills/me${qs ? `?${qs}` : ''}`)
   },
 
   getById: (id: string) =>
     api.get<Skill>(`/api/v1/skills/${id}`),
+
+  getForEdit: (id: string) =>
+    api.get<Skill>(`/api/v1/skills/${id}/edit`),
 
   update: (id: string, data: UpdateSkillRequest) =>
     api.put<Skill>(`/api/v1/skills/${id}`, data),

@@ -19,7 +19,7 @@ data class CreateSkillRequest(
     @field:Schema(description = "카테고리 ID")
     val categoryId: UUID? = null,
     @field:Schema(description = "태그 목록", example = "[\"code-review\", \"automation\"]")
-    val tags: List<String> = emptyList(),
+    val tags: List<String>? = null,
     @field:Schema(description = "라이선스", example = "FREE_OPEN")
     @field:NotBlank
     val license: String,

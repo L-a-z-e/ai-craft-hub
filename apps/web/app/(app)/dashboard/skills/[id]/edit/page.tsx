@@ -40,8 +40,8 @@ function SkillEditor({ skillId }: { skillId: string }) {
       setError('')
       try {
         const [skill, components] = await Promise.all([
-          skillApi.getById(skillId),
-          componentApi.getAll(skillId),
+          skillApi.getForEdit(skillId),
+          componentApi.getAll(skillId).catch(() => []),
         ])
         dispatch({ type: 'INIT_SKILL', payload: { skill, components } })
       } catch (err) {

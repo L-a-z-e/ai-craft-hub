@@ -19,7 +19,9 @@ class SkillComponentRepositoryAdapter(
 ) : SkillComponentRepository {
     override fun save(component: SkillComponent): SkillComponent {
         val skillInternalId = resolveSkillInternalId(component.skillId.value) ?: 0L
-        val entity = with(skillComponentMapper) { component.toJpaEntity(skillInternalId) }
+        // 기존 엔티티가 있으면 Long id를 재사용하여 INSERT 대신 UPDATE가 실행되도록 한다.
+        val existingId = jpaRepository.findByPublicId(component.id.value)?.id ?: 0L
+        val entity = with(skillComponentMapper) { component.toJpaEntity(skillInternalId, existingId) }
         val saved = jpaRepository.save(entity)
         return with(skillComponentMapper) { saved.toDomain(component.skillId) }
     }

@@ -46,7 +46,7 @@ export default function VersionsPage({
       setIsLoading(true)
       try {
         const [skillData, versionsData] = await Promise.all([
-          skillApi.getById(id),
+          skillApi.getForEdit(id),
           skillApi.getVersions(id),
         ])
         setSkill(skillData)
@@ -73,7 +73,7 @@ export default function VersionsPage({
       await skillApi.createVersion(id, { changelog: changelog || undefined, bumpType })
       // 목록 갱신
       const [updatedSkill, updatedVersions] = await Promise.all([
-        skillApi.getById(id),
+        skillApi.getForEdit(id),
         skillApi.getVersions(id),
       ])
       setSkill(updatedSkill)

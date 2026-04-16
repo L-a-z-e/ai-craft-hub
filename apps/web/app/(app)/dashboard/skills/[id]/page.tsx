@@ -57,8 +57,8 @@ export default function SkillDetailPage({ params }: SkillDetailPageProps) {
       setError('')
       try {
         const [skillData, componentData] = await Promise.all([
-          skillApi.getById(id),
-          componentApi.getAll(id),
+          skillApi.getForEdit(id),
+          componentApi.getAll(id).catch(() => []),
         ])
         setSkill(skillData)
         setComponents(componentData)
