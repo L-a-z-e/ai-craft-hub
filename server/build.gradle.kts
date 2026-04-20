@@ -57,7 +57,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
 
     // OpenAPI
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3")
 
     // Observability
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
@@ -69,17 +69,17 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webflux")
 
     // Resilience4j (Circuit Breaker — ai-service 장애 격리)
-    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.3.0")
+    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.4.0")
 
     // S3 (파일 업로드 — presigned URL)
-    implementation(platform("software.amazon.awssdk:bom:2.31.51"))
+    implementation(platform("software.amazon.awssdk:bom:2.42.36"))
     implementation("software.amazon.awssdk:s3")
 
     // Rate Limiting (Bucket4j in-memory token bucket)
-    implementation("com.bucket4j:bucket4j_jdk17-core:8.14.0")
+    implementation("com.bucket4j:bucket4j_jdk17-core:8.18.0")
 
     // Caffeine Cache (RateLimitFilter LRU eviction)
-    implementation("com.github.ben-manes.caffeine:caffeine:3.2.0")
+    implementation("com.github.ben-manes.caffeine:caffeine:3.2.3")
 
     // PGVector (embedding 컬럼 JDBC 지원)
     implementation("com.pgvector:pgvector:0.1.6")
@@ -94,8 +94,8 @@ dependencies {
     // Test
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
-    testImplementation("io.mockk:mockk:1.13.16")
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
+    testImplementation("io.mockk:mockk:1.14.9")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.2")
 
     // Testcontainers
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
