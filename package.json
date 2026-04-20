@@ -11,6 +11,6 @@
     "dev:mobile": "pnpm --filter @aicrafthub/mobile start"
   },
   "devDependencies": {
-    "turbo": "^2.5.0"
+    "turbo": "^2.9.6"
   }
 }
