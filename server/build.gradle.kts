@@ -1,10 +1,10 @@
 plugins {
-    id("org.springframework.boot") version "4.0.5"
+    id("org.springframework.boot") version "4.0.6"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.3.20"
-    kotlin("plugin.spring") version "2.3.20"
-    kotlin("plugin.jpa") version "2.3.20"
-    id("com.google.devtools.ksp") version "2.3.6"
+    kotlin("jvm") version "2.3.21"
+    kotlin("plugin.spring") version "2.3.21"
+    kotlin("plugin.jpa") version "2.3.21"
+    id("com.google.devtools.ksp") version "2.3.7"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     // detekt 1.23.8 is incompatible with Kotlin 2.3.20 (compiled against 2.0.21)
     // Enable when detekt 2.0 stable is released
@@ -57,7 +57,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
 
     // OpenAPI
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3")
 
     // Observability
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
@@ -69,17 +69,17 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webflux")
 
     // Resilience4j (Circuit Breaker — ai-service 장애 격리)
-    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.3.0")
+    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.4.0")
 
     // S3 (파일 업로드 — presigned URL)
-    implementation(platform("software.amazon.awssdk:bom:2.31.51"))
+    implementation(platform("software.amazon.awssdk:bom:2.44.0"))
     implementation("software.amazon.awssdk:s3")
 
     // Rate Limiting (Bucket4j in-memory token bucket)
-    implementation("com.bucket4j:bucket4j_jdk17-core:8.14.0")
+    implementation("com.bucket4j:bucket4j_jdk17-core:8.18.0")
 
     // Caffeine Cache (RateLimitFilter LRU eviction)
-    implementation("com.github.ben-manes.caffeine:caffeine:3.2.0")
+    implementation("com.github.ben-manes.caffeine:caffeine:3.2.4")
 
     // PGVector (embedding 컬럼 JDBC 지원)
     implementation("com.pgvector:pgvector:0.1.6")
@@ -94,13 +94,13 @@ dependencies {
     // Test
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
-    testImplementation("io.mockk:mockk:1.13.16")
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
+    testImplementation("io.mockk:mockk:1.14.9")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.4.2")
 
     // Testcontainers
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
-    testImplementation("org.testcontainers:testcontainers-postgresql:2.0.4")
-    testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.4")
+    testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
     testImplementation("com.redis:testcontainers-redis:2.2.4")
 }
 
