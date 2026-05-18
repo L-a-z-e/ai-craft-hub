@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@aicrafthub/shared": "workspace:*",
-    "nativewind": "^4.1.0"
+    "nativewind": "^4.2.4"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
