@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AI Craft Hub - AI 품질 분석, 추천 서비스"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi[standard]>=0.135.0",
+    "fastapi[standard]>=0.135.3",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
     "uvicorn>=0.34.0",
